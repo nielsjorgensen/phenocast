@@ -225,6 +225,48 @@ The live forecast uses ±4.5 days (about 80 % coverage overall).
 states (about 35–47°N east of 97°W), with this season's Open-Meteo weather converted to
 Daymet's scale by a per-county ratio (March–June 2025).
 
+## More species, range-wide (2026-12-19)
+
+`examples/species_fit.py` repeats the garlic mustard method for 20 widely regulated invasive
+plants: iNaturalist flowering onsets at the eastern range-wide sites (2017–2025), Daymet
+weather, and a scan of **start date** (1 Jan, 1 Feb, 1 Mar, 1 Apr) × base (32–50 °F) for one
+threshold per species. A species is accepted with ≥ 30 site-years over ≥ 5 seasons, a
+leave-one-year-out (LOYO) error below the local calendar's, and a leave-one-region-out (LORO)
+error within 1.5 days of LOYO. Forecast spread (±d) is set so 10–90 % ranges hold about 80 %
+of outcomes for forecasts made on 15 March, 1 April and 15 April (for summer flowerers that is
+50–80 days ahead).
+
+| Species | Site-years (seasons) | Count from, base | Threshold (°F-days) | LOYO (d) | LORO (d) | Local calendar (d) | Latitude r | Nature's Notebook LOYO vs calendar (d) | Forecast RMSE (spread) | Use |
+|---|---|---|---|---|---|---|---|---|---|---|
+| Amur honeysuckle | 41 (9) | 1 Jan, 35 °F | 1,155 | 4.9 | 5.0 | 7.7 | -0.13 | 18 vs 17 | 5.8 d (±5) | **in catalogue** |
+| Autumn olive | 30 (8) | 1 Feb, 35 °F | 835 | 4.8 | 4.7 | 7.7 | -0.05 | — | 6.2 d (±5) | **in catalogue** |
+| Dame's rocket | 109 (8) | 1 Mar, 32 °F | 1,108 | 6.5 | 6.6 | 8.9 | +0.01 | — | 6.7 d (±4) | **in catalogue** |
+| Multiflora rose | 77 (8) | 1 Feb, 47 °F | 521 | 12.2 | 12.2 | 14.8 | -0.07 | 21 vs 10 | 5.9 d (±3) | too imprecise (>10 d) |
+| Yellow flag iris | 20 (7) | 1 Mar, 32 °F | 1,336 | 3.6 | 3.7 | 5.2 | +0.02 | — | — | needs more data (<30 site-years) |
+| Japanese honeysuckle | 23 (8) | 1 Feb, 41 °F | 1,062 | 9.2 | 11.0 | 10.5 | +0.24 | 36 vs 30 | — | needs more data (<30 site-years) |
+| Canada thistle | 40 (8) | 1 Apr, 38 °F | 1,370 | 6.6 | 6.5 | 9.5 | +0.06 | 25 vs 11 | 7.6 d (±7) | **in catalogue** |
+| Crown vetch | 79 (9) | 1 Apr, 38 °F | 1,144 | 7.3 | 7.2 | 10.0 | +0.16 | — | 8.1 d (±6) | **in catalogue** |
+| Spotted knapweed | 33 (8) | 1 Apr, 38 °F | 1,968 | 13.4 | 13.0 | 16.8 | -0.04 | — | 13.9 d (±7) | too imprecise (>10 d) |
+| Purple loosestrife | 105 (9) | 1 Apr, 32 °F | 2,747 | 12.1 | 13.3 | 10.5 | -0.33 | — | — | no better than the calendar |
+| Common tansy | 25 (7) | 1 Apr, 50 °F | 1,121 | 10.4 | 11.9 | 9.7 | -0.01 | — | — | needs more data (<30 site-years) |
+
+Too few flowering-annotated photos (site-years at ≥ 10 photos): Callery pear (13), Tatarian honeysuckle (3), Japanese barberry (6), Oriental bittersweet (9), Leafy spurge (0), Tree of heaven (1), Wild parsnip (14), Musk thistle (4), Common teasel (5).
+
+- **Five species are usable:** Amur honeysuckle and autumn olive (about 5 days), dame's rocket and
+  Canada thistle (about 6.5), crown vetch (7.3). All beat each site's own calendar by 2.5–3 days
+  and transfer between regions with no loss.
+- **The best start date differs by species and follows flowering time:** early spring shrubs
+  count from January or February, garlic mustard and dame's rocket from March, summer flowerers
+  (Canada thistle, crown vetch) from April. One fixed start would not have worked.
+- **Nature's Notebook does not confirm these fits.** Where it has enough data (Amur honeysuckle,
+  multiflora rose, Canada thistle, Japanese honeysuckle), its onsets vary so much from year to year
+  at the same site that even the local calendar misses by 10–30 days, and the model does no
+  better. Unlike garlic mustard, these species have no independent confirmation yet.
+- **Rejected or held back:** purple loosestrife, common tansy and Japanese honeysuckle do no better
+  than the calendar (late-summer flowering is probably governed by day length more than warmth);
+  multiflora rose and spotted knapweed beat the calendar but miss by 12–13 days, too imprecise to
+  use; yellow flag iris looks excellent (3.6 days) but has only 20 site-years.
+
 ## Caveats
 
 - Sample sizes are small (10–58 site-years); several stages span few seasons.

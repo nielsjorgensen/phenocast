@@ -173,6 +173,142 @@ species:
           removes a strong latitude trend; supersedes flowering_onset_population for use
           across the range.
 
+  amur_honeysuckle:
+    common_name: Amur honeysuckle
+    scientific_name: Lonicera maackii
+    invasive_us: true
+    events:
+      - stage: flowering_onset_range
+        threshold: 1155
+        units: F
+        base: 35
+        upper: null
+        method: simple
+        start: "01-01"
+        source: >-
+          phenocast range-wide calibration 2026-12-19 from iNaturalist "flowers" annotations
+          (research + needs-ID), 41 site-years at 16 sites, 2017-2025; onset = 5th
+          percentile of the year's flowering photos within 50 km. See VALIDATION.md.
+        confidence: calibrated
+        region: >-
+          Eastern North America, sites 35.0-42.3 N (DC, IN, KY, MI, MO, NY, OH, PA, TN, VA); not the West
+        weather: Daymet V4 R1
+        skill: >-
+          leave-one-year-out RMSE 4.9 d and leave-one-region-out 5.0 d vs
+          7.7 d for each site's own mean date; forecasts made 15 Mar-15 Apr 5.8 d
+        forecast_model_sd_days: 5
+        notes: >-
+          First flowers in a local population, counting from 1 January; other starts within half a day:
+          01-01,02-01; bases within half a day: 32-41 F. Nature's Notebook (47 site-years) did not confirm it: its onsets vary so much year to year that even the local calendar misses by 17 d (model 18 d).
+  autumn_olive:
+    common_name: Autumn olive
+    scientific_name: Elaeagnus umbellata
+    invasive_us: true
+    events:
+      - stage: flowering_onset_range
+        threshold: 835
+        units: F
+        base: 35
+        upper: null
+        method: simple
+        start: "02-01"
+        source: >-
+          phenocast range-wide calibration 2026-12-19 from iNaturalist "flowers" annotations
+          (research + needs-ID), 30 site-years at 10 sites, 2017-2025; onset = 5th
+          percentile of the year's flowering photos within 50 km. See VALIDATION.md.
+        confidence: calibrated
+        region: >-
+          Eastern North America, sites 35.6-42.4 N (CT, DC, KY, MA, NC, NY, OH, PA); not the West
+        weather: Daymet V4 R1
+        skill: >-
+          leave-one-year-out RMSE 4.8 d and leave-one-region-out 4.7 d vs
+          7.7 d for each site's own mean date; forecasts made 15 Mar-15 Apr 6.2 d
+        forecast_model_sd_days: 5
+        notes: >-
+          First flowers in a local population, counting from 1 February; other starts within half a day:
+          01-01,02-01; bases within half a day: 32-41 F. Too few Nature's Notebook onsets to check (9 site-years).
+  dames_rocket:
+    common_name: Dame's rocket
+    scientific_name: Hesperis matronalis
+    invasive_us: true
+    events:
+      - stage: flowering_onset_range
+        threshold: 1108
+        units: F
+        base: 32
+        upper: null
+        method: simple
+        start: "03-01"
+        source: >-
+          phenocast range-wide calibration 2026-12-19 from iNaturalist "flowers" annotations
+          (research + needs-ID), 109 site-years at 30 sites, 2017-2025; onset = 5th
+          percentile of the year's flowering photos within 50 km. See VALIDATION.md.
+        confidence: calibrated
+        region: >-
+          Eastern North America, sites 38.0-46.8 N (CT, DC, IL, KY, MA, MI, MN, NE, NY, OH, ON, PA, QC, VT, WI); not the West
+        weather: Daymet V4 R1
+        skill: >-
+          leave-one-year-out RMSE 6.5 d and leave-one-region-out 6.6 d vs
+          8.9 d for each site's own mean date; forecasts made 15 Mar-15 Apr 6.7 d
+        forecast_model_sd_days: 4
+        notes: >-
+          First flowers in a local population, counting from 1 March; other starts within half a day:
+          03-01; bases within half a day: 32-38 F. Too few Nature's Notebook onsets to check (6 site-years).
+  canada_thistle:
+    common_name: Canada thistle
+    scientific_name: Cirsium arvense
+    invasive_us: true
+    events:
+      - stage: flowering_onset_range
+        threshold: 1370
+        units: F
+        base: 38
+        upper: null
+        method: simple
+        start: "04-01"
+        source: >-
+          phenocast range-wide calibration 2026-12-19 from iNaturalist "flowers" annotations
+          (research + needs-ID), 40 site-years at 15 sites, 2017-2025; onset = 5th
+          percentile of the year's flowering photos within 50 km. See VALIDATION.md.
+        confidence: calibrated
+        region: >-
+          Eastern North America, sites 38.9-45.4 N (DC, IL, MA, MI, MN, NY, OH, ON, PA); not the West
+        weather: Daymet V4 R1
+        skill: >-
+          leave-one-year-out RMSE 6.6 d and leave-one-region-out 6.5 d vs
+          9.5 d for each site's own mean date; forecasts made 15 Mar-15 Apr 7.6 d
+        forecast_model_sd_days: 7
+        notes: >-
+          First flowers in a local population, counting from 1 April; other starts within half a day:
+          03-01,04-01; bases within half a day: 32-47 F. Nature's Notebook (12 site-years) did not confirm it: its onsets vary so much year to year that even the local calendar misses by 11 d (model 25 d).
+  crown_vetch:
+    common_name: Crown vetch
+    scientific_name: Securigera varia
+    invasive_us: true
+    events:
+      - stage: flowering_onset_range
+        threshold: 1144
+        units: F
+        base: 38
+        upper: null
+        method: simple
+        start: "04-01"
+        source: >-
+          phenocast range-wide calibration 2026-12-19 from iNaturalist "flowers" annotations
+          (research + needs-ID), 79 site-years at 22 sites, 2017-2025; onset = 5th
+          percentile of the year's flowering photos within 50 km. See VALIDATION.md.
+        confidence: calibrated
+        region: >-
+          Eastern North America, sites 38.0-45.4 N (DC, IA, IL, KY, MA, ME, MI, MN, NY, OH, ON, PA, VT, WI); not the West
+        weather: Daymet V4 R1
+        skill: >-
+          leave-one-year-out RMSE 7.3 d and leave-one-region-out 7.2 d vs
+          10.0 d for each site's own mean date; forecasts made 15 Mar-15 Apr 8.1 d
+        forecast_model_sd_days: 6
+        notes: >-
+          First flowers in a local population, counting from 1 April; other starts within half a day:
+          03-01,04-01; bases within half a day: 32-47 F. Not in Nature's Notebook.
+
   winter_moth:
     common_name: Winter moth
     scientific_name: Operophtera brumata

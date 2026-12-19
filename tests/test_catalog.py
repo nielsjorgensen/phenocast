@@ -76,3 +76,12 @@ def test_range_wide_entry_counts_from_march():
     e = catalog.get("garlic_mustard", "flowering_onset_range")
     assert (e.threshold, e.base, e.start, e.method) == (647, 32, "03-01", "simple")
     assert e.extra["weather"].startswith("Daymet") and e.extra["forecast_model_sd_days"] == 4.5
+
+
+def test_every_range_wide_entry_documents_its_fit():
+    range_entries = [e for e in catalog.events() if e.stage == "flowering_onset_range"]
+    assert len(range_entries) >= 6
+    for e in range_entries:
+        assert e.confidence == "calibrated"
+        assert {"region", "skill", "weather", "forecast_model_sd_days"} <= set(e.extra), e.key
+        assert e.extra["weather"].startswith("Daymet")

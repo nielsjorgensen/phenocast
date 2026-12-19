@@ -88,8 +88,22 @@ STATE_REGION = {
 }
 
 
+_NUDGES = [(0, 0)] + [(dy * k, dx * k) for k in (0.05, 0.1, 0.2) for dy, dx in
+                      ((0, -1), (0, 1), (1, 0), (-1, 0), (1, -1), (-1, -1), (1, 1), (-1, 1))]
+
+
+def daymet_near(lat, lon, years=YEARS):
+    """Daymet at a point, or at the nearest land cell when the point falls on water."""
+    for dy, dx in _NUDGES:
+        try:
+            return daymet.fetch_point(lat + dy, lon + dx, *years, units="F", cache_dir=cp.CACHE)
+        except (RuntimeError, ValueError):
+            continue
+    raise RuntimeError(f"no Daymet cell near {lat}, {lon}")
+
+
 def cum_dd(lat, lon, base: float = BASE, start: str = "01-01") -> pd.Series:
-    ds = daymet.fetch_point(lat, lon, *YEARS, units="F", cache_dir=cp.CACHE)
+    ds = daymet_near(lat, lon)
     tmin, tmax = ds.tmin.to_series(), ds.tmax.to_series()
     dd = pd.Series(pc.degree_days(tmin.to_numpy(), tmax.to_numpy(), base=base, method="simple"), index=tmin.index)
     if start != "01-01":  # nothing accumulates before the start date
@@ -258,7 +272,8 @@ if __name__ == "__main__":
         main()
 
 
-def forecast_skill(onsets: pd.DataFrame, start: str = "03-01", sds=(0, 2, 3, 4, 5, 6)) -> pd.DataFrame:
+def forecast_skill(onsets: pd.DataFrame, start: str = "03-01", sds=(0, 2, 3, 4, 5, 6),
+                   base: float = BASE) -> pd.DataFrame:
     """Forecast each onset from 15 Mar, 1 Apr and 15 Apr of its year (Daymet throughout).
 
     The threshold is refitted without the year being forecast; the rest of the season comes
@@ -266,13 +281,13 @@ def forecast_skill(onsets: pd.DataFrame, start: str = "03-01", sds=(0, 2, 3, 4, 
     the 10-90 % range for each added model error.
     """
     d0 = onsets.drop(columns=["dd_at_onset"], errors="ignore").reset_index(drop=True)
-    d, _ = add_weather(d0, BASE, start)
+    d, _ = add_weather(d0, base, start)
     rows = []
     for site, g in d.groupby("site"):
         lat, lon = g.lat.iloc[0], g.lon.iloc[0]
-        ds = daymet.fetch_point(lat, lon, 2001, 2025, units="F", cache_dir=cp.CACHE)
+        ds = daymet_near(lat, lon, (2001, 2025))
         tmin, tmax = ds.tmin.to_series(), ds.tmax.to_series()
-        dd = pd.Series(pc.degree_days(tmin.to_numpy(), tmax.to_numpy(), base=BASE, method="simple"), index=tmin.index)
+        dd = pd.Series(pc.degree_days(tmin.to_numpy(), tmax.to_numpy(), base=base, method="simple"), index=tmin.index)
         for r in g.itertuples():
             threshold = d.loc[d.season != r.season, "dd_at_onset"].mean()
             history = dd[dd.index.year != r.season]
