@@ -111,6 +111,7 @@ examples/
   validate_inat.py # validate published NPN insect thresholds (see VALIDATION.md)
   calibrate_plants.py # fit invasive-plant thresholds from iNaturalist + Nature's Notebook
   range_fit.py        # range-wide garlic mustard: single vs latitude vs regional, start/base scan
+  export_range_bundles.py   # range-wide threshold + US county dates as registry bundles (run_tag "range")
   export_registry_bundle.py # thresholds + hashed inputs as JSON for the registry
   daymet_consistency.py     # do Open-Meteo-fitted thresholds hold on Daymet?
   county_dates.py           # typical county dates for calibrated thresholds
