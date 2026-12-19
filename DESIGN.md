@@ -8,7 +8,14 @@ An open-source Python engine for **degree-day phenology forecasting**: given dai
 temperatures (observed, forecast, and historical), predict when a biological event
 happens — an insect emerges, eggs hatch, a plant flowers.
 
-It is a standalone engine, with example scripts built on it.
+The repository has three parts:
+
+- **The engine** (`src/phenocast`): degree-day methods, season accumulation, event
+  detection and ensemble date projection, for a single point or a whole grid.
+- **A public forecast** (`examples/`, GitHub Pages): when garlic mustard first flowers in
+  each county and census division of eastern North America, updated daily.
+- **Exports:** calibrated thresholds and county dates as JSON bundles with every input and
+  its hash, for loading into other databases.
 
 The engine must be good on its own: someone who only wants accurate degree-days in
 xarray should reach for it.
@@ -22,7 +29,7 @@ xarray should reach for it.
 - Every source uses a different degree-day method (simple average, single/double triangle,
   single/double sine), base, upper cutoff, units and start date. Getting these exactly right
   is fiddly and is where errors creep in, so it is worth packaging once.
-- Existing products show *today's* status or a 6-day look-ahead. Very few give a
+- Existing tools show *today's* status or a 6-day look-ahead. Very few give a
   **calibrated date range weeks ahead** ("lanternfly hatch: 6–18 May, most likely 11 May").
 
 ## Core concepts
@@ -167,42 +174,36 @@ thresholds against real observations):
 - [x] Calibrate ensemble spread: ±4-day model error added to the analogue ensemble
       (10–90 % ranges then hold 78–92 % of observed dates at 10–40 days' lead)
 
-**Phase 3 — exports**
-- The regulatory half already exists: a separate, private **invasive-plant-registry** (cited
-  listings for 48 states + federal, county records, spread, management methods).
-  phenocast stays independent of it. **Interface (done 2026-12-19):** phenocast writes a
+**Phase 3 — exports and the live forecast**
+- **Exports (done 2026-12-19):** phenocast stays independent of any database. It writes a
   JSON bundle (`examples/export_registry_bundle.py`; format `phenocast-threshold-bundle/1`)
-  with each threshold, its scores and every input file with its request and SHA-256.
-  The registry's stdlib-only `tools/gen_phenology.py` snapshots the inputs and loads a
-  `phenology_threshold` table as `computed` claims under a `'phenology'` model run; the
-  view `v_phenology_management` puts thresholds next to stage-timed management methods.
-  County dates (done 2026-12-19): `examples/county_dates.py` applies the thresholds to
-  Daymet 2001–2025 at every in-range county's interior point and exports a
-  `phenocast-county-dates/1` bundle; the registry loads it with
-  `tools/gen_phenology_county.py` into `phenology_county_date` (view `v_phenology_county`).
+  with each threshold, its scores and every input file with its request and SHA-256, and
+  a `phenocast-county-dates/1` bundle of typical county dates (`examples/county_dates.py`,
+  `examples/export_range_bundles.py`). A separate, private invasive-plant registry loads
+  both with its own tools.
   Season forecasts per county (done 2026-12-19, `examples/season_forecast.py`): this
   season's Open-Meteo weather + analogue years from Daymet rescaled to Open-Meteo, with
   model error; writes CSV and a self-contained HTML dot map. **Live mode (done
   2026-12-19):** `season_forecast.py live` / `scripts/daily_forecast.sh` adds the 16-day
   forecast, batches all counties into a few requests per endpoint
   (`openmeteo.season_to_date`), caches the season's archive so daily runs fetch only new
-  days, and keeps every run's inputs. Scheduling: GitHub Actions workflow (inert until the
-  repo is on GitHub) or a launchd template.
-- Expand catalogue beyond NPN (extension services, DDRP/uspest.org, literature, fitted
-  plant thresholds with a `calibrated` confidence level)
+  days, and keeps every run's inputs. Runs daily with GitHub Actions and publishes to
+  GitHub Pages; a launchd template is included for running it locally.
+- Expand the catalogue beyond USA-NPN (extension services, DDRP/uspest.org, literature,
+  fitted plant thresholds with a `calibrated` confidence level)
 
 Related resource: the WIFDN Wisconsin Invasive Species Calendar (monthly, statewide,
-life stage + detectability). Used as a benchmark. phenocast does
-not model detectability yet — a "when to survey" window would complement "when to treat".
+life stage + detectability), used as a benchmark. phenocast does not model detectability
+yet; a "when to survey" window would complement "when to treat".
 
-**Phase 4 — nature forecast app**
+**Phase 4 — more public forecasts**
 - Non-pest events (fireflies, blooms, emergences) using the same engine
 - Static map front end over precomputed tiles
 
 ## Open questions
 
 - **Licence:** the code is Apache-2.0.
-- **Data terms:** Open-Meteo's free API is for non-commercial use; other uses need an
-  Open-Meteo plan or raw NOAA/ECMWF open data.
+- **Data terms:** Open-Meteo's free API is for non-commercial use, which covers the public
+  forecast; other uses need an Open-Meteo plan or raw NOAA/ECMWF open data.
 - **Threshold quality:** some NPN thresholds rest on personal communications
   (e.g. HWA eggs); flag a confidence level per entry.
