@@ -47,6 +47,11 @@ def _bin(d, edges) -> int:
     return len(edges)
 
 
+def _short(name: str) -> str:
+    """Drop a trailing "(type)" from Canadian census division names."""
+    return name.split(" (")[0]
+
+
 def _fmt(d) -> str:
     return "—" if pd.isna(d) else f"{d:%-d %b}"
 
@@ -107,7 +112,7 @@ def render_page(
          f"Count starts {count_from_txt}" if preseason else STATUS_TEXT["reached"].lower()),
         ("Next two weeks", f"{soon} <small>counties and divisions</small>", "expected to reach first flowers"),
         ("Earliest · latest county", f"{_fmt(first['median'])} · {_fmt(last['median'])}",
-         f"{html.escape(first['name'])}, {first['state']} · {html.escape(last['name'])}, {last['state']}"),
+         f"{html.escape(_short(first['name']))}, {first['state']} · {html.escape(_short(last['name']))}, {last['state']}"),
     ]
     tiles_html = "".join(
         f'<div class="tile"><div class="tl">{a}</div><div class="tv">{b}</div><div class="ts">{c}</div></div>'
@@ -292,7 +297,8 @@ function card(g){{
   document.querySelectorAll('.c.sel').forEach(p=>p.classList.remove('sel'));
   const path=document.querySelector('.c[data-g="'+g+'"]'); if(path){{path.classList.add('sel');path.parentNode.appendChild(path);
     document.querySelectorAll('.stb,.stl').forEach(n=>n.parentNode.appendChild(n));}}
-  if(!c){{const o=D.o[g];el.innerHTML='<p class="cname">'+o.n+'</p><p class="cstate">'+o.s+'</p><p class="out-note">No forecast here: this county is outside the area where the model was fitted (states and latitudes with enough observations). We would rather leave it blank than guess.</p>';return}}
+  const split=n=>{{const m=n.match(/^(.*) \((.*)\)$/);return m?[m[1],m[2]]:[n,'']}};
+  if(!c){{const o=D.o[g],[on,ot]=split(o.n);el.innerHTML='<p class="cname">'+on+'</p><p class="cstate">'+o.s+(ot?' · '+ot:'')+'</p><p class="out-note">No forecast here: this area is outside the span where the model was fitted (states and latitudes with enough observations). We would rather leave it blank than guess.</p>';return}}
   const [a,b,m,d,e]=c.q, W=300,H=64, x0=D.cax[0], x1=D.cax[1], X=v=>10+(v-x0)/(x1-x0)*(W-20);
   let ticks='';for(let mo=1;mo<7;mo++)for(const dm of [1,15]){{const v=Math.round((new Date(y0.getFullYear(),mo,dm)-y0)/864e5);
     if(v>=x0&&v<=x1){{const tx=Math.min(Math.max(X(v),16),W-16);ticks+='<line x1="'+X(v)+'" x2="'+X(v)+'" y1="10" y2="44"/><text x="'+tx+'" y="58" text-anchor="middle">'+fmt(v)+'</text>'}}}}
@@ -301,7 +307,8 @@ function card(g){{
     '<rect class="band1" x="'+X(a)+'" y="20" width="'+Math.max(2,X(e)-X(a))+'" height="16" rx="4"/>'+
     '<rect class="band2" x="'+X(b)+'" y="20" width="'+Math.max(2,X(d)-X(b))+'" height="16" rx="4"/>'+
     '<line class="med" x1="'+X(m)+'" x2="'+X(m)+'" y1="16" y2="40"/>'+today+'</svg>';
-  el.innerHTML='<p class="cname">'+c.n+'</p><p class="cstate">'+c.s+'</p>'+
+  const [cn,ct]=split(c.n);
+  el.innerHTML='<p class="cname">'+cn+'</p><p class="cstate">'+c.s+(ct?' · '+ct:'')+'</p>'+
     '<span class="chip">'+D.status[c.st]+'</span> '+
     '<span class="rec">'+(c.r===1?'Recorded here'+(c.fy?' since '+c.fy:''):c.r===0?'Not recorded in this county yet':c.r===-2?'No county records available for Canada yet':'County records not matched (Connecticut planning regions)')+'</span>'+
     '<p class="big">around '+fmt(m)+'</p><p class="range">8 years in 10 between '+fmt(a)+' and '+fmt(e)+'</p>'+chart+
