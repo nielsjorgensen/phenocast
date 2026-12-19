@@ -27,7 +27,7 @@ STATUS_TEXT = {
     "reached": "Likely flowering now",
     "imminent": "First flowers likely within 6 days",
     "approaching": "First flowers likely within 2 weeks",
-    "not yet": "Not yet",
+    "not yet": "Not flowering yet",
     "unlikely": "Unlikely this season",
 }
 
@@ -202,7 +202,7 @@ border-radius:8px;padding:7px 10px;font-size:13px;box-shadow:0 4px 14px rgba(0,0
 .cname{{font-size:20px;font-weight:650;margin:0}} .cstate{{color:var(--ink2);font-size:14px;margin:0 0 10px}}
 .big{{font-size:28px;font-weight:650;margin:4px 0 0}} .range{{color:var(--ink2);margin:0 0 8px}}
 .chip{{display:inline-block;font-size:13px;padding:2px 9px;border-radius:999px;border:1px solid var(--line);background:var(--surface);margin:0 0 10px}}
-.rec{{font-size:13px;color:var(--ink2)}}
+.rec{{font-size:13px;color:var(--ink2);margin:-6px 0 14px}} .seas{{font-size:13px;color:var(--ink2);margin:0 0 2px}} .seas .chip{{margin:0 0 0 6px;color:var(--ink)}}
 .chances{{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:12px 0 4px}}
 .chances div{{background:var(--surface);border-radius:8px;padding:7px 9px;font-size:13px;color:var(--ink2)}}
 .chances b{{display:block;font-size:18px;color:var(--ink)}}
@@ -309,8 +309,8 @@ function card(g){{
     '<line class="med" x1="'+X(m)+'" x2="'+X(m)+'" y1="16" y2="40"/>'+today+'</svg>';
   const [cn,ct]=split(c.n);
   el.innerHTML='<p class="cname">'+cn+'</p><p class="cstate">'+c.s+(ct?' · '+ct:'')+'</p>'+
-    '<span class="chip">'+D.status[c.st]+'</span> '+
-    '<span class="rec">'+(c.r===1?'Recorded here'+(c.fy?' since '+c.fy:''):c.r===0?'Not recorded in this county yet':c.r===-2?'No county records available for Canada yet':'County records not matched (Connecticut planning regions)')+'</span>'+
+    '<p class="rec">'+(c.r===1?'Garlic mustard recorded in this county'+(c.fy?' since '+c.fy:''):c.r===0?'Garlic mustard not recorded in this county yet':c.r===-2?'No county records available for Canada yet':'County records not matched (Connecticut planning regions)')+'</p>'+
+    '<p class="seas">This season<span class="chip">'+D.status[c.st]+'</span></p>'+
     '<p class="big">around '+fmt(m)+'</p><p class="range">8 years in 10 between '+fmt(a)+' and '+fmt(e)+'</p>'+chart+
     '<div class="chances"><div>by 15 Apr<b>'+pct(c.p[0])+'</b></div><div>by 1 May<b>'+pct(c.p[1])+'</b></div><div>by 15 May<b>'+pct(c.p[2])+'</b></div></div>'+
     '<details class="mgmt"><summary>For land managers</summary>'+
