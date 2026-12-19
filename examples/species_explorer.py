@@ -109,6 +109,8 @@ h3{{font-size:14px;margin:14px 0 4px}} .note{{color:var(--ink2);font-size:12.5px
 .axis text{{font-size:10.5px;fill:var(--ink2)}} .axis line,.axis path{{stroke:var(--line)}}
 .pt{{fill:var(--dot);fill-opacity:.75;stroke:var(--bg);stroke-width:1.2}} .diag{{stroke:var(--ink2);stroke-dasharray:4 3}}
 .cell text{{font-size:10px;fill:var(--ink);pointer-events:none}} .best{{stroke:var(--ink);stroke-width:2}}
+.calbar{{fill:var(--band)}} .calmed{{stroke:var(--accent);stroke-width:3}} .cal text{{font-size:11.5px;fill:var(--ink)}} .cal .ax{{font-size:10.5px;fill:var(--ink2)}}
+.c.picked{{stroke:var(--ink);stroke-width:2.2}} .callab.cur{{font-weight:700}}
 #tip{{position:fixed;pointer-events:none;background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:7px;padding:6px 9px;font-size:12.5px;display:none;box-shadow:0 3px 10px rgba(0,0,0,.15)}}
 @media (max-width:900px){{.grid{{grid-template-columns:1fr}}}}
 </style></head><body><main>
@@ -117,7 +119,9 @@ h3{{font-size:14px;margin:14px 0 4px}} .note{{color:var(--ink2);font-size:12.5px
 <div class="bar"><label for="sp">Species</label><select id="sp">{sel}</select><span id="sci" class="note"></span></div>
 <div class="grid">
  <section class="panel"><div class="legend" id="legend"></div>
-  <svg viewBox="{shapes['viewBox']}" id="map" role="img" aria-label="County map of median first-flowering date">{county_paths}{state_paths}{labels}</svg></section>
+  <svg viewBox="{shapes['viewBox']}" id="map" role="img" aria-label="County map of median first-flowering date">{county_paths}{state_paths}{labels}</svg>
+  <h3 id="calh">Flowering calendar</h3><p class="note">Click a county: every calibrated species, 8 years in 10 (bar) and median (tick).</p>
+  <svg id="cal" viewBox="0 0 700 60" role="img" aria-label="Flowering calendar for the selected county"></svg></section>
  <aside class="panel">
   <div class="stats" id="stats"></div>
   <h3>Observed vs predicted onset (each year predicted without itself)</h3>
@@ -171,7 +175,25 @@ function render(k){{
 }}
 document.querySelectorAll('#map .c').forEach(p=>{{p.addEventListener('mousemove',e=>{{const s=D.species[sel.value],v=s.counties[p.dataset.g];
   show('<b>'+(D.names[p.dataset.g]||'')+'</b><br>'+(v?'median '+fmt(v[1])+'<br>8 years in 10: '+fmt(v[0])+' – '+fmt(v[2]):'outside fitted latitudes'),e)}});p.addEventListener('mouseleave',hide)}});
-sel.addEventListener('change',()=>render(sel.value)); render(sel.value);
+let picked=null;
+function calendar(g){{
+  picked=g; document.querySelectorAll('#map .c.picked').forEach(p=>p.classList.remove('picked'));
+  const path=document.querySelector('#map .c[data-g="'+g+'"]'); if(path){{path.classList.add('picked');path.parentNode.appendChild(path);document.querySelectorAll('#map .stb,#map .stl').forEach(n=>n.parentNode.appendChild(n))}}
+  const rows=Object.entries(D.species).map(([k,s])=>[k,s.name,s.counties[g]]).filter(r=>r[2]).sort((a,b)=>a[2][1]-b[2][1]);
+  document.getElementById('calh').textContent='Flowering calendar: '+(D.names[g]||'');
+  const W=700,L=170,R=12,rh=22,T=8,H=T+rows.length*rh+26, x0=60, x1=200, X=v=>L+(v-x0)/(x1-x0)*(W-L-R);
+  let h='<g class="cal">';
+  for(let m=3;m<=7;m++){{const v=Math.round((new Date(2025,m-1,1)-new Date(2025,0,1))/864e5)+1;
+    h+='<line x1="'+X(v)+'" x2="'+X(v)+'" y1="'+T+'" y2="'+(H-22)+'" style="stroke:var(--line)"/><text class="ax" x="'+X(v)+'" y="'+(H-8)+'" text-anchor="middle">'+fmt(v)+'</text>'}}
+  if(!rows.length) h+='<text x="'+L+'" y="'+(T+14)+'">No calibrated species cover this county.</text>';
+  rows.forEach((r,i)=>{{const y=T+i*rh, v=r[2];
+    h+='<text class="callab'+(r[0]===sel.value?' cur':'')+'" x="'+(L-8)+'" y="'+(y+15)+'" text-anchor="end">'+r[1]+'</text>'+
+       '<rect class="calbar" x="'+X(v[0])+'" y="'+(y+5)+'" width="'+Math.max(3,X(v[2])-X(v[0]))+'" height="13" rx="4"><title>'+r[1]+': '+fmt(v[0])+' – '+fmt(v[2])+', median '+fmt(v[1])+'</title></rect>'+
+       '<line class="calmed" x1="'+X(v[1])+'" x2="'+X(v[1])+'" y1="'+(y+3)+'" y2="'+(y+20)+'"/>'}});
+  const svg=document.getElementById('cal'); svg.setAttribute('viewBox','0 0 '+W+' '+H); svg.innerHTML=h+'</g>';
+}}
+document.querySelectorAll('#map .c').forEach(p=>p.addEventListener('click',()=>calendar(p.dataset.g)));
+sel.addEventListener('change',()=>{{render(sel.value); if(picked) calendar(picked)}}); render(sel.value); calendar(D.names['55025']?'55025':Object.keys(D.names)[0]);
 </script></body></html>"""
     (OUT / "index.html").write_text(page)
     print(f"{len(payload)} species -> {OUT / 'index.html'}")

@@ -102,7 +102,37 @@ RESCUE = ["callery_pear", "tatarian_honeysuckle", "japanese_barberry", "oriental
           "tree_of_heaven", "wild_parsnip", "musk_thistle", "common_teasel", "leafy_spurge"]
 for k in RESCUE:
     SETTINGS[k]["network"] = "dense"
-BATCH2 = []  # filled in below from the data ranking
+# Batch 2 (2026-12-19): regulated species with the most flowering-annotated iNaturalist photos in
+# the eastern domain, excluding species native to part of it. Dense network throughout.
+BATCH2 = [
+    ("lesser_celandine", "Lesser celandine", "Ficaria verna", 204321, 1249, "05-31"),
+    ("coltsfoot", "Coltsfoot", "Tussilago farfara", 56222, None, "05-15"),
+    ("yellow_rocket", "Yellow rocket", "Barbarea vulgaris", 56126, 807, "06-30"),
+    ("norway_maple", "Norway maple", "Acer platanoides", 54763, 779, "05-31"),
+    ("wild_chervil", "Wild chervil", "Anthriscus sylvestris", 124544, None, "07-15"),
+    ("oxeye_daisy", "Oxeye daisy", "Leucanthemum vulgare", 56057, 908, "08-31"),
+    ("poison_hemlock", "Poison hemlock", "Conium maculatum", 52998, None, "08-31"),
+    ("morrows_honeysuckle", "Morrow's honeysuckle", "Lonicera morrowii", 59773, 1471, "07-15"),
+    ("glossy_buckthorn", "Glossy buckthorn", "Frangula alnus", 55972, 1871, "08-31"),
+    ("border_privet", "Border privet", "Ligustrum obtusifolium", 204160, None, "07-31"),
+    ("orange_hawkweed", "Orange hawkweed", "Pilosella aurantiaca", 711103, 892, "08-31"),
+    ("sulphur_cinquefoil", "Sulphur cinquefoil", "Potentilla recta", 62211, None, "08-31"),
+    ("st_johns_wort", "Common St. John's wort", "Hypericum perforatum", 56077, None, "09-15"),
+    ("pale_swallowwort", "Pale swallow-wort", "Vincetoxicum rossicum", 632667, None, "08-31"),
+    ("wild_carrot", "Wild carrot", "Daucus carota", 76610, 847, "10-15"),
+    ("butter_and_eggs", "Butter-and-eggs", "Linaria vulgaris", 50790, None, "10-15"),
+    ("bull_thistle", "Bull thistle", "Cirsium vulgare", 52989, 714, "10-15"),
+    ("horsenettle", "Horsenettle", "Solanum carolinense", 52899, 2174, "10-15"),
+    ("field_bindweed", "Field bindweed", "Convolvulus arvensis", 53021, None, "10-15"),
+    ("japanese_knotweed", "Japanese knotweed", "Reynoutria japonica", 914922, 184, "10-31"),
+    # leaf-out trials (iNaturalist "breaking leaf buds"; Nature's Notebook "Breaking leaf buds")
+    ("norway_maple_leafout", "Norway maple", "Acer platanoides", 54763, 779, "06-15"),
+    ("common_buckthorn_leafout", "Common buckthorn", "Rhamnus cathartica", 54811, 89, "06-15"),
+]
+for k, *_ in BATCH2:
+    SETTINGS[k] = dict(DEFAULT, network="dense")
+for k in ("norway_maple_leafout", "common_buckthorn_leafout"):
+    SETTINGS[k].update(annotation="breaking_leaf_buds", stage="leafout_onset_range", npn_phenophase="Breaking leaf buds")
 OUT = cp.OUT / "species_fit"
 
 
