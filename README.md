@@ -2,10 +2,18 @@
 
 Degree-day phenology forecasting for points and grids, built on xarray.
 
-Predict when insects emerge, eggs hatch and plants flower from daily temperatures,
-with every published threshold, method and citation kept alongside the numbers.
+phenocast predicts when insects emerge, eggs hatch and plants flower from daily
+temperatures, and keeps every threshold's method, base temperature and citation alongside
+the number.
 
-> Early development. See [DESIGN.md](DESIGN.md) for the plan and [VALIDATION.md](VALIDATION.md) for how the models compare with real sightings.
+**Live example:** a daily forecast of when garlic mustard, an invasive plant, opens its
+first flowers in each county and census division of eastern North America:
+**https://nielsjorgensen.github.io/phenocast/**
+
+> Early development. [DESIGN.md](DESIGN.md) describes the design and roadmap;
+> [VALIDATION.md](VALIDATION.md) compares the models with real sightings.
+
+## Quick example
 
 ```python
 import phenocast as pc
@@ -17,7 +25,7 @@ dd = event.degree_days(wx.tmin, wx.tmax, units="F").to_series()
 
 pc.event_dates(dd, event.threshold, event.start)          # hatch date in every year
 
-# Standing on 15 Apr 2026: when will hatch happen?
+# Standing on 15 April 2026: when will hatch happen?
 current = dd["2026-01-01":"2026-04-15"]
 history = dd[:"2025-12-31"]
 print(pc.project_event(current, history, event.threshold).summary())
@@ -26,37 +34,65 @@ print(pc.project_event(current, history, event.threshold).summary())
 
 The same functions work on xarray grids (`(time, y, x)`, dask-friendly) to produce maps.
 
-Thresholds carry a confidence level: `published` (from the literature or USA-NPN),
-`extension`, `calibrated` (fitted by phenocast from observations, see
-[VALIDATION.md](VALIDATION.md)), `personal_communication` or `unverified`.
-`examples/export_registry_bundle.py` exports calibrated thresholds with their inputs and
-hashes for other systems.
+## What's inside
 
-## Daily county forecast
+- **Degree-day methods:** simple average, single and double triangle, single and double
+  sine, with horizontal upper cutoffs; tested against numerical integration.
+- **Seasons and events:** accumulation from any start date, first-crossing dates for a
+  point or a whole grid.
+- **Projections:** this season's weather so far, then each past year in turn, giving a
+  median date, a range and probabilities; a model-error term keeps the ranges honest.
+- **Threshold catalogue:** published USA-NPN pest thresholds, plus thresholds fitted by
+  phenocast from observations. Each carries a confidence level: `published`, `extension`,
+  `calibrated` (fitted here; see VALIDATION.md), `personal_communication` or `unverified`.
+- **Data sources:** Open-Meteo (history and forecasts), Daymet (1 km history), iNaturalist
+  observations, and USA-NPN Nature's Notebook.
+- **Validation tools:** onsets from observations, leave-one-year-out and
+  leave-one-region-out scoring, and threshold fitting.
 
-`scripts/daily_forecast.sh` forecasts garlic mustard first flowering for every county in
-its eastern range where the range-wide threshold applies (1,586 US counties in 32 states and
-104 Ontario and Quebec census divisions, about 35–47°N east of 97°W; counted from 1 March)
-and writes
-`examples/output/live/<date>/` plus `examples/output/live/latest.html`: one self-contained
-page with a headline and status tiles, a county map (counties outside the fitted area shown
-grey, not guessed), a county card with the date range, chances by key dates and a note for
-land managers, a season timeline, how it works, and a table view. Each run uses this season's observed weather (Open-Meteo archive to 6 days ago,
-the forecast endpoint's recent days after that) and the 16-day forecast, converted to
-Daymet's scale (the threshold was fitted on Daymet), then each of 2001–2024 from Daymet for
-the rest of the season, with a ±4.5-day model error. Before 1 March it is an outlook from
-past springs.
+## The garlic mustard forecast
 
-The season's archive is cached, so a daily run requests only new days plus the forecast:
-about seven batched requests per endpoint. The first run of a season, or a run on a new
-machine, downloads the whole history (Daymet: about 5 minutes).
+Garlic mustard's earliest plants open their first flowers after about 647 °F-days (base
+32 °F), counted from 1 March. That threshold was fitted on iNaturalist sightings at 31
+places from Tennessee to Quebec. Forecasts made 11–36 days ahead miss by 5–6 days on
+average, and the threshold carries over to regions it was not fitted on. Counting from
+1 March rather than 1 January turned out to matter: winter warmth in the South does not
+bring flowering forward. VALIDATION.md has the details.
 
-To schedule it:
-- **GitHub Actions** (`.github/workflows/daily-forecast.yml`): runs at 11:30 UTC and publishes
-  `latest.html` with GitHub Pages. It does nothing until the project is on GitHub with Pages
-  set to "GitHub Actions".
-- **This Mac** (`scripts/com.phenocast.daily-forecast.plist`): a launchd template, not installed;
-  the file says how.
+The forecast covers 1,586 US counties and 104 Ontario and Quebec census divisions, about
+35–47°N and east of 97°W. Places outside that span are shown grey rather than guessed.
+
+Each run combines:
+1. this season's observed weather and the 16-day forecast (Open-Meteo), converted to
+   Daymet's scale because the threshold was fitted on Daymet;
+2. each spring from 2001 to 2024 (Daymet) to finish the season;
+3. a ±4.5-day model error, so "8 years in 10" ranges hold about 8 outcomes in 10.
+
+Before 1 March it is an outlook from past springs.
+
+## Running the forecast yourself
+
+```bash
+scripts/daily_forecast.sh
+```
+
+This writes `examples/output/live/<date>/` (table, page and the season's weather) and
+`examples/output/live/latest.html`, a single self-contained page.
+
+The first run downloads Daymet history for every place, which takes about 30 minutes.
+Later runs use the cache and request only new days plus the forecast: about 35 batched
+requests (50 places each) to each Open-Meteo endpoint.
+
+To run it daily:
+- **GitHub Actions:** `.github/workflows/daily-forecast.yml` runs at 11:30 UTC and
+  publishes `latest.html` with GitHub Pages. In a fork, set Pages to deploy from
+  "GitHub Actions".
+- **macOS launchd:** `scripts/com.phenocast.daily-forecast.plist` is a template; the
+  comments in the file explain how to install it.
+
+`examples/export_registry_bundle.py` and `examples/export_range_bundles.py` export
+calibrated thresholds and county dates as JSON bundles, with every input file and its
+SHA-256, for loading into other databases.
 
 ## Development
 
@@ -64,7 +100,23 @@ To schedule it:
 uv venv --python 3.12 .venv
 uv pip install -e ".[dev]"
 .venv/bin/python -m pytest
-.venv/bin/python examples/hindcast_2026.py
 ```
 
-Data in the examples: weather from Open-Meteo.com (CC BY 4.0; free API is non-commercial); observations from iNaturalist.
+The `maps` extra (`pyshp`, `shapely`, `pyproj`) is needed only to rebuild the map
+outlines and county lists in `examples/`.
+
+## Data and credits
+
+- **Weather:** [Open-Meteo.com](https://open-meteo.com) (CC BY 4.0; the free API is for
+  non-commercial use) and Daymet V4 R1 (Thornton et al. 2022, ORNL DAAC,
+  [doi:10.3334/ORNLDAAC/2129](https://doi.org/10.3334/ORNLDAAC/2129)).
+- **Observations:** [iNaturalist](https://www.inaturalist.org) and the
+  [USA National Phenology Network](https://www.usanpn.org) (Nature's Notebook).
+- **Thresholds:** USA-NPN Pheno Forecasts and the sources cited in
+  `src/phenocast/data/species.yaml`.
+- **Boundaries:** U.S. Census Bureau (public domain) and Statistics Canada (Open Government
+  Licence – Canada).
+
+## Licence
+
+Apache-2.0. See [LICENSE](LICENSE).

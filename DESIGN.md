@@ -81,7 +81,7 @@ spread against observed hindcasts.
 1. **xarray-native, point-or-grid.** The same call works on a 1-D time series and on a
    `(time, y, x)` cube. NumPy arrays work too.
 2. **Low memory.** Everything operates along `time` and is dask-chunk-friendly, so a
-   continental grid can stream on an 8 GB laptop.
+   continental grid can stream on modest hardware (8 GB of RAM).
 3. **Provenance is data.** Every threshold carries its citation, method, base, cutoff,
    units and start date. No anonymous magic numbers.
 4. **No servers required.** Forecast products are files (COG/Zarr/PMTiles) built by a
@@ -168,7 +168,7 @@ thresholds against real observations):
       (10–90 % ranges then hold 78–92 % of observed dates at 10–40 days' lead)
 
 **Phase 3 — exports**
-- The regulatory half already exists: the separate **invasive-plant-registry** (cited
+- The regulatory half already exists: a separate, private **invasive-plant-registry** (cited
   listings for 48 states + federal, county records, spread, management methods).
   phenocast stays independent of it. **Interface (done 2026-12-19):** phenocast writes a
   JSON bundle (`examples/export_registry_bundle.py`; format `phenocast-threshold-bundle/1`)

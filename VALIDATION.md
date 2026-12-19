@@ -67,7 +67,7 @@ the onset fell in a WIFDN caterpillar month in **85 %** of site-years.
 ## Plants — thresholds fitted from observations
 
 Upper Midwest (WI, MN, IL, MI, IA, IN, OH), 2017–2026. Taxon ids from the
-invasive-plant-registry. Thresholds are shown at a **common 32 °F base** so the sources can
+invasive-plant-registry (a separate, private project). Thresholds are shown at a **common 32 °F base** so the sources can
 be compared (see "Base temperature" below).
 
 | Stage | Data | Site-years (seasons) | Threshold @ 32 °F | LOYO RMSE | Calendar RMSE | *r* |
