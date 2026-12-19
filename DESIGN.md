@@ -119,6 +119,8 @@ examples/
   calibrate_plants.py # fit invasive-plant thresholds from iNaturalist + Nature's Notebook
   range_fit.py        # range-wide garlic mustard: single vs latitude vs regional, start/base scan
   export_range_bundles.py   # range-wide threshold + US county dates as registry bundles (run_tag "range")
+  species_fit.py            # range-wide fits for 20 species: start/base scan, acceptance test, forecast spread
+  export_species_bundles.py # accepted species: threshold + county-date bundles (run_tag "species-<key>")
   export_registry_bundle.py # thresholds + hashed inputs as JSON for the registry
   daymet_consistency.py     # do Open-Meteo-fitted thresholds hold on Daymet?
   county_dates.py           # typical county dates for calibrated thresholds
