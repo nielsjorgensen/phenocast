@@ -139,17 +139,40 @@ def county_points() -> pd.DataFrame:
 
 def _history(pts: pd.DataFrame) -> dict[str, pd.Series]:
     """Daymet daily degree-days per county, rescaled to Open-Meteo."""
-    om = _openmeteo_harmonize_year(pts)
+    ratios = harmonize_ratios(pts)
     out = {}
     for i, c in enumerate(pts.itertuples(), 1):
         dm_ds = daymet.fetch_point(c.lat, c.lon, *HISTORY, units="F", cache_dir=cp.CACHE)
         dm = dd(dm_ds.tmin.to_series(), dm_ds.tmax.to_series())
-        o = om[c.geoid]
-        ratio = harmonize(dm[dm.index.year == HARMONIZE_YEAR], dd(o["tmin"], o["tmax"]))
+        ratio = ratios[c.geoid]
         out[c.geoid] = (dm * ratio, ratio)
         if i % 100 == 0:
             print(f"  history {i}/{len(pts)}")
     return out
+
+
+RATIOS_FILE = Path(__file__).parent / "data" / f"harmonize_ratios_{HARMONIZE_YEAR}.csv"
+
+
+def harmonize_ratios(pts: pd.DataFrame) -> dict[str, float]:
+    """Open-Meteo / Daymet degree-day ratio per county for HARMONIZE_YEAR.
+
+    Read from RATIOS_FILE when it covers every county (the ratios never change once
+    computed), otherwise computed from both products and written there.
+    """
+    if RATIOS_FILE.exists():
+        saved = pd.read_csv(RATIOS_FILE, dtype={"geoid": str}).set_index("geoid")["ratio"]
+        if set(pts.geoid) <= set(saved.index):
+            return saved.to_dict()
+    om = _openmeteo_harmonize_year(pts)
+    ratios = {}
+    for c in pts.itertuples():
+        dm_ds = daymet.fetch_point(c.lat, c.lon, *HISTORY, units="F", cache_dir=cp.CACHE)
+        dm = dd(dm_ds.tmin.to_series(), dm_ds.tmax.to_series())
+        o = om[c.geoid]
+        ratios[c.geoid] = harmonize(dm[dm.index.year == HARMONIZE_YEAR], dd(o["tmin"], o["tmax"]))
+    pd.Series(ratios, name="ratio").rename_axis("geoid").round(5).to_csv(RATIOS_FILE)
+    return ratios
 
 
 def _openmeteo_harmonize_year(pts: pd.DataFrame) -> dict[str, pd.DataFrame]:

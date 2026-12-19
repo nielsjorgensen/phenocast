@@ -35,7 +35,13 @@ def _get(url: str, params: dict, timeout: float) -> dict:
     if wait > 0:
         time.sleep(wait)
     for attempt in range(4):
-        response = requests.get(url, params=params, timeout=timeout)
+        try:
+            response = requests.get(url, params=params, timeout=timeout)
+        except (requests.Timeout, requests.ConnectionError):
+            if attempt == 3:
+                raise
+            time.sleep(15 * (attempt + 1))
+            continue
         _last_request = time.monotonic()
         if response.status_code != 429 or attempt == 3:
             break
@@ -127,6 +133,8 @@ def _many(url: str, points, extra: dict, units: str, source: str, n_days: int,
           batch: int, timeout: float) -> list[xr.Dataset]:
     """One request per ``batch`` locations; results in the order of ``points``."""
     points = [(float(la), float(lo)) for la, lo in points]
+    # long ranges are slow to serve: keep each request to roughly 4000 location-days
+    batch = max(1, min(batch, 4000 // max(n_days, 1)))
     out: list[xr.Dataset] = []
     for i in range(0, len(points), batch):
         chunk = points[i:i + batch]
