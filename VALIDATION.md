@@ -210,10 +210,20 @@ By region, base 32 °F from 1 March (iNaturalist, 120 site-years; Nature's Noteb
   iNaturalist scores are mildly optimistic; thresholds are on Daymet weather; Nature's Notebook
   onsets were restricted to January–July after autumn re-flowering records slipped in.
 
-**Consequence for the forecast:** the live Upper Midwest model counts from 1 January and was
-fitted on Open-Meteo weather. Switching it to the 1 March model would let it cover the whole
-eastern range (the registry has garlic mustard in 1,368 counties in 43 states), not 301
-Upper Midwest counties.
+**Forecasting ahead with the 1 March model** (`range_fit.forecast_skill`, Daymet throughout;
+threshold refitted without the year forecast; the rest of the season from 2001–2024):
+
+| Forecast made | Forecasts | Days ahead (median) | RMSE | 10–90 % range holds the date, by model error added |
+|---|---|---|---|---|
+| 15 Mar | 120 | 36 | 6.3 d | 0 d: 63 % · 4 d: 75 % · 5 d: 83 % |
+| 1 Apr | 108 | 21 | 5.6 d | 0 d: 59 % · 4 d: 76 % · 5 d: 86 % |
+| 15 Apr | 76 | 11 | 5.3 d | 0 d: 39 % · 4 d: 79 % · 5 d: 84 % |
+
+The live forecast uses ±4.5 days (about 80 % coverage overall).
+
+**In use since 2026-12-19:** the live forecast runs this model for 1,586 counties in 32
+states (about 35–47°N east of 97°W), with this season's Open-Meteo weather converted to
+Daymet's scale by a per-county ratio (March–June 2025).
 
 ## Caveats
 
