@@ -13,7 +13,10 @@ examples/data/map_shapes.json:
 
 Needs the optional tools `pyshp` and `shapely` (only for this script).
 
-Run:  cd examples && ../.venv/bin/python build_map_shapes.py <path to cb_2024_us_county_500k.shp>
+With a Statistics Canada census division file (lcd_000b21a_e.shp), Ontario and Quebec
+divisions inside BBOX are drawn too (see canada_divisions.py).
+
+Run:  cd examples && ../.venv/bin/python build_map_shapes.py <cb_2024_us_county_500k.shp> [lcd_000b21a_e.shp]
 """
 
 from __future__ import annotations
@@ -54,11 +57,16 @@ def albers(lon, lat, z=None):
     return xs, ys
 
 
+MIN_PART_KM2 = 8.0  # islands and holes smaller than this are invisible at map scale
+
+
 def path_d(geom, fx, fy) -> str:
     polys = geom.geoms if isinstance(geom, MultiPolygon) else [geom]
+    polys = [p for p in polys if p.area / 1e6 >= MIN_PART_KM2] or [max(polys, key=lambda p: p.area)]
     parts = []
     for poly in polys:
-        for ring in [poly.exterior, *poly.interiors]:
+        holes = [r for r in poly.interiors if Polygon(r).area / 1e6 >= MIN_PART_KM2]
+        for ring in [poly.exterior, *holes]:
             pts = [(fx(x), fy(y)) for x, y in ring.coords[:-1]]
             if len(pts) < 3:
                 continue
@@ -66,7 +74,7 @@ def path_d(geom, fx, fy) -> str:
     return "".join(parts)
 
 
-def main(shp: Path):
+def main(shp: Path, canada_shp: Path | None = None):
     in_range = set(
         line.split(",")[1] for line in (HERE / "data" / "counties_garlic_mustard.csv").read_text().splitlines()[1:]
     )
@@ -80,6 +88,13 @@ def main(shp: Path):
         if not (BBOX["lat"][0] <= pt.y <= BBOX["lat"][1] and BBOX["lon"][0] <= pt.x <= BBOX["lon"][1]):
             continue
         counties[r["GEOID"]] = (r["NAMELSAD"], r["STUSPS"], transform(albers, g))
+    if canada_shp is not None:
+        from canada_divisions import load
+
+        for geoid, name, prov, g in load(canada_shp):
+            pt = g.representative_point()
+            if BBOX["lat"][0] <= pt.y <= BBOX["lat"][1] and BBOX["lon"][0] <= pt.x <= BBOX["lon"][1]:
+                counties[geoid] = (name, prov, transform(albers, g))
 
     allgeom = unary_union([g for _, _, g in counties.values()])
     minx, miny, maxx, maxy = allgeom.bounds
@@ -89,7 +104,8 @@ def main(shp: Path):
     fy = lambda y: (maxy - y) * k  # noqa: E731
 
     out = {"viewBox": f"0 0 {WIDTH:.0f} {height:.0f}", "counties": {}, "states": {}, "labels": {},
-           "source": "U.S. Census Bureau, 2024 cartographic boundary file, counties 1:500,000 (public domain)",
+           "source": "U.S. Census Bureau, 2024 cartographic boundary file, counties 1:500,000 (public domain); "
+                     "Statistics Canada, 2021 census division boundary file (Open Government Licence - Canada)",
            "projection": "Albers equal-area conic, standard parallels 37N and 45N, central meridian 83W"}
     for geoid, (name, st, geom) in sorted(counties.items()):
         g = geom.simplify(SIMPLIFY_M, preserve_topology=True)
@@ -115,6 +131,6 @@ def main(shp: Path):
 
 
 if __name__ == "__main__":
-    if len(sys.argv) != 2:
+    if len(sys.argv) not in (2, 3):
         sys.exit(__doc__)
-    main(Path(sys.argv[1]))
+    main(Path(sys.argv[1]), Path(sys.argv[2]) if len(sys.argv) == 3 else None)

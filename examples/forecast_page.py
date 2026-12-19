@@ -103,9 +103,9 @@ def render_page(
                     f"expected within two weeks.")
 
     tiles = [
-        ("Flowering now", f"{reached} <small>of {n} counties</small>",
+        ("Flowering now", f"{reached} <small>of {n:,} counties and divisions</small>",
          f"Count starts {count_from_txt}" if preseason else STATUS_TEXT["reached"].lower()),
-        ("Next two weeks", f"{soon} <small>counties</small>", "expected to reach first flowers"),
+        ("Next two weeks", f"{soon} <small>counties and divisions</small>", "expected to reach first flowers"),
         ("Earliest · latest county", f"{_fmt(first['median'])} · {_fmt(last['median'])}",
          f"{html.escape(first['name'])}, {first['state']} · {html.escape(last['name'])}, {last['state']}"),
     ]
@@ -128,7 +128,7 @@ def render_page(
     rows = "".join(
         f"<tr><td>{html.escape(r.name)}</td><td>{r.state}</td><td>{_fmt(r.p10)}</td><td>{_fmt(r.median)}</td>"
         f"<td>{_fmt(r.p90)}</td><td>{r.p_by_1_may:.0%}</td><td>{STATUS_TEXT.get(r.status, r.status)}</td>"
-        f"<td>{ {1: 'yes', 0: 'no'}.get(int(r.recorded), 'not matched') }</td></tr>"
+        f"<td>{ {1: 'yes', 0: 'no', -2: 'n/a'}.get(int(r.recorded), 'not matched') }</td></tr>"
         for r in df.sort_values(["state", "name"]).itertuples())
 
     ax0, ax1 = (pd.Timestamp(f"{season}-{AXIS[0]}"), pd.Timestamp(f"{season}-{AXIS[1]}"))
@@ -155,7 +155,7 @@ def render_page(
     return f"""<!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Garlic mustard first-flowering forecast — {season}</title>
-<meta name="description" content="When garlic mustard's first flowers open, county by county, across the eastern United States.">
+<meta name="description" content="When garlic mustard's first flowers open, county by county, across the eastern United States, Ontario and Quebec.">
 <script>try{{const t=localStorage.getItem('phenocast-theme');if(t==='light'||t==='dark')document.documentElement.dataset.theme=t}}catch(e){{}}</script>
 <style>
 :root{{color-scheme:light;--bg:#fff;--surface:#fff;--panel:#f6f7f9;--ink:#1d1f23;--ink2:#5b616b;--ink3:#8a9099;--line:#e3e6ea;
@@ -219,7 +219,7 @@ footer{{color:var(--ink2);font-size:12.5px;margin-top:30px;border-top:1px solid 
 a{{color:var(--accent)}}
 @media (max-width:860px){{.grid{{grid-template-columns:1fr}}.card{{position:static}}.tiles{{grid-template-columns:1fr}}.how{{grid-template-columns:1fr}}}}
 </style></head><body><main>
-<div class="top"><p class="eyebrow">Invasive plant forecast · Eastern United States · {season}</p>
+<div class="top"><p class="eyebrow">Invasive plant forecast · Eastern North America · {season}</p>
 <div class="theme" role="group" aria-label="Colour theme"><button type="button" data-t="auto">Auto</button><button type="button" data-t="light">Light</button><button type="button" data-t="dark">Dark</button></div></div>
 <h1>When will garlic mustard flower near you?</h1>
 <p class="lede">{html.escape(headline)}</p>
@@ -234,14 +234,14 @@ a{{color:var(--accent)}}
   </svg>
  </section>
  <aside class="card" aria-live="polite">
-  <input class="search" id="q" list="counties" placeholder="Find a county…" aria-label="Find a county">
+  <input class="search" id="q" list="counties" placeholder="Find a county or census division…" aria-label="Find a county or census division">
   <datalist id="counties">{''.join(f'<option value="{html.escape(r.name)}, {r.state}">' for r in df.sort_values(["state", "name"]).itertuples())}</datalist>
   <div id="card"></div>
  </aside>
 </div>
 
 <h2>How the season moves north</h2>
-<p class="sub">Expected share of the {n} counties where the earliest garlic mustard has started flowering, by date.</p>
+<p class="sub">Expected share of the {n:,} counties and census divisions where the earliest garlic mustard has started flowering, by date.</p>
 <svg class="tlchart" id="tl" viewBox="0 0 1080 220" role="img" aria-label="Expected share of counties with first flowers by date"></svg>
 
 <h2>How it works</h2>
@@ -255,13 +255,14 @@ a{{color:var(--accent)}}
  16-day forecast, then finishes the season 24 ways, once with each spring from 2001 to 2024. That spread, plus the
  model's own error (about ±{model_sd_days:g}&nbsp;days), gives the date range.</p></div>
  <div><h3>How good is it?</h3><p>Tested on iNaturalist sightings at 31 places from Tennessee to Quebec over 2017–2025
- (120 place-years), forecasts made 11–36 days ahead missed the first-flowering date by 5–6 days on average. Fitted on some
+ (120 place-years), forecasts made 11–36 days ahead missed the first-flowering date by 5–6 days on average (about 4 days at the Canadian sites). Fitted on some
  regions and tested on others, the threshold missed by about 5 days, so it carries over to places without
  observations. The "8 years in 10" ranges held the actual date about 8 times in 10.</p></div>
  <div><h3>Limits</h3><p>The threshold was fitted between about 35° and 47°N east of the Plains; counties outside
  that are left grey, and the West is not covered. Weather is for each county's centre point; towns run warmer and
  flower earlier. Dates are for the earliest plants; a typical plant opens a few days later. "Recorded here" comes
- from GBIF and USGS county records and misses plenty of real populations.</p></div>
+ from GBIF and USGS county records and misses plenty of real populations; there are no county records for Canada yet.
+ Ontario and Quebec are shown by Statistics Canada census division.</p></div>
 </div>
 
 <details><summary>Table view ({n} counties)</summary>
@@ -270,7 +271,7 @@ a{{color:var(--accent)}}
 
 <footer>Forecast by phenocast.{repo} Observations used to fit the threshold: iNaturalist and USA-NPN Nature's Notebook.
 Weather: Open-Meteo.com (CC&nbsp;BY&nbsp;4.0) and Daymet V4&nbsp;R1, ORNL&nbsp;DAAC (doi:10.3334/ORNLDAAC/2129).
-County outlines: U.S. Census Bureau. Not a substitute for local scouting.</footer>
+Boundaries: U.S. Census Bureau; Statistics Canada (Open Government Licence – Canada). Not a substitute for local scouting.</footer>
 </main>
 <div id="tip" role="tooltip"></div>
 <script>
@@ -302,7 +303,7 @@ function card(g){{
     '<line class="med" x1="'+X(m)+'" x2="'+X(m)+'" y1="16" y2="40"/>'+today+'</svg>';
   el.innerHTML='<p class="cname">'+c.n+'</p><p class="cstate">'+c.s+'</p>'+
     '<span class="chip">'+D.status[c.st]+'</span> '+
-    '<span class="rec">'+(c.r===1?'Recorded here'+(c.fy?' since '+c.fy:''):c.r===0?'Not recorded in this county yet':'County records not matched (Connecticut planning regions)')+'</span>'+
+    '<span class="rec">'+(c.r===1?'Recorded here'+(c.fy?' since '+c.fy:''):c.r===0?'Not recorded in this county yet':c.r===-2?'No county records available for Canada yet':'County records not matched (Connecticut planning regions)')+'</span>'+
     '<p class="big">around '+fmt(m)+'</p><p class="range">8 years in 10 between '+fmt(a)+' and '+fmt(e)+'</p>'+chart+
     '<div class="chances"><div>by 15 Apr<b>'+pct(c.p[0])+'</b></div><div>by 1 May<b>'+pct(c.p[1])+'</b></div><div>by 15 May<b>'+pct(c.p[2])+'</b></div></div>'+
     '<details class="mgmt"><summary>For land managers</summary>'+

@@ -118,9 +118,10 @@ examples/
   forecast_page.py          # the public page (map, county card, timeline, method), self-contained HTML
   build_map_shapes.py       # one-off: Census county outlines -> data/map_shapes.json (needs [maps] extra)
   build_counties.py         # one-off: counties in the fitted span + registry records -> data/
-  data/counties_garlic_mustard.csv  # 1,586 counties (Census 2024 interior points), recorded flag, first year
+  data/counties_garlic_mustard.csv  # 1,586 US counties + 104 ON/QC census divisions, recorded flag, first year
+  canada_divisions.py       # reads Statistics Canada census divisions (ON, QC) for the build scripts
   data/harmonize_ratios_2025_mar-jun.csv  # Open-Meteo/Daymet degree-day ratio per county, Mar-Jun 2025
-  data/map_shapes.json      # simplified county + state outlines, Albers equal-area (464 KB)
+  data/map_shapes.json      # simplified county/division + state/province outlines, Albers equal-area (536 KB)
 scripts/
   daily_forecast.sh          # the daily run
   com.phenocast.daily-forecast.plist  # launchd template (not installed)
@@ -159,7 +160,8 @@ thresholds against real observations):
       1 January removes a strong latitude trend; one threshold (647 °F-days, base 32 °F)
       transfers across regions from Tennessee to Quebec with ~5 days' error
 - [x] Live forecast moved to the 1 March model and extended to 1,586 eastern counties (2026-12-19)
-- [ ] Ontario and Quebec (Statistics Canada census divisions); the West
+- [x] Ontario and Quebec: 104 Statistics Canada census divisions added (2026-12-19)
+- [ ] The West (needs its own calibration)
 - [ ] Soil-temperature model for Japanese beetle; "first reported" thresholds
 - [x] Calibrate ensemble spread: ±4-day model error added to the analogue ensemble
       (10–90 % ranges then hold 78–92 % of observed dates at 10–40 days' lead)

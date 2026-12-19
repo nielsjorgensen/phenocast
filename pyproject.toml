@@ -18,7 +18,7 @@ dependencies = [
 
 [project.optional-dependencies]
 openmeteo = ["requests>=2.28"]
-maps = ["pyshp>=2.3", "shapely>=2.0"]  # only for examples/build_map_shapes.py
+maps = ["pyshp>=2.3", "shapely>=2.0", "pyproj>=3.5"]  # only for the examples/build_*.py scripts
 dev = ["pytest>=7", "requests>=2.28"]
 
 [tool.hatch.build.targets.wheel]

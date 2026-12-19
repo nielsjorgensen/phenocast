@@ -35,8 +35,9 @@ hashes for other systems.
 ## Daily county forecast
 
 `scripts/daily_forecast.sh` forecasts garlic mustard first flowering for every county in
-its eastern range where the range-wide threshold applies (1,586 counties in 32 states, about
-35–47°N east of 97°W; counted from 1 March) and writes
+its eastern range where the range-wide threshold applies (1,586 US counties in 32 states and
+104 Ontario and Quebec census divisions, about 35–47°N east of 97°W; counted from 1 March)
+and writes
 `examples/output/live/<date>/` plus `examples/output/live/latest.html`: one self-contained
 page with a headline and status tiles, a county map (counties outside the fitted area shown
 grey, not guessed), a county card with the date range, chances by key dates and a note for
