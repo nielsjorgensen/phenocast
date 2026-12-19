@@ -256,3 +256,39 @@ if __name__ == "__main__":
             sc.to_csv(cp.OUT / "range_fit_scan.csv", index=False)
     else:
         main()
+
+
+def forecast_skill(onsets: pd.DataFrame, start: str = "03-01", sds=(0, 2, 3, 4, 5, 6)) -> pd.DataFrame:
+    """Forecast each onset from 15 Mar, 1 Apr and 15 Apr of its year (Daymet throughout).
+
+    The threshold is refitted without the year being forecast; the rest of the season comes
+    from Daymet 2001-2024 (the other years). Returns one row per forecast with coverage of
+    the 10-90 % range for each added model error.
+    """
+    d0 = onsets.drop(columns=["dd_at_onset"], errors="ignore").reset_index(drop=True)
+    d, _ = add_weather(d0, BASE, start)
+    rows = []
+    for site, g in d.groupby("site"):
+        lat, lon = g.lat.iloc[0], g.lon.iloc[0]
+        ds = daymet.fetch_point(lat, lon, 2001, 2025, units="F", cache_dir=cp.CACHE)
+        tmin, tmax = ds.tmin.to_series(), ds.tmax.to_series()
+        dd = pd.Series(pc.degree_days(tmin.to_numpy(), tmax.to_numpy(), base=BASE, method="simple"), index=tmin.index)
+        for r in g.itertuples():
+            threshold = d.loc[d.season != r.season, "dd_at_onset"].mean()
+            history = dd[dd.index.year != r.season]
+            for as_of in ("03-15", "04-01", "04-15"):
+                cutoff = pd.Timestamp(f"{r.season}-{as_of}")
+                if r.onset <= cutoff:
+                    continue
+                cur = dd[(dd.index >= pc.season_start(r.season, start)) & (dd.index <= cutoff)]
+                proj = pc.project_event(cur, history, threshold, start, season=r.season)
+                row = {"site": site, "region": r.region, "season": r.season, "as_of": as_of, "onset": r.onset,
+                       "median": proj.median, "lead": (r.onset - cutoff).days}
+                for sd in sds:
+                    w = proj.with_model_error(sd)
+                    row[f"in_{sd}"] = w.quantile(0.1) <= r.onset <= w.quantile(0.9)
+                    row[f"width_{sd}"] = (w.quantile(0.9) - w.quantile(0.1)).days
+                rows.append(row)
+    out = pd.DataFrame(rows)
+    out["err"] = (out["median"] - out["onset"]).dt.days
+    return out

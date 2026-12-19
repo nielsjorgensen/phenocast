@@ -1,8 +1,9 @@
 """Build simplified county and state outlines for the forecast page (run once).
 
 Reads the Census cartographic boundary file (cb_2024_us_county_500k.shp, public domain),
-keeps the six states the garlic mustard threshold was fitted in, projects to an Albers
-equal-area conic centred on the region, simplifies, scales to an SVG view box, and writes
+keeps every county whose interior lies inside BBOX (a margin around the forecast domain, so
+the edge of the forecast shows), projects to an Albers equal-area conic centred on the
+region, simplifies, scales to an SVG view box, and writes
 examples/data/map_shapes.json:
 
     {"viewBox": "0 0 W H",
@@ -26,14 +27,16 @@ import shapefile  # pyshp
 from shapely.geometry import MultiPolygon, Polygon, shape
 from shapely.ops import transform, unary_union
 
-STATES = {"17": "IL", "18": "IN", "26": "MI", "27": "MN", "39": "OH", "55": "WI"}
+BBOX = {"lat": (33.8, 48.0), "lon": (-98.5, -66.5)}  # interior points inside this are drawn
 WIDTH = 960.0
-SIMPLIFY_M = 900.0  # metres, in projected space
+SIMPLIFY_M = 1600.0  # metres, in projected space
+MIN_LABEL_COUNTIES = 8  # label a state only if this many of its counties have forecasts
+MIN_LABEL_AREA_KM2 = 30000  # and only if it is big enough for a label to fit
 HERE = Path(__file__).parent
 
-# Albers equal-area conic (sphere), standard parallels 40 and 46 N, centred at 88 W.
+# Albers equal-area conic (sphere), standard parallels 37 and 45 N, centred at 83 W.
 R = 6371000.0
-PHI1, PHI2, PHI0, LAM0 = map(math.radians, (40.0, 46.0, 38.0, -88.0))
+PHI1, PHI2, PHI0, LAM0 = map(math.radians, (37.0, 45.0, 38.0, -83.0))
 N = (math.sin(PHI1) + math.sin(PHI2)) / 2
 C = math.cos(PHI1) ** 2 + 2 * N * math.sin(PHI1)
 RHO0 = R * math.sqrt(C - 2 * N * math.sin(PHI0)) / N
@@ -72,10 +75,11 @@ def main(shp: Path):
     counties = {}
     for rec, shp_ in zip(reader.iterRecords(), reader.iterShapes()):
         r = dict(zip(fields, rec))
-        if r["STATEFP"] not in STATES:
+        g = shape(shp_.__geo_interface__)
+        pt = g.representative_point()
+        if not (BBOX["lat"][0] <= pt.y <= BBOX["lat"][1] and BBOX["lon"][0] <= pt.x <= BBOX["lon"][1]):
             continue
-        geom = transform(albers, shape(shp_.__geo_interface__))
-        counties[r["GEOID"]] = (r["NAMELSAD"], STATES[r["STATEFP"]], geom)
+        counties[r["GEOID"]] = (r["NAMELSAD"], r["STUSPS"], transform(albers, g))
 
     allgeom = unary_union([g for _, _, g in counties.values()])
     minx, miny, maxx, maxy = allgeom.bounds
@@ -86,14 +90,18 @@ def main(shp: Path):
 
     out = {"viewBox": f"0 0 {WIDTH:.0f} {height:.0f}", "counties": {}, "states": {}, "labels": {},
            "source": "U.S. Census Bureau, 2024 cartographic boundary file, counties 1:500,000 (public domain)",
-           "projection": "Albers equal-area conic, standard parallels 40N and 46N, central meridian 88W"}
+           "projection": "Albers equal-area conic, standard parallels 37N and 45N, central meridian 83W"}
     for geoid, (name, st, geom) in sorted(counties.items()):
         g = geom.simplify(SIMPLIFY_M, preserve_topology=True)
         out["counties"][geoid] = {"d": path_d(g, fx, fy), "name": name, "state": st, "in_range": geoid in in_range}
-    for st in sorted(set(STATES.values())):
-        g = unary_union([geom for _, s, geom in counties.values() if s == st]).buffer(0)
+    for st in sorted({s for _, s, _ in counties.values()}):
+        members = [geom for _, s, geom in counties.values() if s == st]
+        g = unary_union(members).buffer(0)
         g = g.simplify(SIMPLIFY_M * 1.5, preserve_topology=True)
         out["states"][st] = path_d(g, fx, fy)
+        n_in = sum(1 for gid, (_, s, _) in counties.items() if s == st and gid in in_range)
+        if n_in < MIN_LABEL_COUNTIES or g.area / 1e6 < MIN_LABEL_AREA_KM2:
+            continue
         # label at the largest piece's representative point (Michigan's lower peninsula, not the UP)
         biggest = max(g.geoms, key=lambda p: p.area) if isinstance(g, MultiPolygon) else g
         pt = biggest.representative_point()

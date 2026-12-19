@@ -34,15 +34,17 @@ hashes for other systems.
 
 ## Daily county forecast
 
-`scripts/daily_forecast.sh` forecasts garlic mustard first flowering for every county where
-the calibrated threshold applies (301 counties, IL/IN/MI/MN/OH/WI) and writes
+`scripts/daily_forecast.sh` forecasts garlic mustard first flowering for every county in
+its eastern range where the range-wide threshold applies (1,586 counties in 32 states, about
+35–47°N east of 97°W; counted from 1 March) and writes
 `examples/output/live/<date>/` plus `examples/output/live/latest.html`: one self-contained
 page with a headline and status tiles, a county map (counties outside the fitted area shown
 grey, not guessed), a county card with the date range, chances by key dates and a note for
 land managers, a season timeline, how it works, and a table view. Each run uses this season's observed weather (Open-Meteo archive to 6 days ago,
-the forecast endpoint's recent days after that), the 16-day forecast, then each of 2001–2025
-(Daymet, rescaled to Open-Meteo) for the rest of the season, with a ±4-day model error.
-Before 1 January it is an outlook from past years.
+the forecast endpoint's recent days after that) and the 16-day forecast, converted to
+Daymet's scale (the threshold was fitted on Daymet), then each of 2001–2024 from Daymet for
+the rest of the season, with a ±4.5-day model error. Before 1 March it is an outlook from
+past springs.
 
 The season's archive is cached, so a daily run requests only new days plus the forecast:
 about seven batched requests per endpoint. The first run of a season, or a run on a new

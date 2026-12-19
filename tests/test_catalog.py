@@ -70,3 +70,9 @@ def test_calibrated_entries_carry_region_and_skill():
     assert "Upper Midwest" in gm.extra["region"] and "RMSE" in gm.extra["skill"]
     typical = catalog.get("garlic_mustard", "flowering_onset_typical")
     assert typical.threshold > gm.threshold  # typical plant flowers after the earliest ones
+
+
+def test_range_wide_entry_counts_from_march():
+    e = catalog.get("garlic_mustard", "flowering_onset_range")
+    assert (e.threshold, e.base, e.start, e.method) == (647, 32, "03-01", "simple")
+    assert e.extra["weather"].startswith("Daymet") and e.extra["forecast_model_sd_days"] == 4.5

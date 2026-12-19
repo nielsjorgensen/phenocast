@@ -19,7 +19,7 @@ concurrency:
 jobs:
   forecast:
     runs-on: ubuntu-latest
-    timeout-minutes: 40
+    timeout-minutes: 180  # the first run after the county list changes downloads Daymet for ~1,600 counties
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -32,7 +32,7 @@ jobs:
         with:
           path: examples/output/cache
           key: weather-v1-${{ hashFiles('examples/data/counties_garlic_mustard.csv') }}-${{ github.run_id }}
-          restore-keys: weather-v1-${{ hashFiles('examples/data/counties_garlic_mustard.csv') }}-
+          restore-keys: weather-v1-
       - run: PYTHON=python scripts/daily_forecast.sh site
       - run: cp site/latest.html site/index.html
       - uses: actions/upload-pages-artifact@v3

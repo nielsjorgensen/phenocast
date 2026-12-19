@@ -114,12 +114,13 @@ examples/
   export_registry_bundle.py # thresholds + hashed inputs as JSON for the registry
   daymet_consistency.py     # do Open-Meteo-fitted thresholds hold on Daymet?
   county_dates.py           # typical county dates for calibrated thresholds
-  season_forecast.py        # forecast skill check; county replays; live daily forecast
+  season_forecast.py        # live daily county forecast (range-wide 1 March model)
   forecast_page.py          # the public page (map, county card, timeline, method), self-contained HTML
   build_map_shapes.py       # one-off: Census county outlines -> data/map_shapes.json (needs [maps] extra)
-  data/counties_garlic_mustard.csv  # the 301 in-range counties (Census 2024 interior points)
-  data/harmonize_ratios_2025.csv    # Open-Meteo/Daymet ratio per county
-  data/map_shapes.json      # simplified county + state outlines, Albers equal-area (142 KB)
+  build_counties.py         # one-off: counties in the fitted span + registry records -> data/
+  data/counties_garlic_mustard.csv  # 1,586 counties (Census 2024 interior points), recorded flag, first year
+  data/harmonize_ratios_2025_mar-jun.csv  # Open-Meteo/Daymet degree-day ratio per county, Mar-Jun 2025
+  data/map_shapes.json      # simplified county + state outlines, Albers equal-area (464 KB)
 scripts/
   daily_forecast.sh          # the daily run
   com.phenocast.daily-forecast.plist  # launchd template (not installed)
@@ -157,7 +158,8 @@ thresholds against real observations):
 - [x] Range-wide garlic mustard (2026-12-19): counting degree-days from 1 March instead of
       1 January removes a strong latitude trend; one threshold (647 °F-days, base 32 °F)
       transfers across regions from Tennessee to Quebec with ~5 days' error
-- [ ] Move the live forecast to the 1 March model and extend it to the eastern range
+- [x] Live forecast moved to the 1 March model and extended to 1,586 eastern counties (2026-12-19)
+- [ ] Ontario and Quebec (Statistics Canada census divisions); the West
 - [ ] Soil-temperature model for Japanese beetle; "first reported" thresholds
 - [x] Calibrate ensemble spread: ±4-day model error added to the analogue ensemble
       (10–90 % ranges then hold 78–92 % of observed dates at 10–40 days' lead)

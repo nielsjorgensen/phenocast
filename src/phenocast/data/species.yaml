@@ -126,6 +126,7 @@ species:
           First flowers in a local population. Base temperature is not identifiable
           from dates (20-30 F fit equally well); 32 F is the reporting convention.
           Agrees with the Nature's Notebook fit within 15 %.
+        weather: Open-Meteo archive (reanalysis)
       - stage: flowering_onset_typical
         threshold: 864
         units: F
@@ -145,6 +146,32 @@ species:
         notes: >-
           A typical marked plant opens its first flowers about 4-5 days after the
           earliest plants in the population. Base as for flowering_onset_population.
+        weather: Open-Meteo archive (reanalysis)
+      - stage: flowering_onset_range
+        threshold: 647
+        units: F
+        base: 32
+        upper: null
+        method: simple
+        start: "03-01"
+        source: >-
+          phenocast range-wide calibration 2026-12-19 from iNaturalist "flowers" annotations
+          (research + needs-ID), 120 site-years at 31 sites from Tennessee to Quebec,
+          2017-2025; onset = 5th percentile of the year's flowering photos within 50 km.
+          Confirmed on USA-NPN Nature's Notebook (46 site-years). See VALIDATION.md.
+        confidence: calibrated
+        region: >-
+          Eastern North America, about 35-47 N and east of 97 W (Tennessee to Quebec,
+          Kansas to Maine); not the West
+        weather: Daymet V4 R1
+        skill: >-
+          leave-one-year-out RMSE 5.4 d and leave-one-region-out 5.0 d vs 6.3 d for each
+          site's own mean date; forecasts 11-36 days ahead 5.3-6.3 d
+        forecast_model_sd_days: 4.5
+        notes: >-
+          First flowers in a local population. Counting from 1 March (not 1 January)
+          removes a strong latitude trend; supersedes flowering_onset_population for use
+          across the range.
 
   winter_moth:
     common_name: Winter moth
