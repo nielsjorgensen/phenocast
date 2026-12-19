@@ -1,0 +1,27 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "phenocast"
+version = "0.0.1"
+description = "Degree-day phenology forecasting for points and grids, built on xarray."
+readme = "README.md"
+requires-python = ">=3.10"
+license = { text = "Apache-2.0" }
+dependencies = [
+    "numpy>=1.24",
+    "pandas>=2.0",
+    "xarray>=2023.1",
+    "pyyaml>=6.0",
+]
+
+[project.optional-dependencies]
+openmeteo = ["requests>=2.28"]
+dev = ["pytest>=7", "requests>=2.28"]
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/phenocast"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

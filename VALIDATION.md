@@ -1,0 +1,178 @@
+# Validation against observations (updated 2026-12-19)
+
+Reproduce:
+
+```bash
+.venv/bin/python examples/validate_inat.py          # insects: published USA-NPN thresholds
+cd examples && ../.venv/bin/python calibrate_plants.py   # plants: thresholds fitted from data
+```
+
+Tables are written to `examples/output/` (not committed); raw API responses are cached in
+`examples/output/cache/`.
+
+## Method
+
+**Observed onsets** come from two independent sources:
+
+- **iNaturalist** — photos annotated with the stage (nymph, adult, larva, flowers,
+  fruits) within 40 km (insects) or 50 km (plants) of a city. The onset is the date by
+  which **5 %** of that year's annotated photos had been taken (up to a stage-specific end
+  date). Site-years need ≥ 10 photos (5 for emerald ash borer). Plants use research-grade
+  and needs-ID photos; insects research grade only.
+- **USA-NPN Nature's Notebook** (plants) — volunteers revisit marked plants and record each
+  phenophase yes/no. The onset is a plant's first "yes", **kept only if a "no" was recorded
+  at most 14 days before**, so the date is known to within two weeks; median across plants
+  per site, sites pooled to 0.25° weather cells.
+
+**Model.** Daily Tmin/Tmax from Open-Meteo (reanalysis) at each site, accumulated from
+1 January. Insects use the catalogue's published method, base, cutoff and threshold.
+Plants are *fitted*: simple-average degree-days, base scanned 20–52 °F, threshold = mean
+degree-days on the observed onset dates.
+
+**Scoring is leave-one-year-out:** to predict a year, the threshold (plants) and the
+benchmarks are rebuilt without *any* site from that year, so no year borrows its own
+weather signal from neighbouring sites.
+
+**Benchmarks.**
+- *Calendar*: the mean onset day of the other years. This is the best any fixed date could
+  do on these data, chosen with hindsight, so it is a demanding baseline.
+- *WIFDN*: the Wisconsin First Detector Network's Invasive Species Calendar, read as "the
+  stage begins on the 15th of the first month it is listed" (Wisconsin sites only), plus
+  how often the onset falls in a listed month. WIFDN is a statewide "when to look" guide,
+  so the point comparison tests it outside its design.
+
+**Scores.** RMSE in days; bias (model − observed; negative = model early); *r* between
+predicted and observed day of year (does the model know which years and places are early?);
+and, for insects, a *debiased* RMSE that removes the model's average offset, separating a
+threshold-definition gap from timing skill.
+
+## Insects — published USA-NPN thresholds
+
+| Event | Site-years | Bias | RMSE | Debiased RMSE | *r* | Calendar RMSE | Verdict |
+|---|---|---|---|---|---|---|---|
+| Spotted lanternfly, egg hatch (PA, NY) | 31 | −4.7 d | 8.9 d | 7.7 d | 0.70 | 11.1 d | **Beats calendar** |
+| Japanese beetle, adult emergence | 25 | −5.5 d | 8.6 d | 6.9 d | 0.57 | 6.2 d | Does not beat calendar |
+| Spongy moth, caterpillar emergence | 24 | −11.6 d | 15.1 d | 10.1 d | 0.63 | 13.3 d | Timing beats calendar; constant offset |
+| Emerald ash borer, adult emergence | 1 | — | — | — | — | — | Too few iNaturalist records |
+
+Wisconsin sites, spongy moth (13 site-years): phenocast RMSE **15.2 d** vs WIFDN **36.3 d**;
+the onset fell in a WIFDN caterpillar month in **85 %** of site-years.
+
+- All models run early against the 5 % photo date: NPN thresholds target the *first*
+  hatch or emergence, and tiny first instars are photographed later. A "first reported"
+  threshold per species would close that gap.
+- Japanese beetle larvae develop in soil; air degree-days are a weak driver. Next: soil
+  temperature.
+
+## Plants — thresholds fitted from observations
+
+Upper Midwest (WI, MN, IL, MI, IA, IN, OH), 2017–2026. Taxon ids from the
+invasive-plant-registry. Thresholds are shown at a **common 32 °F base** so the sources can
+be compared (see "Base temperature" below).
+
+| Stage | Data | Site-years (seasons) | Threshold @ 32 °F | LOYO RMSE | Calendar RMSE | *r* |
+|---|---|---|---|---|---|---|
+| **Garlic mustard, flowering** | iNaturalist | 38 (10) | 756 °F-days | **6.4 d** | 8.4 d | 0.86 |
+| | Nature's Notebook | 20 (9) | 864 °F-days | **7.0 d** | 11.7 d | 0.88 |
+| | combined | 58 (10) | 793 °F-days | **7.2 d** | 10.3 d | 0.84 |
+| **Wild parsnip, flowering** | Nature's Notebook | 18 (3) | 2241 °F-days | 11.9 d | 19.8 d | 0.64 |
+| **Canada thistle, flowering** | iNaturalist | 11 (5) | 2044 °F-days | **6.3 d** | 7.8 d | 0.65 |
+| | Nature's Notebook | 10 (6) | 2429 °F-days | 11.2 d | 8.8 d | 0.05 |
+| **Purple loosestrife, flowering** | iNaturalist | 24 (8) | 2963 °F-days | 9.8 d | 10.7 d | 0.40 |
+| Garlic mustard, fruiting | Nature's Notebook | 11 (7) | 1199 °F-days | 12.6 d | 12.9 d | 0.45 |
+| Spotted knapweed, flowering | both | 3 (—) | — | — | — | — |
+
+### What this shows
+
+1. **Garlic mustard flowering is solid.** Two independent datasets, collected in
+   completely different ways, give thresholds within 15 % of each other (756 vs 864 °F-days
+   at base 32 °F), both track which years and places flower early (*r* ≈ 0.87), and both
+   beat a hindsight-optimal fixed date out of sample. Nature's Notebook onsets run about
+   **4.6 days later** than iNaturalist's: a median marked plant versus the earliest 5 % of
+   a regional population. Pick the one that matches the decision (first flowers to act
+   before, vs. typical plant).
+   In Wisconsin, the combined model's error is **4.0 days** against **13.8 days** for a
+   mid-April reading of the WIFDN calendar, whose April–May months contained every onset.
+2. **Wild parsnip and Canada thistle look promising but thin.** Parsnip beats the calendar
+   by a wide margin but spans only 3 seasons. Thistle works on iNaturalist; its Nature's
+   Notebook data show no skill (*r* = 0.05) with 10 site-years — too few to tell whether
+   that is the data or the model.
+3. **Purple loosestrife: little skill.** Summer flowering after months of accumulation is
+   dominated by noise; base temperature is entirely unconstrained (20–52 °F).
+4. **Fruiting does not work yet — and the sources disagree about what "fruits" means.**
+   Combining them for garlic mustard gave a 46-day offset. The likely cause (not yet
+   checked photo by photo): iNaturalist's "fruits or seeds" annotation also covers last
+   year's dry seed stalks photographed in spring, while Nature's Notebook "Fruits" means
+   this year's fruit. Fruiting needs "ripe fruits" from Nature's
+   Notebook or a later window on iNaturalist.
+5. **Combined fits need care.** Mixing sources inflates the calendar baseline (sources
+   differ in level), which flatters the model; compare within a source.
+
+### Base temperature
+
+Dates alone barely constrain the base. For most stages every base from 20 °F up to the
+low 30s scores within half a day, and the best fit often sits at the bottom of the scan.
+Thresholds are therefore reported at a fixed 32 °F base, with the plausible-base range
+kept in `calibration_plants_summary.csv`. A threshold is meaningless without its base.
+
+### Applying the thresholds with a different weather product
+
+County dates use Daymet (1 km), while the thresholds were fitted on Open-Meteo reanalysis.
+At the fitting sites (2017–2025, `examples/daymet_consistency.py`):
+
+| Threshold | Daymet ÷ Open-Meteo degree-days at onset | RMSE, Open-Meteo | RMSE, Daymet | Date shift (Daymet − Open-Meteo) |
+|---|---|---|---|---|
+| Earliest plants (iNaturalist cities) | 1.10 | 6.6 d | 7.0 d | −4.0 d |
+| Typical plant (Nature's Notebook cells) | 1.02 | 6.6 d | 7.3 d | −1.4 d |
+
+Daymet runs warmer at the city sites (probably urban heat that a 1 km grid resolves and
+reanalysis smooths away). The biases have opposite signs and errors grow by under a day, so
+the thresholds are applied to Daymet without correction. County interior points are mostly
+rural, so county dates may run slightly later than what is seen in town.
+
+## Season forecasts — how good are they ahead of time?
+
+`examples/season_forecast.py skill`: at the iNaturalist cities, every garlic mustard
+first-flowering onset of 2017–2026 (38 site-years) was forecast from 15 March, 1 April and
+15 April of its own year: that year's Open-Meteo weather up to the date, then each of
+2001–2025 (Daymet, rescaled to Open-Meteo at the site using other years) for the rest.
+
+| Forecast made | Days before flowering (median) | RMSE | Climatology-only RMSE | In 10–90 % range, no model error | with ±4 d model error |
+|---|---|---|---|---|---|
+| 15 Mar | 40 | 5.4 d | 7.7 d | 79 % | 92 % |
+| 1 Apr | 23 | 5.8 d | 7.7 d | 58 % | 87 % |
+| 15 Apr | 10 | 6.0 d | 7.6 d | 38 % | 78 % |
+
+- Forecasts beat climatology at every lead, but the error does not shrink below ~6 days as
+  the date nears: that floor is the threshold model's own error, not the weather.
+- The past-years ensemble alone spreads only for unknown weather, so its ranges were far too
+  narrow close to the event (38 % coverage). Adding a ±4-day model error to every member
+  (`Projection.with_model_error`) brings coverage to 78–92 %. The 4 days was chosen on these
+  same 38 site-years, so coverage on new years may be a little lower.
+
+County check, 15 April 2026 (`season_forecast.py counties 2026-04-15`): Cook County, IL had
+already crossed the threshold on 13 April (range 8–18 April); flowers were first photographed
+in Chicago on 19 April. Milwaukee County was forecast for 26 April (20 April – 2 May); first
+photographed 25 April. 2026 ran 12.5 days ahead of the 2001–2025 county medians; the earliest
+counties (27 March, west-central Illinois) are earlier than any onset the threshold was fitted
+on (6 April), so treat them as extrapolation in time.
+
+## Caveats
+
+- Sample sizes are small (10–58 site-years); several stages span few seasons.
+- Observer effort varies over the season and grew strongly over 2017–2026.
+- Weather is reanalysis at one point per site; urban heat islands are under-represented.
+- Nature's Notebook sites pooled to 0.25° cells; iNaturalist circles overlap state lines.
+
+## Next steps
+
+1. ~~Promote garlic mustard flowering~~ — done 2026-12-19: catalogue entries
+   `garlic_mustard/flowering_onset_population` (756 °F-days) and `…/flowering_onset_typical`
+   (864 °F-days), `calibrated`, base 32 °F; loaded into the invasive-plant-registry as draft
+   `computed` claims. Note the iNaturalist fit's best bases are 20–30 °F; at 32 °F its
+   leave-one-year-out error is 7.3 d (vs 6.4 d at the best base, 8.4 d for a fixed date).
+2. Garlic mustard fruiting from Nature's Notebook "Ripe fruits"; iNaturalist fruit window
+   restricted to after flowering.
+3. More data for parsnip, thistle, knapweed: whole-state iNaturalist queries binned to a
+   grid, and Nature's Notebook nationwide with a latitude term.
+4. Insects: soil temperature for Japanese beetle; "first reported" thresholds.

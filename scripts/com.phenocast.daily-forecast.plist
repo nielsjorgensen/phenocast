@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Template for running the forecast daily on this Mac (launchd). Not installed.
+     To install: cp scripts/com.phenocast.daily-forecast.plist ~/Library/LaunchAgents/
+     then: launchctl load ~/Library/LaunchAgents/com.phenocast.daily-forecast.plist
+     Replace __PROJECT_DIR__ with the absolute path of this project first, e.g.:
+       sed -i "" "s|__PROJECT_DIR__|$PWD|g" ~/Library/LaunchAgents/com.phenocast.daily-forecast.plist -->
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+  <key>Label</key><string>com.phenocast.daily-forecast</string>
+  <key>ProgramArguments</key>
+  <array>
+    <string>__PROJECT_DIR__/scripts/daily_forecast.sh</string>
+  </array>
+  <key>StartCalendarInterval</key>
+  <dict><key>Hour</key><integer>7</integer><key>Minute</key><integer>30</integer></dict>
+  <key>StandardOutPath</key><string>__PROJECT_DIR__/examples/output/live/run.log</string>
+  <key>StandardErrorPath</key><string>__PROJECT_DIR__/examples/output/live/run.log</string>
+</dict>
+</plist>

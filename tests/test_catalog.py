@@ -1,0 +1,72 @@
+import numpy as np
+import pytest
+
+from phenocast import catalog
+
+
+def test_builtin_catalogue_loads_and_validates():
+    events = catalog.events()
+    assert len(events) >= 20
+    assert all(e.source for e in events)
+    assert "emerald_ash_borer" in catalog.species()
+
+
+def test_get_by_species_and_stage():
+    eab = catalog.get("emerald_ash_borer", "adult_emergence")
+    assert (eab.threshold, eab.base, eab.upper, eab.method, eab.units) == (391, 54, 97, "single_triangle", "F")
+    assert eab.key == "emerald_ash_borer/adult_emergence"
+    assert catalog.get("winter_moth").stage == "caterpillar_emergence"
+
+
+def test_get_errors_are_helpful():
+    with pytest.raises(KeyError, match="unknown species"):
+        catalog.get("dragon")
+    with pytest.raises(KeyError, match="several stages"):
+        catalog.get("emerald_ash_borer")
+    with pytest.raises(KeyError, match="no stage"):
+        catalog.get("emerald_ash_borer", "molting")
+
+
+def test_event_converts_celsius_input_to_its_own_units():
+    eab = catalog.get("emerald_ash_borer", "adult_emergence")  # °F model
+    tmin_c, tmax_c = np.array([10.0, 15.0]), np.array([25.0, 30.0])
+    from_c = eab.degree_days(tmin_c, tmax_c, units="C")
+    from_f = eab.degree_days(tmin_c * 9 / 5 + 32, tmax_c * 9 / 5 + 32, units="F")
+    np.testing.assert_allclose(from_c, from_f)
+
+
+def _doc(**event_overrides):
+    event = dict(stage="x", threshold=10, units="F", base=50, upper=None,
+                 method="simple", start="01-01", source="s", confidence="published")
+    event.update(event_overrides)
+    return {"species": {"sp": {"common_name": "c", "scientific_name": "s", "events": [event]}}}
+
+
+@pytest.mark.parametrize(
+    "override",
+    [
+        {"method": "quadruple_sine"},
+        {"units": "K"},
+        {"upper": 40},
+        {"confidence": "vibes"},
+        {"threshold_end": 5},
+        {"start": "02-30"},
+    ],
+)
+def test_parse_rejects_invalid_entries(override):
+    with pytest.raises(ValueError):
+        catalog.parse(_doc(**override))
+
+
+def test_unknown_fields_are_kept_as_extra():
+    events = catalog.parse(_doc(region="northeast"))
+    assert events["sp/x"].extra == {"region": "northeast"}
+
+
+def test_calibrated_entries_carry_region_and_skill():
+    gm = catalog.get("garlic_mustard", "flowering_onset_population")
+    assert gm.confidence == "calibrated"
+    assert gm.threshold == 756 and gm.base == 32 and gm.method == "simple"
+    assert "Upper Midwest" in gm.extra["region"] and "RMSE" in gm.extra["skill"]
+    typical = catalog.get("garlic_mustard", "flowering_onset_typical")
+    assert typical.threshold > gm.threshold  # typical plant flowers after the earliest ones

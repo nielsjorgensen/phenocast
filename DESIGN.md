@@ -1,0 +1,194 @@
+# phenocast — design notes
+
+*Working name. Draft started 2026-12-19.*
+
+## What this is
+
+An open-source Python engine for **degree-day phenology forecasting**: given daily
+temperatures (observed, forecast, and historical), predict when a biological event
+happens — an insect emerges, eggs hatch, a plant flowers.
+
+It is a standalone engine, with example scripts built on it.
+
+The engine must be good on its own: someone who only wants accurate degree-days in
+xarray should reach for it.
+
+## Why it's needed (gap summary)
+
+- **pyPhenology** (the only real Python phenology-model library) has had no commits since mid-2023.
+- **USA-NPN Pheno Forecasts** cover ~25 phenophases of ~15 species, look 6 days ahead,
+  and are described as "in development"; the hemlock woolly adelgid map is not being
+  updated for 2026. Thresholds are published, but there is no reusable engine for them.
+- Every source uses a different degree-day method (simple average, single/double triangle,
+  single/double sine), base, upper cutoff, units and start date. Getting these exactly right
+  is fiddly and is where errors creep in, so it is worth packaging once.
+- Existing products show *today's* status or a 6-day look-ahead. Very few give a
+  **calibrated date range weeks ahead** ("lanternfly hatch: 6–18 May, most likely 11 May").
+
+## Core concepts
+
+```
+daily Tmin/Tmax ──► degree_days(method, base, upper) ──► daily DD
+daily DD ──► accumulate(season start) ──► cumulative DD
+cumulative DD ──► first_crossing(threshold) ──► event date
+observed-to-date + historical years ──► project(threshold) ──► date distribution
+```
+
+### Degree-day methods
+
+All methods share one idea. For a within-day temperature profile `T(t)`, degree-days with
+lower threshold `L` and **horizontal** upper cutoff `U` are
+
+    DD = mean_t[ clip(T(t), L, U) − L ] = A(L) − A(U),   where A(x) = mean_t[ max(T(t) − x, 0) ]
+
+so each method only has to define `A(x)` for its assumed profile:
+
+| Method | Profile | Used by NPN for |
+|---|---|---|
+| `simple` | constant at the daily mean | winter moth, HWA, apple maggot, … |
+| `single_triangle` | linear rise Tmin→Tmax→Tmin | EAB, spotted lanternfly, Japanese beetle (DDRP) |
+| `double_triangle` | as above, second half uses next day's Tmin | — |
+| `single_sine` | sine between Tmin and Tmax | common in UC IPM models |
+| `double_sine` | sine, second half uses next day's Tmin | Asian longhorned beetle, spongy moth, lilac borer |
+
+Vertical and intermediate cutoffs are not supported yet (horizontal is what the NPN
+models use); add them if a catalogued model needs them.
+
+### Units
+
+Temperatures and thresholds must share units. Every catalogue entry records its unit
+(`F` or `C`); the engine converts input data to the entry's unit rather than converting
+thresholds, so published numbers stay exactly as published.
+
+### Seasons
+
+A season starts on a month-day (usually 1 Jan; some models use 1 Mar or 10 Dec). A
+season is labelled by the calendar year that holds most of it: starts before 1 July use
+their start year (1 Mar 2025 → season 2025), later starts the following year
+(10 Dec 2025 → season 2026).
+
+### Projection (the differentiator)
+
+To project an event date beyond the weather forecast, take the accumulation so far
+(observations + forecast), then complete the season with **each past year's** remaining
+daily degree-days (an analogue ensemble). Each completion gives one possible event date;
+together they give a distribution → median date, 10–90 % range, and
+P(event by date). Later: weight analogue years by seasonal outlooks, and calibrate the
+spread against observed hindcasts.
+
+## Design principles
+
+1. **xarray-native, point-or-grid.** The same call works on a 1-D time series and on a
+   `(time, y, x)` cube. NumPy arrays work too.
+2. **Low memory.** Everything operates along `time` and is dask-chunk-friendly, so a
+   continental grid can stream on an 8 GB laptop.
+3. **Provenance is data.** Every threshold carries its citation, method, base, cutoff,
+   units and start date. No anonymous magic numbers.
+4. **No servers required.** Forecast products are files (COG/Zarr/PMTiles) built by a
+   scheduled job; the API is serverless and scales to zero.
+5. **Validated.** Each method is tested against numerical integration; each catalogue
+   entry gets hindcast checks against observations (NPN, iNaturalist) where possible.
+
+## Package layout
+
+```
+src/phenocast/
+  degree_days.py   # methods + unit conversion
+  season.py        # season labelling, accumulation, threshold crossing
+  project.py       # analogue-ensemble projection, status
+  catalog.py       # load/query species thresholds
+  validate.py      # observed onsets, skill vs calendar baseline, threshold fitting
+  data/species.yaml  # 14 species, 21 events, from USA-NPN (read 2026-12-19)
+  sources/
+    openmeteo.py   # point time series (archive + forecast)
+    inaturalist.py # daily observation counts by life stage / flowering (cached, rate-limited)
+    npn.py         # Nature's Notebook individual phenometrics -> quality-filtered site onsets
+    daymet.py      # 1 km daily Tmin/Tmax for a point, 1980 to last year (no key)
+                   # openmeteo.py also: batched many-point requests, season_to_date()
+tests/             # 121 tests
+examples/
+  hindcast_2026.py # project 2026 events from 1 Apr / 15 Apr / 1 May, compare to actual
+  validate_inat.py # validate published NPN insect thresholds (see VALIDATION.md)
+  calibrate_plants.py # fit invasive-plant thresholds from iNaturalist + Nature's Notebook
+  export_registry_bundle.py # thresholds + hashed inputs as JSON for the registry
+  daymet_consistency.py     # do Open-Meteo-fitted thresholds hold on Daymet?
+  county_dates.py           # typical county dates for calibrated thresholds
+  season_forecast.py        # forecast skill check; county replays; live daily forecast + map (map_svg.py)
+  data/counties_garlic_mustard.csv  # the 301 in-range counties (Census 2024 interior points)
+scripts/
+  daily_forecast.sh          # the daily run
+  com.phenocast.daily-forecast.plist  # launchd template (not installed)
+.github/workflows/daily-forecast.yml  # scheduled run + GitHub Pages
+```
+
+## Roadmap
+
+**Phase 0 — engine core (done 2026-12-19)**
+- [x] Degree-day methods with horizontal cutoff, tested against numerical integration
+- [x] Season accumulation and first crossing (pandas + xarray, points and grids)
+- [x] Analogue-ensemble projection for a point
+- [x] Seed catalogue from USA-NPN Pheno Forecast thresholds
+- [x] Open-Meteo point source; end-to-end hindcast example
+
+First hindcast (projection vs. the model's own 2026 date; *not* yet a test of the
+thresholds against real observations):
+
+| Event | As of 1 Apr | As of 15 Apr | As of 1 May | 2026 date |
+|---|---|---|---|---|
+| Spotted lanternfly hatch, Philadelphia | 7 May (29 Apr–13 May) | 1 May (26 Apr–5 May) | 29 Apr | 29 Apr — earliest since at least 2001 |
+| Emerald ash borer emergence, Ann Arbor | 8 Jun (1–16 Jun) | 5 Jun (30 May–11 Jun) | 4 Jun (28 May–11 Jun) | 4 Jun |
+
+**Phase 1 — grids**
+- Gridded sources: PRISM / Daymet (history), NOAA NBM or GFS (forecast), via
+  cloud-hosted Zarr/COG so nothing large is downloaded
+- Projection over grids with dask; write COG/Zarr outputs
+- Compare against NPN's published Pheno Forecast rasters
+
+**Phase 2 — validation** (first pass done 2026-12-19, see [VALIDATION.md](VALIDATION.md))
+- [x] iNaturalist onsets; skill vs a hindsight-optimal calendar date and the WIFDN calendar
+- [x] Threshold fitting for invasive plants from two independent sources; garlic mustard
+      flowering agrees across sources (756 vs 864 °F-days at base 32 °F)
+- [x] Leave-one-year-out scoring; 21 Upper Midwest sites; Nature's Notebook as a second source
+- [ ] Soil-temperature model for Japanese beetle; "first reported" thresholds
+- [x] Calibrate ensemble spread: ±4-day model error added to the analogue ensemble
+      (10–90 % ranges then hold 78–92 % of observed dates at 10–40 days' lead)
+
+**Phase 3 — exports**
+- The regulatory half already exists: the separate **invasive-plant-registry** (cited
+  listings for 48 states + federal, county records, spread, management methods).
+  phenocast stays independent of it. **Interface (done 2026-12-19):** phenocast writes a
+  JSON bundle (`examples/export_registry_bundle.py`; format `phenocast-threshold-bundle/1`)
+  with each threshold, its scores and every input file with its request and SHA-256.
+  The registry's stdlib-only `tools/gen_phenology.py` snapshots the inputs and loads a
+  `phenology_threshold` table as `computed` claims under a `'phenology'` model run; the
+  view `v_phenology_management` puts thresholds next to stage-timed management methods.
+  County dates (done 2026-12-19): `examples/county_dates.py` applies the thresholds to
+  Daymet 2001–2025 at every in-range county's interior point and exports a
+  `phenocast-county-dates/1` bundle; the registry loads it with
+  `tools/gen_phenology_county.py` into `phenology_county_date` (view `v_phenology_county`).
+  Season forecasts per county (done 2026-12-19, `examples/season_forecast.py`): this
+  season's Open-Meteo weather + analogue years from Daymet rescaled to Open-Meteo, with
+  model error; writes CSV and a self-contained HTML dot map. **Live mode (done
+  2026-12-19):** `season_forecast.py live` / `scripts/daily_forecast.sh` adds the 16-day
+  forecast, batches all counties into a few requests per endpoint
+  (`openmeteo.season_to_date`), caches the season's archive so daily runs fetch only new
+  days, and keeps every run's inputs. Scheduling: GitHub Actions workflow (inert until the
+  repo is on GitHub) or a launchd template.
+- Expand catalogue beyond NPN (extension services, DDRP/uspest.org, literature, fitted
+  plant thresholds with a `calibrated` confidence level)
+
+Related resource: the WIFDN Wisconsin Invasive Species Calendar (monthly, statewide,
+life stage + detectability). Used as a benchmark. phenocast does
+not model detectability yet — a "when to survey" window would complement "when to treat".
+
+**Phase 4 — nature forecast app**
+- Non-pest events (fireflies, blooms, emergences) using the same engine
+- Static map front end over precomputed tiles
+
+## Open questions
+
+- **Licence:** the code is Apache-2.0.
+- **Data terms:** Open-Meteo's free API is for non-commercial use; other uses need an
+  Open-Meteo plan or raw NOAA/ECMWF open data.
+- **Threshold quality:** some NPN thresholds rest on personal communications
+  (e.g. HWA eggs); flag a confidence level per entry.

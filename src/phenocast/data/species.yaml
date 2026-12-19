@@ -1,0 +1,342 @@
+# phenocast species catalogue
+#
+# Seed entries transcribed from USA-NPN Pheno Forecasts (https://usanpn.org/data/forecasts),
+# read 2026-12-19. Numbers are kept exactly as published.
+#
+# Fields per event:
+#   threshold      cumulative degree-days at which the event happens
+#   threshold_end  (optional) end of a published range, e.g. "90-190 GDD"
+#   units          F or C; applies to threshold, base and upper
+#   base / upper   lower threshold and horizontal upper cutoff (null = none listed)
+#   method         simple | single_triangle | double_triangle | single_sine | double_sine
+#   start          season start, MM-DD
+#   confidence     published | extension | calibrated | personal_communication | unverified
+#                  (calibrated = fitted by phenocast from observations; see VALIDATION.md)
+#   region, skill  (calibrated entries) where the fit applies and how well it scored
+#
+# Units note: the NPN EAB page labels thresholds in °F; the NPN index lists thresholds
+# without units but gives every base in °F, so all entries are recorded as °F-days.
+# Verify against the original sources before relying on any entry operationally.
+
+catalogue_version: 0.1.0
+source_default: USA-NPN Pheno Forecasts
+source_default_url: https://usanpn.org/data/forecasts
+
+species:
+  emerald_ash_borer:
+    common_name: Emerald ash borer
+    scientific_name: Agrilus planipennis
+    invasive_us: true
+    events:
+      - stage: adult_emergence
+        threshold: 391
+        units: F
+        base: 54
+        upper: 97
+        method: single_triangle
+        start: "01-01"
+        source: DDRP (uspest.org/CAPS); Duarte 2014; Barker et al. 2023
+        source_url: https://doi.org/10.3389/finsc.2023.1239173
+        confidence: published
+        notes: Adults lay eggs about 14 days after emergence; treatment window.
+      - stage: egg_hatch
+        threshold: 830
+        units: F
+        base: 54
+        upper: 97
+        method: single_triangle
+        start: "01-01"
+        source: DDRP (uspest.org/CAPS); Duarte 2014; Barker et al. 2023
+        source_url: https://doi.org/10.3389/finsc.2023.1239173
+        confidence: published
+
+  spotted_lanternfly:
+    common_name: Spotted lanternfly
+    scientific_name: Lycorma delicatula
+    invasive_us: true
+    events:
+      - stage: egg_hatch
+        threshold: 364
+        units: F
+        base: 50
+        upper: null
+        method: single_triangle
+        start: "01-01"
+        source: DDRP; Barker et al. 2025
+        confidence: published
+        notes: >-
+          NPN index lists no upper threshold. Compare Smyers et al. 2021 (base 10.4 °C,
+          logistic hatch curve) for an alternative published model.
+      - stage: adult_emergence
+        threshold: 1934
+        units: F
+        base: 50
+        upper: null
+        method: single_triangle
+        start: "01-01"
+        source: DDRP; Barker et al. 2025
+        confidence: published
+
+  hemlock_woolly_adelgid:
+    common_name: Hemlock woolly adelgid
+    scientific_name: Adelges tsugae
+    invasive_us: true
+    events:
+      - stage: eggs_present
+        threshold: 25
+        units: F
+        base: 32
+        upper: null
+        method: simple
+        start: "01-01"
+        source: M. W. and S. L., personal communication (via USA-NPN)
+        confidence: personal_communication
+      - stage: active_nymphs
+        threshold: 1000
+        units: F
+        base: 32
+        upper: null
+        method: simple
+        start: "01-01"
+        source: M. W. and S. L., personal communication (via USA-NPN)
+        confidence: personal_communication
+        notes: NPN's own HWA forecast is not being updated for 2026.
+
+  garlic_mustard:
+    common_name: Garlic mustard
+    scientific_name: Alliaria petiolata
+    invasive_us: true
+    events:
+      - stage: flowering_onset_population
+        threshold: 756
+        units: F
+        base: 32
+        upper: null
+        method: simple
+        start: "01-01"
+        source: >-
+          phenocast calibration 2026-12-19 from iNaturalist "flowers" annotations
+          (research + needs-ID), 38 site-years, 2017-2026, 12 Upper Midwest cities
+          (50 km circles); onset = 5th percentile of the year's flowering photos.
+        confidence: calibrated
+        region: Upper Midwest (WI, MN, IL, MI, IN, OH), about 39.6-45.0 N
+        skill: >-
+          leave-one-year-out RMSE 7.3 d vs 8.4 d for the best fixed date; r = 0.83
+        notes: >-
+          First flowers in a local population. Base temperature is not identifiable
+          from dates (20-30 F fit equally well); 32 F is the reporting convention.
+          Agrees with the Nature's Notebook fit within 15 %.
+      - stage: flowering_onset_typical
+        threshold: 864
+        units: F
+        base: 32
+        upper: null
+        method: simple
+        start: "01-01"
+        source: >-
+          phenocast calibration 2026-12-19 from USA-NPN Nature's Notebook "Open flowers"
+          first-yes dates (prior "no" within 14 days), 20 site-years, 2017-2026,
+          Upper Midwest; median plant per site.
+        source_url: https://www.usanpn.org/data
+        confidence: calibrated
+        region: Upper Midwest (IL, IN, MN, OH sites), about 39.6-44.9 N
+        skill: >-
+          leave-one-year-out RMSE 7.2 d vs 11.7 d for the best fixed date; r = 0.88
+        notes: >-
+          A typical marked plant opens its first flowers about 4-5 days after the
+          earliest plants in the population. Base as for flowering_onset_population.
+
+  winter_moth:
+    common_name: Winter moth
+    scientific_name: Operophtera brumata
+    invasive_us: true
+    events:
+      - stage: caterpillar_emergence
+        threshold: 20
+        units: F
+        base: 50
+        upper: null
+        method: simple
+        start: "01-01"
+        source: UMass Extension 2017
+        confidence: extension
+
+  spongy_moth:
+    common_name: Spongy moth
+    scientific_name: Lymantria dispar
+    invasive_us: true
+    events:
+      - stage: caterpillar_emergence
+        threshold: 571
+        units: F
+        base: 37.5
+        upper: null
+        method: double_sine
+        start: "01-01"
+        source: Russo et al. 1993
+        confidence: published
+
+  japanese_beetle:
+    common_name: Japanese beetle
+    scientific_name: Popillia japonica
+    invasive_us: true
+    events:
+      - stage: adult_emergence
+        threshold: 873
+        units: F
+        base: 50
+        upper: null
+        method: single_triangle
+        start: "01-01"
+        source: DDRP
+        confidence: published
+      - stage: egg_hatch
+        threshold: 1543
+        units: F
+        base: 50
+        upper: null
+        method: single_triangle
+        start: "01-01"
+        source: DDRP
+        confidence: published
+
+  asian_longhorned_beetle:
+    common_name: Asian longhorned beetle
+    scientific_name: Anoplophora glabripennis
+    invasive_us: true
+    events:
+      - stage: first_adults
+        threshold: 689.75
+        units: F
+        base: 50
+        upper: null
+        method: double_sine
+        start: "01-01"
+        source: Kappel et al. 2017; Trotter (in prep.)
+        confidence: published
+      - stage: adults_25pct
+        threshold: 720
+        units: F
+        base: 50
+        upper: null
+        method: double_sine
+        start: "01-01"
+        source: Kappel et al. 2017; Trotter (in prep.)
+        confidence: published
+      - stage: adults_50pct
+        threshold: 820
+        units: F
+        base: 50
+        upper: null
+        method: double_sine
+        start: "01-01"
+        source: Kappel et al. 2017; Trotter (in prep.)
+        confidence: published
+
+  apple_maggot:
+    common_name: Apple maggot
+    scientific_name: Rhagoletis pomonella
+    invasive_us: false
+    events:
+      - stage: adult_emergence
+        threshold: 900
+        units: F
+        base: 50
+        upper: null
+        method: simple
+        start: "01-01"
+        source: Wise et al. 2010
+        confidence: published
+
+  bronze_birch_borer:
+    common_name: Bronze birch borer
+    scientific_name: Agrilus anxius
+    invasive_us: false
+    events:
+      - stage: adult_emergence
+        threshold: 450
+        units: F
+        base: 50
+        upper: null
+        method: double_sine
+        start: "01-01"
+        source: Herms 2004
+        confidence: extension
+
+  lilac_borer:
+    common_name: Lilac borer
+    scientific_name: Podosesia syringae
+    invasive_us: false
+    events:
+      - stage: adult_emergence
+        threshold: 500
+        units: F
+        base: 50
+        upper: null
+        method: double_sine
+        start: "01-01"
+        source: Herms 2004
+        confidence: extension
+
+  magnolia_scale:
+    common_name: Magnolia scale
+    scientific_name: Neolecanium cornuparvum
+    invasive_us: false
+    events:
+      - stage: crawler_emergence
+        threshold: 1938
+        units: F
+        base: 50
+        upper: null
+        method: double_sine
+        start: "01-01"
+        source: Herms 2004
+        confidence: extension
+
+  eastern_tent_caterpillar:
+    common_name: Eastern tent caterpillar
+    scientific_name: Malacosoma americanum
+    invasive_us: false
+    events:
+      - stage: caterpillar_emergence
+        threshold: 90
+        threshold_end: 190
+        units: F
+        base: 50
+        upper: null
+        method: simple
+        start: "03-01"
+        source: Cornell Cooperative Extension 2010
+        confidence: extension
+
+  pine_needle_scale:
+    common_name: Pine needle scale
+    scientific_name: Chionaspis pinifoliae
+    invasive_us: false
+    events:
+      - stage: crawler_emergence
+        threshold: 298
+        threshold_end: 448
+        units: F
+        base: 50
+        upper: null
+        method: simple
+        start: "03-01"
+        source: Cornell Cooperative Extension 2010
+        confidence: extension
+
+  bagworm:
+    common_name: Bagworm
+    scientific_name: Thyridopteryx ephemeraeformis
+    invasive_us: false
+    events:
+      - stage: caterpillar_emergence
+        threshold: 600
+        units: F
+        base: 50
+        upper: null
+        method: simple
+        start: "03-01"
+        source: Cornell Cooperative Extension 2010
+        confidence: unverified
+        notes: NPN lists the base as "0°C (50°F)", which is inconsistent; 50 °F assumed.
