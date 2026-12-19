@@ -56,19 +56,66 @@ SPECIES = [
     ("common_teasel", "Common teasel", "Dipsacus fullonum", 56002, None, "10-15"),
     ("common_tansy", "Common tansy", "Tanacetum vulgare", 55971, 2183, "10-15"),
 ]
+# A denser network for species short of data (batch 2): eastern cities spaced so their 50 km
+# circles barely overlap each other or the range_fit sites.
+EXTRA_SITES = {
+    "Eau Claire WI": (44.81, -91.50, "Upper Midwest"), "Wausau WI": (44.96, -89.63, "Upper Midwest"),
+    "La Crosse WI": (43.80, -91.24, "Upper Midwest"), "Rochester MN": (44.02, -92.46, "Upper Midwest"),
+    "St. Cloud MN": (45.56, -94.16, "Upper Midwest"), "Mankato MN": (44.16, -94.00, "Upper Midwest"),
+    "Lansing MI": (42.73, -84.56, "Upper Midwest"), "Saginaw MI": (43.42, -83.95, "Upper Midwest"),
+    "Kalamazoo MI": (42.29, -85.59, "Upper Midwest"), "South Bend IN": (41.68, -86.25, "Upper Midwest"),
+    "Rockford IL": (42.27, -89.09, "Upper Midwest"), "Peoria IL": (40.69, -89.59, "Upper Midwest"),
+    "Champaign IL": (40.12, -88.24, "Upper Midwest"), "Springfield IL": (39.80, -89.65, "Upper Midwest"),
+    "Fort Wayne IN": (41.08, -85.14, "Ohio Valley"), "Toledo OH": (41.65, -83.54, "Ohio Valley"),
+    "Youngstown OH": (41.10, -80.65, "Ohio Valley"), "Athens OH": (39.33, -82.10, "Ohio Valley"),
+    "Huntington WV": (38.42, -82.45, "Southeast"), "Morgantown WV": (39.63, -79.96, "Southeast"),
+    "Terre Haute IN": (39.47, -87.41, "Ohio Valley"), "Bowling Green KY": (36.99, -86.44, "Ohio Valley"),
+    "Greensboro NC": (36.07, -79.79, "Southeast"), "Raleigh NC": (35.78, -78.64, "Southeast"),
+    "Charlotte NC": (35.23, -80.84, "Southeast"), "Lynchburg VA": (37.41, -79.14, "Southeast"),
+    "Norfolk VA": (36.85, -76.29, "Southeast"), "Johnson City TN": (36.31, -82.35, "Southeast"),
+    "Memphis TN": (35.15, -90.05, "Southeast"), "Jackson TN": (35.61, -88.81, "Southeast"),
+    "Winchester VA": (39.19, -78.16, "Southeast"), "Harrisonburg VA": (38.45, -78.87, "Southeast"),
+    "Hagerstown MD": (39.64, -77.72, "Southeast"),
+    "Scranton PA": (41.41, -75.66, "Northeast"), "Allentown PA": (40.60, -75.49, "Northeast"),
+    "Erie PA": (42.13, -80.09, "Northeast"), "Binghamton NY": (42.10, -75.92, "Northeast"),
+    "Utica NY": (43.10, -75.23, "Northeast"), "Poughkeepsie NY": (41.70, -73.92, "Northeast"),
+    "Concord NH": (43.21, -71.54, "Northeast"),
+    "Bangor ME": (44.80, -68.77, "Northeast"), "Watertown NY": (43.97, -75.91, "Northeast"),
+    "Topeka KS": (39.05, -95.68, "Plains"), "Springfield MO": (37.21, -93.29, "Plains"),
+    "Joplin MO": (37.08, -94.51, "Plains"), "Fayetteville AR": (36.06, -94.16, "Plains"),
+    "Davenport IA": (41.52, -90.58, "Plains"), "Waterloo IA": (42.49, -92.34, "Plains"),
+    "Sioux City IA": (42.50, -96.40, "Plains"), "Fargo ND": (46.88, -96.79, "Plains"),
+    "Sherbrooke QC": (45.40, -71.89, "Canada"), "Trois-Rivieres QC": (46.35, -72.55, "Canada"),
+    "Kitchener ON": (43.45, -80.49, "Canada"), "Barrie ON": (44.39, -79.69, "Canada"),
+    "Windsor ON": (42.31, -83.04, "Canada"), "Peterborough ON": (44.30, -78.32, "Canada"),
+    "Sudbury ON": (46.49, -80.99, "Canada"),
+}
+
 STARTS = ("01-01", "02-01", "03-01", "04-01")
 BASES = (32, 35, 38, 41, 44, 47, 50)
 MIN_SITE_YEARS, MIN_SEASONS, LORO_SLACK = 30, 5, 1.5
+# Batch-1 species short of data are re-tried on the dense network; batch 2 is added from the
+# data ranking (see VALIDATION.md). Each entry: key -> settings.
+DEFAULT = {"annotation": "flowers", "stage": "flowering_onset_range", "npn_phenophase": "Open flowers", "network": "base"}
+SETTINGS = {k: dict(DEFAULT) for k, *_ in SPECIES}
+RESCUE = ["callery_pear", "tatarian_honeysuckle", "japanese_barberry", "oriental_bittersweet", "yellow_flag_iris",
+          "tree_of_heaven", "wild_parsnip", "musk_thistle", "common_teasel", "leafy_spurge"]
+for k in RESCUE:
+    SETTINGS[k]["network"] = "dense"
+BATCH2 = []  # filled in below from the data ranking
 OUT = cp.OUT / "species_fit"
 
 
-def inat_onsets(inat_id: int, window_end: str) -> pd.DataFrame:
+def sites(network: str) -> dict:
+    base = {k: v for k, v in rf.SITES.items() if v[2] != "West"}
+    return {**base, **EXTRA_SITES} if network == "dense" else base
+
+
+def inat_onsets(inat_id: int, window_end: str, annotation: str = "flowers", network: str = "base") -> pd.DataFrame:
     rows = []
-    for name, (lat, lon, region) in rf.SITES.items():
-        if region == "West":
-            continue
+    for name, (lat, lon, region) in sites(network).items():
         counts = inaturalist.daily_counts(inat_id, lat=lat, lng=lon, radius_km=rf.RADIUS_KM, start=f"{rf.YEARS[0]}-01-01",
-                                          end="2026-12-10", annotation="flowers", quality_grade="research,needs_id",
+                                          end="2026-12-10", annotation=annotation, quality_grade="research,needs_id",
                                           cache_dir=cp.CACHE)
         for season, r in observed_onsets(counts, q=0.05, window_end=window_end, min_obs=10).iterrows():
             if rf.YEARS[0] <= season <= rf.YEARS[1]:
@@ -77,12 +124,12 @@ def inat_onsets(inat_id: int, window_end: str) -> pd.DataFrame:
     return pd.DataFrame(rows)
 
 
-def npn_onsets(npn_id: int) -> pd.DataFrame:
+def npn_onsets(npn_id: int, phenophase: str = "Open flowers") -> pd.DataFrame:
     records = npn.individual_phenometrics([npn_id], f"{rf.YEARS[0]}-01-01", f"{rf.YEARS[1]}-12-31", cache_dir=cp.CACHE)
     if records.empty:
         return pd.DataFrame()
     spring = records[records["first_yes"].dt.month <= 9]
-    on = npn.site_onsets(spring, "Open flowers", max_prior_no_days=14)
+    on = npn.site_onsets(spring, phenophase, max_prior_no_days=14)
     if on.empty:
         return on
     state = records.drop_duplicates("site_id").set_index("site_id")["state"]
@@ -117,9 +164,11 @@ def evaluate(d0: pd.DataFrame, start: str, base: float, loro: bool = True) -> di
 
 def fit_species(spec) -> dict:
     key, common, sci, inat_id, npn_id, window_end = spec
-    d0 = inat_onsets(inat_id, window_end)
+    cfg = SETTINGS[key]
+    d0 = inat_onsets(inat_id, window_end, cfg["annotation"], cfg["network"])
     row = {"key": key, "common_name": common, "scientific_name": sci, "inaturalist_taxon_id": inat_id,
-           "npn_species_id": npn_id, "window_end": window_end, "site_years": len(d0),
+           "npn_species_id": npn_id, "window_end": window_end, "stage": cfg["stage"], "annotation": cfg["annotation"],
+           "network": cfg["network"], "site_years": len(d0),
            "sites": d0.site.nunique() if len(d0) else 0, "seasons": d0.season.nunique() if len(d0) else 0}
     if len(d0) < 15 or row["seasons"] < 3:
         row["verdict"] = "too little data"
@@ -137,7 +186,7 @@ def fit_species(spec) -> dict:
                 "near_starts": ",".join(sorted(near.start.unique())), "near_bases": f"{near.base_F.min():.0f}-{near.base_F.max():.0f}",
                 "median_onset": (pd.Timestamp("2025-01-01") + pd.Timedelta(days=int(d0.onset.dt.day_of_year.median()) - 1)).strftime("%d %b")})
     if npn_id:
-        n0 = npn_onsets(npn_id)
+        n0 = npn_onsets(npn_id, cfg["npn_phenophase"])
         if len(n0) >= 10 and n0.season.nunique() >= 3:
             ev = evaluate(n0, final["start"], final["base_F"], loro=False)
             row.update({"npn_site_years": len(n0), "npn_loyo_rmse": ev["loyo"], "npn_threshold": ev["threshold"],
@@ -161,7 +210,7 @@ def fit_species(spec) -> dict:
 
 def main(keys):
     OUT.mkdir(parents=True, exist_ok=True)
-    todo = [s for s in SPECIES if not keys or s[0] in keys]
+    todo = [s for s in SPECIES + BATCH2 if not keys or s[0] in keys]
     rows = []
     for spec in todo:
         try:
