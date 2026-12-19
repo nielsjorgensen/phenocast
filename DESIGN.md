@@ -113,8 +113,12 @@ examples/
   export_registry_bundle.py # thresholds + hashed inputs as JSON for the registry
   daymet_consistency.py     # do Open-Meteo-fitted thresholds hold on Daymet?
   county_dates.py           # typical county dates for calibrated thresholds
-  season_forecast.py        # forecast skill check; county replays; live daily forecast + map (map_svg.py)
+  season_forecast.py        # forecast skill check; county replays; live daily forecast
+  forecast_page.py          # the public page (map, county card, timeline, method), self-contained HTML
+  build_map_shapes.py       # one-off: Census county outlines -> data/map_shapes.json (needs [maps] extra)
   data/counties_garlic_mustard.csv  # the 301 in-range counties (Census 2024 interior points)
+  data/harmonize_ratios_2025.csv    # Open-Meteo/Daymet ratio per county
+  data/map_shapes.json      # simplified county + state outlines, Albers equal-area (142 KB)
 scripts/
   daily_forecast.sh          # the daily run
   com.phenocast.daily-forecast.plist  # launchd template (not installed)

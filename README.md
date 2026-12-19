@@ -36,8 +36,10 @@ hashes for other systems.
 
 `scripts/daily_forecast.sh` forecasts garlic mustard first flowering for every county where
 the calibrated threshold applies (301 counties, IL/IN/MI/MN/OH/WI) and writes
-`examples/output/live/<date>/` plus `examples/output/live/latest.html` (a self-contained map
-and table). Each run uses this season's observed weather (Open-Meteo archive to 6 days ago,
+`examples/output/live/<date>/` plus `examples/output/live/latest.html`: one self-contained
+page with a headline and status tiles, a county map (counties outside the fitted area shown
+grey, not guessed), a county card with the date range, chances by key dates and a note for
+land managers, a season timeline, how it works, and a table view. Each run uses this season's observed weather (Open-Meteo archive to 6 days ago,
 the forecast endpoint's recent days after that), the 16-day forecast, then each of 2001–2025
 (Daymet, rescaled to Open-Meteo) for the rest of the season, with a ±4-day model error.
 Before 1 January it is an outlook from past years.

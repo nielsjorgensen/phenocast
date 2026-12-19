@@ -206,15 +206,23 @@ def _season_for(day: pd.Timestamp) -> int:
 
 
 def _project_all(pts, current: dict[str, pd.Series], history, season, today) -> pd.DataFrame:
-    rows = []
+    """Project every county; the result's attrs["timeline"] is the expected share of
+    counties past the threshold on each day from 1 March to 15 June."""
+    rows, projs = [], []
     for c in pts.itertuples():
         hist, ratio = history[c.geoid]
         proj = forecast(current[c.geoid], hist, season).with_model_error(MODEL_SD_DAYS)
+        projs.append(proj)
         rows.append({"state": c.state, "geoid": c.geoid, "name": c.name, "lat": c.lat, "lon": c.lon, "ratio": ratio,
                      "accumulated": proj.accumulated, "status": proj.status(today),
-                     "p10": proj.quantile(0.1), "median": proj.median, "p90": proj.quantile(0.9),
-                     "p_by_1_may": proj.probability_by(pd.Timestamp(season, 5, 1))})
+                     "p10": proj.quantile(0.1), "p25": proj.quantile(0.25), "median": proj.median,
+                     "p75": proj.quantile(0.75), "p90": proj.quantile(0.9),
+                     "p_by_15_apr": proj.probability_by(pd.Timestamp(season, 4, 15)),
+                     "p_by_1_may": proj.probability_by(pd.Timestamp(season, 5, 1)),
+                     "p_by_15_may": proj.probability_by(pd.Timestamp(season, 5, 15))})
     out = pd.DataFrame(rows)
+    days = pd.date_range(f"{season}-03-01", f"{season}-06-15")
+    out.attrs["timeline"] = pd.Series([sum(p.probability_by(d) for p in projs) / len(projs) for d in days], index=days)
     out.attrs["threshold"] = EVENT.threshold
     return out
 
@@ -240,7 +248,9 @@ def counties(as_of: str):
     out = _project_all(pts, current, history, season, as_of)
     tag = f"{season}_asof_{as_of:%Y-%m-%d}"
     out.to_csv(cp.OUT / f"forecast_{tag}.csv", index=False)
-    (cp.OUT / f"forecast_{tag}.html").write_text(render_map(out, season, as_of))
+    note = ("Outlook from past years (season not started)" if as_of < pd.Timestamp(season, 1, 1)
+            else f"Replay of {as_of:%-d %B %Y}: observed weather to that day, then past years")
+    (cp.OUT / f"forecast_{tag}.html").write_text(render_page(out, season, as_of, note))
     _report(out, season, as_of, f"as of {as_of:%d %b %Y}")
     print(f"  wrote {cp.OUT / f'forecast_{tag}.csv'} and .html")
     return out
@@ -284,8 +294,8 @@ def live(season: int | None = None, out_dir: Path | None = None, today: pd.Times
     last_fc = sources.index.max() if len(sources) else None
     note = ("outlook from past years (season not started)" if last_obs is None else
             f"forecast as of {today:%-d %B %Y}: observed to {last_obs:%-d %b}, forecast to {last_fc:%-d %b}, then past years")
-    out.to_csv(run_dir / "forecast.csv", index=False)
-    (run_dir / "forecast.html").write_text(render_map(out, season, today, kind=note[0].upper() + note[1:]))
+    out.drop(columns=["ratio"]).to_csv(run_dir / "forecast.csv", index=False)
+    (run_dir / "forecast.html").write_text(render_page(out, season, today, note[0].upper() + note[1:]))
     shutil.copyfile(run_dir / "forecast.html", out_dir / "latest.html")
     shutil.copyfile(run_dir / "forecast.csv", out_dir / "latest.csv")
     _report(out, season, today, note)
@@ -293,12 +303,27 @@ def live(season: int | None = None, out_dir: Path | None = None, today: pd.Times
     return out
 
 
-def render_map(df: pd.DataFrame, season: int, as_of: pd.Timestamp, kind: str | None = None) -> str:
-    """A self-contained HTML page: one dot per county, coloured by median date."""
-    from map_svg import county_dot_map
+def _repo_url() -> str | None:
+    """Public repository URL: from GitHub Actions, else from the git remote."""
+    import os
+    import subprocess
 
-    return county_dot_map(df, season, as_of, title="Garlic mustard: first flowers",
-                          subtitle="Earliest plants in a local population; median forecast date per county", kind=kind)
+    if os.environ.get("GITHUB_REPOSITORY"):
+        return f"https://github.com/{os.environ['GITHUB_REPOSITORY']}"
+    try:
+        url = subprocess.run(["git", "config", "--get", "remote.origin.url"], capture_output=True, text=True,
+                             cwd=Path(__file__).parent).stdout.strip()
+    except OSError:
+        return None
+    return url.removesuffix(".git") if url.startswith("https://github.com/") else None
+
+
+def render_page(df: pd.DataFrame, season: int, today: pd.Timestamp, note: str) -> str:
+    """The self-contained public page (map, county card, timeline, method)."""
+    from forecast_page import render_page as page
+
+    return page(df, season=season, today=today, note=note, timeline=df.attrs["timeline"],
+                threshold=EVENT.threshold, model_sd_days=MODEL_SD_DAYS, repo_url=_repo_url())
 
 
 def _arg(flag: str):
