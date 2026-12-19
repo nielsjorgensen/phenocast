@@ -129,7 +129,15 @@ def render_page(
     tl = [[doy(d), round(float(v), 4)] for d, v in timeline.items() if ax0 <= d <= ax1]
     default = "55025" if "55025" in data else df.sort_values("median").iloc[len(df) // 2]["geoid"]
     css_light = "".join(f".b{i}{{fill:{c}}}.sw.b{i}{{background:{c}}}" for i, c in enumerate(LIGHT_STEPS))
-    css_dark = "".join(f".b{i}{{fill:{c}}}.sw.b{i}{{background:{c}}}" for i, c in enumerate(DARK_STEPS))
+    # dark steps carry a :root prefix so they outrank the light ones whatever their order
+    dark_rules = lambda pre: "".join(  # noqa: E731
+        f"{pre} .b{i}{{fill:{c}}}{pre} .sw.b{i}{{background:{c}}}" for i, c in enumerate(DARK_STEPS))
+    dark_vars = ("color-scheme:dark;--bg:#141517;--surface:#191919;--panel:#202226;--ink:#eceef1;--ink2:#a7adb6;"
+                 "--ink3:#7b818a;--line:#30333a;--out:#2a2c31;--stb:#eceef1;--sel:#ffffff;--band1:#22344f;"
+                 "--band2:#2f5f9c;--accent:#84b9f3")
+    css_dark = (":root[data-theme=dark]{" + dark_vars + "}" + dark_rules(":root[data-theme=dark]")
+                + "@media (prefers-color-scheme: dark){:root:not([data-theme=light]){" + dark_vars + "}"
+                + dark_rules(":root:not([data-theme=light])") + "}")
     payload = json.dumps({
         "c": data, "o": outside, "tl": tl, "y0": f"{season}-01-01", "today": doy(today),
         "ax": [doy(ax0), doy(ax1)], "cax": [int(df["p10"].map(doy).min()) - 6, int(df["p90"].map(doy).max()) + 6],
@@ -142,12 +150,10 @@ def render_page(
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Garlic mustard first-flowering forecast — {season}</title>
 <meta name="description" content="When garlic mustard's first flowers open, county by county, across the Upper Midwest.">
+<script>try{{const t=localStorage.getItem('phenocast-theme');if(t==='light'||t==='dark')document.documentElement.dataset.theme=t}}catch(e){{}}</script>
 <style>
-:root{{--bg:#fff;--surface:#fff;--panel:#f6f7f9;--ink:#1d1f23;--ink2:#5b616b;--ink3:#8a9099;--line:#e3e6ea;
+:root{{color-scheme:light;--bg:#fff;--surface:#fff;--panel:#f6f7f9;--ink:#1d1f23;--ink2:#5b616b;--ink3:#8a9099;--line:#e3e6ea;
 --out:#e9ebee;--stb:#1d1f23;--sel:#1d1f23;--band1:#cfe2fb;--band2:#84b9f3;--accent:#1757ac}}
-@media (prefers-color-scheme: dark){{:root{{--bg:#141517;--surface:#191919;--panel:#202226;--ink:#eceef1;--ink2:#a7adb6;
---ink3:#7b818a;--line:#30333a;--out:#2a2c31;--stb:#eceef1;--sel:#ffffff;--band1:#22344f;--band2:#2f5f9c;--accent:#84b9f3}}
-{css_dark}}}
 *{{box-sizing:border-box}}
 body{{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif}}
 main{{max-width:1120px;margin:0 auto;padding:28px 20px 56px}}
@@ -164,6 +170,12 @@ h1{{font-size:30px;line-height:1.15;margin:0 0 10px;letter-spacing:-.01em}}
 .key{{display:inline-flex;align-items:center;gap:6px}}
 .sw{{width:14px;height:14px;border-radius:3px;display:inline-block}} .sw.out{{background:var(--out)}}
 {css_light}
+{css_dark}
+.top{{display:flex;justify-content:space-between;align-items:center;gap:12px;margin:0 0 6px}} .top .eyebrow{{margin:0}}
+.theme{{display:inline-flex;border:1px solid var(--line);border-radius:999px;padding:2px;background:var(--panel)}}
+.theme button{{font:inherit;font-size:12.5px;border:0;background:transparent;color:var(--ink2);padding:3px 10px;border-radius:999px;cursor:pointer}}
+.theme button[aria-pressed=true]{{background:var(--surface);color:var(--ink);box-shadow:0 1px 2px rgba(0,0,0,.12)}}
+.theme button:focus-visible{{outline:2px solid var(--accent);outline-offset:1px}}
 svg.map{{width:100%;height:auto;display:block}}
 .c{{stroke:var(--surface);stroke-width:.6;cursor:pointer}} .c.out{{fill:var(--out);cursor:default}}
 .c:not(.out):hover{{stroke:var(--ink);stroke-width:1.4}}
@@ -200,7 +212,8 @@ footer{{color:var(--ink2);font-size:12.5px;margin-top:30px;border-top:1px solid 
 a{{color:var(--accent)}}
 @media (max-width:860px){{.grid{{grid-template-columns:1fr}}.card{{position:static}}.tiles{{grid-template-columns:1fr}}.how{{grid-template-columns:1fr}}}}
 </style></head><body><main>
-<p class="eyebrow">Invasive plant forecast · Upper Midwest · {season}</p>
+<div class="top"><p class="eyebrow">Invasive plant forecast · Upper Midwest · {season}</p>
+<div class="theme" role="group" aria-label="Colour theme"><button type="button" data-t="auto">Auto</button><button type="button" data-t="light">Light</button><button type="button" data-t="dark">Dark</button></div></div>
 <h1>When will garlic mustard flower near you?</h1>
 <p class="lede">{html.escape(headline)}</p>
 <p class="updated">{html.escape(note)}. Dates are for the earliest plants in a local population.</p>
@@ -251,6 +264,11 @@ County outlines: U.S. Census Bureau. Not a substitute for local scouting.</foote
 <div id="tip" role="tooltip"></div>
 <script>
 const D={payload};
+(function(){{const root=document.documentElement,btns=document.querySelectorAll('.theme button');
+  const show=()=>{{const t=root.dataset.theme||'auto';btns.forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.t===t)))}};
+  btns.forEach(b=>b.addEventListener('click',()=>{{const t=b.dataset.t;
+    if(t==='auto'){{delete root.dataset.theme}}else{{root.dataset.theme=t}}
+    try{{t==='auto'?localStorage.removeItem('phenocast-theme'):localStorage.setItem('phenocast-theme',t)}}catch(e){{}}show()}}));show()}})();
 const y0=new Date(D.y0+'T00:00:00');
 const day=n=>{{const d=new Date(y0);d.setDate(d.getDate()+n);return d}};
 const fmt=n=>n==null?'—':day(n).toLocaleDateString('en-GB',{{day:'numeric',month:'short'}});
