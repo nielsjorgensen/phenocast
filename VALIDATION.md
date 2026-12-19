@@ -157,6 +157,64 @@ photographed 25 April. 2026 ran 12.5 days ahead of the 2001–2025 county median
 counties (27 March, west-central Illinois) are earlier than any onset the threshold was fitted
 on (6 April), so treat them as extrapolation in time.
 
+## Range-wide garlic mustard (2026-12-19)
+
+`examples/range_fit.py`: 55 metro areas from Tennessee to Quebec plus five western sites (31 had
+enough iNaturalist flowering photos to use),
+grouped into seven regions; Nature's Notebook nationally (US only). Weather: Daymet V4,
+2017–2025, at each site. Simple degree-days. Scored leave-one-year-out (LOYO) and
+leave-one-region-out (LORO, the test of whether a threshold transfers to a region it never
+saw), against each site's own mean onset day in its other years (the *local calendar*,
+a strong benchmark that needs years of local observations).
+
+**Counting from 1 January, one threshold does not hold across the range.** Degree-days at
+onset fall steadily with latitude (iNaturalist: about 1,050 °F-days in the Southeast, 940 in
+the Ohio Valley, 780 in the Upper Midwest, 716 in Canada; r = −0.72), and a single threshold
+does worse than the local calendar.
+
+**Counting from 1 March removes the latitude trend.** A scan of start date (1 Jan, 1 Feb,
+1 Mar) and base (32–50 °F) on iNaturalist, West excluded:
+
+| Count from | Base | Threshold | Latitude r | LOYO | LORO |
+|---|---|---|---|---|---|
+| 1 Jan | 32 °F | 873 °F-days | −0.72 | 7.6 d | 8.0 d |
+| 1 Feb | 32 °F | 777 | −0.48 | 5.4 d | 5.3 d |
+| **1 Mar** | **32 °F** | **647** | **+0.22** | **5.4 d** | **5.0 d** |
+| 1 Mar | 35 °F | 514 | +0.06 | 5.7 d | 5.2 d |
+
+Higher bases are worse at every start date. Winter warmth before March in the South evidently
+does not advance flowering (dormancy or day length still hold the plants back).
+
+By region, base 32 °F from 1 March (iNaturalist, 120 site-years; Nature's Notebook,
+46 site-years):
+
+| Region | iNat n | 1 Jan LOYO | 1 Mar LOYO | 1 Mar LORO | Local calendar | NN n | NN 1 Jan | NN 1 Mar | NN local calendar |
+|---|---|---|---|---|---|---|---|---|---|
+| Canada | 18 | 8.6 | **3.7** | 3.3 | 6.0 | — | — | — | — |
+| Northeast | 45 | 6.8 | **4.7** | 4.2 | 4.9 | 15 | 9.2 | 7.9 | 8.0 |
+| Ohio Valley | 28 | 6.5 | 6.8 | 6.3 | 6.8 | 11 | 6.5 | 7.6 | 9.3 |
+| Southeast | 10 | 10.0 | **5.8** | 5.5 | 5.3 | 9 | 11.8 | 6.3 | 7.2 |
+| Upper Midwest | 16 | 8.7 | **5.9** | 5.5 | 8.7 | 8 | 11.7 | 6.4 | 10.4 |
+| Plains | 3 | 5.2 | 6.0 | 5.9 | 10.0 | 3 | 8.5 | 5.2 | 3.7 |
+| **All** | 120 | 7.6 | **5.4** | **5.0** | 6.3 | 46 | 9.7 | **7.1** | 8.4 |
+
+- **Independent confirmation.** The 1 March start was chosen on iNaturalist. On Nature's
+  Notebook it also removes most of the latitude trend (r −0.53 → −0.14) and cuts the error
+  from 9.7 to 7.1 days, below the local calendar's 8.4. Its threshold is higher (807 vs 647):
+  a typical marked plant, not the earliest in a population, as before.
+- **It transfers.** Leaving out a whole region changes the error by under half a day, so one
+  threshold can be applied to regions without observations, which the local calendar cannot.
+- **Not yet covered:** the West (2 site-years in Colorado, Utah, Oregon, Washington; its
+  mild maritime and mountain climates gave much higher totals) and the Plains (3 site-years).
+- **Caveats:** the start date and base were chosen on these data (21 combinations), so the
+  iNaturalist scores are mildly optimistic; thresholds are on Daymet weather; Nature's Notebook
+  onsets were restricted to January–July after autumn re-flowering records slipped in.
+
+**Consequence for the forecast:** the live Upper Midwest model counts from 1 January and was
+fitted on Open-Meteo weather. Switching it to the 1 March model would let it cover the whole
+eastern range (the registry has garlic mustard in 1,368 counties in 43 states), not 301
+Upper Midwest counties.
+
 ## Caveats
 
 - Sample sizes are small (10–58 site-years); several stages span few seasons.

@@ -110,6 +110,7 @@ examples/
   hindcast_2026.py # project 2026 events from 1 Apr / 15 Apr / 1 May, compare to actual
   validate_inat.py # validate published NPN insect thresholds (see VALIDATION.md)
   calibrate_plants.py # fit invasive-plant thresholds from iNaturalist + Nature's Notebook
+  range_fit.py        # range-wide garlic mustard: single vs latitude vs regional, start/base scan
   export_registry_bundle.py # thresholds + hashed inputs as JSON for the registry
   daymet_consistency.py     # do Open-Meteo-fitted thresholds hold on Daymet?
   county_dates.py           # typical county dates for calibrated thresholds
@@ -153,6 +154,10 @@ thresholds against real observations):
 - [x] Threshold fitting for invasive plants from two independent sources; garlic mustard
       flowering agrees across sources (756 vs 864 °F-days at base 32 °F)
 - [x] Leave-one-year-out scoring; 21 Upper Midwest sites; Nature's Notebook as a second source
+- [x] Range-wide garlic mustard (2026-12-19): counting degree-days from 1 March instead of
+      1 January removes a strong latitude trend; one threshold (647 °F-days, base 32 °F)
+      transfers across regions from Tennessee to Quebec with ~5 days' error
+- [ ] Move the live forecast to the 1 March model and extend it to the eastern range
 - [ ] Soil-temperature model for Japanese beetle; "first reported" thresholds
 - [x] Calibrate ensemble spread: ±4-day model error added to the analogue ensemble
       (10–90 % ranges then hold 78–92 % of observed dates at 10–40 days' lead)
