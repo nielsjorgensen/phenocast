@@ -128,7 +128,7 @@ def render_page(
 
     legend = "".join(
         f'<span class="key"><i class="sw b{i}"></i>{lab}</span>' for i, lab in enumerate(legend_labels)
-    ) + '<span class="key"><i class="sw out"></i>No forecast: outside the area the model was fitted in</span>'
+    ) + '<span class="key"><i class="sw out"></i>No forecast: model not tested here (not a range map; the plant may still grow here)</span>'
 
     rows = "".join(
         f"<tr><td>{html.escape(r.name)}</td><td>{r.state}</td><td>{_fmt(r.p10)}</td><td>{_fmt(r.median)}</td>"
@@ -298,7 +298,7 @@ function card(g){{
   const path=document.querySelector('.c[data-g="'+g+'"]'); if(path){{path.classList.add('sel');path.parentNode.appendChild(path);
     document.querySelectorAll('.stb,.stl').forEach(n=>n.parentNode.appendChild(n));}}
   const split=n=>{{const m=n.match(/^(.*) \((.*)\)$/);return m?[m[1],m[2]]:[n,'']}};
-  if(!c){{const o=D.o[g],[on,ot]=split(o.n);el.innerHTML='<p class="cname">'+on+'</p><p class="cstate">'+o.s+(ot?' · '+ot:'')+'</p><p class="out-note">No forecast here: this area is outside the span where the model was fitted (states and latitudes with enough observations). We would rather leave it blank than guess.</p>';return}}
+  if(!c){{const o=D.o[g],[on,ot]=split(o.n);el.innerHTML='<p class="cname">'+on+'</p><p class="cstate">'+o.s+(ot?' · '+ot:'')+'</p><p class="out-note">No forecast here: the model has not been tested this far out (it was fitted only where there were enough flowering photos). This is not a range map: garlic mustard may well grow here. We would rather leave it blank than guess.</p>';return}}
   const [a,b,m,d,e]=c.q, W=300,H=64, x0=D.cax[0], x1=D.cax[1], X=v=>10+(v-x0)/(x1-x0)*(W-20);
   let ticks='';for(let mo=1;mo<7;mo++)for(const dm of [1,15]){{const v=Math.round((new Date(y0.getFullYear(),mo,dm)-y0)/864e5);
     if(v>=x0&&v<=x1){{const tx=Math.min(Math.max(X(v),16),W-16);ticks+='<line x1="'+X(v)+'" x2="'+X(v)+'" y1="10" y2="44"/><text x="'+tx+'" y="58" text-anchor="middle">'+fmt(v)+'</text>'}}}}
@@ -319,7 +319,7 @@ function card(g){{
 }}
 const svg=document.querySelector('svg.map');
 svg.addEventListener('mousemove',e=>{{const g=e.target.dataset&&e.target.dataset.g;if(!g){{tip.style.display='none';return}}
-  const c=D.c[g]||D.o[g];tip.innerHTML='<b>'+c.n+', '+c.s+'</b>'+(D.c[g]?'Median '+fmt(c.q[2])+'<br>8 years in 10: '+fmt(c.q[0])+' – '+fmt(c.q[4]):'No forecast (outside fitted area)');
+  const c=D.c[g]||D.o[g];tip.innerHTML='<b>'+c.n+', '+c.s+'</b>'+(D.c[g]?'Median '+fmt(c.q[2])+'<br>8 years in 10: '+fmt(c.q[0])+' – '+fmt(c.q[4]):'No forecast: model not tested here');
   tip.style.display='block';const x=Math.min(e.clientX+14,innerWidth-tip.offsetWidth-8);tip.style.left=x+'px';tip.style.top=(e.clientY+14)+'px'}});
 svg.addEventListener('mouseleave',()=>tip.style.display='none');
 svg.addEventListener('click',e=>{{const g=e.target.dataset&&e.target.dataset.g;if(g)card(g)}});

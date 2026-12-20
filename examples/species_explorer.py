@@ -115,7 +115,7 @@ h3{{font-size:14px;margin:14px 0 4px}} .note{{color:var(--ink2);font-size:12.5px
 @media (max-width:900px){{.grid{{grid-template-columns:1fr}}}}
 </style></head><body><main>
 <h1>Species explorer</h1>
-<p class="sub">Local working view of phenocast's range-wide first-flowering thresholds (not published). Map: median first-flowering date by county, 2001–2024 (Daymet); grey = outside the species' fitted latitudes (Ontario and Quebec are not in the county dates yet).</p>
+<p class="sub">Local working view of phenocast's range-wide first-flowering thresholds (not published). Map: median first-flowering date by county, 2001–2024 (Daymet); grey = model not tested at these latitudes (no fitting sites there), which says nothing about whether the plant grows there (Ontario and Quebec are not in the county dates yet).</p>
 <div class="bar"><label for="sp">Species</label><select id="sp">{sel}</select><span id="sci" class="note"></span></div>
 <div class="grid">
  <section class="panel"><div class="legend" id="legend"></div>
@@ -144,7 +144,7 @@ function render(k){{
   const edges=[1,2,3,4].map(i=>lo+w*i), bin=d=>{{for(let i=0;i<4;i++) if(d<edges[i]) return i; return 4}};
   document.querySelectorAll('#map .c').forEach(p=>{{const v=s.counties[p.dataset.g];p.setAttribute('class','c'+(v?' b'+bin(v[1]):''))}});
   const labs=['by '+fmt(edges[0]-1)].concat([0,1,2].map(i=>fmt(edges[i])+'–'+fmt(edges[i+1]-1))).concat(['from '+fmt(edges[3])]);
-  document.getElementById('legend').innerHTML=labs.map((l,i)=>'<span class="key"><i class="sw b'+i+'"></i>'+l+'</span>').join('')+'<span class="key"><i class="sw out"></i>outside fitted latitudes</span>';
+  document.getElementById('legend').innerHTML=labs.map((l,i)=>'<span class="key"><i class="sw b'+i+'"></i>'+l+'</span>').join('')+'<span class="key"><i class="sw out"></i>not tested here (not a range map)</span>';
   const startTxt={{'01-01':'1 Jan','02-01':'1 Feb','03-01':'1 Mar','04-01':'1 Apr'}}[s.start];
   const st=[[s.threshold.toLocaleString()+' °F-d','from '+startTxt+', base '+s.base+' °F'],[s.loyo+' d','error, year left out'],[s.loro+' d','error, region left out'],
             [s.calendar+' d','each site\\'s own calendar'],[s.n+' ('+s.seasons+')','site-years (seasons)'],[(s.sd!=null?'±'+s.sd+' d':'—'),'forecast spread']];
@@ -174,7 +174,7 @@ function render(k){{
   document.getElementById('notes').textContent=s.notes;
 }}
 document.querySelectorAll('#map .c').forEach(p=>{{p.addEventListener('mousemove',e=>{{const s=D.species[sel.value],v=s.counties[p.dataset.g];
-  show('<b>'+(D.names[p.dataset.g]||'')+'</b><br>'+(v?'median '+fmt(v[1])+'<br>8 years in 10: '+fmt(v[0])+' – '+fmt(v[2]):'outside fitted latitudes'),e)}});p.addEventListener('mouseleave',hide)}});
+  show('<b>'+(D.names[p.dataset.g]||'')+'</b><br>'+(v?'median '+fmt(v[1])+'<br>8 years in 10: '+fmt(v[0])+' – '+fmt(v[2]):'not tested at this latitude'),e)}});p.addEventListener('mouseleave',hide)}});
 let picked=null;
 function calendar(g){{
   picked=g; document.querySelectorAll('#map .c.picked').forEach(p=>p.classList.remove('picked'));
