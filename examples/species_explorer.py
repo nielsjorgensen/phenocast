@@ -29,6 +29,7 @@ DARK = ["#cce3fd", "#84b9f3", "#519ced", "#2370cd", "#1757ac"]
 
 def species_list() -> list[dict]:
     summary = pd.read_csv(cp.OUT / "species_fit_summary.csv").set_index("key")
+    labelled = pd.read_csv(cp.OUT / "species_fit_labelled_summary.csv").set_index("key")
     out = []
     for e in pc.catalog.events():
         if e.stage != "flowering_onset_range":
@@ -39,6 +40,13 @@ def species_list() -> list[dict]:
             scan = pd.read_csv(cp.OUT / "range_fit_scan.csv").rename(columns={"single_LOYO": "loyo"})
             county = cp.OUT / f"county_bundle_range_{DATE}.json"
             calendar = rf.rmse(rf.local_calendar(onsets.reset_index(drop=True)))
+        elif (cp.OUT / "species_fit" / f"{e.species}_labelled_onsets.csv").exists() and "labelled" in (e.source or ""):
+            # fitted from photos labelled in flower (examples/label_flowers)
+            key = f"{e.species}_labelled"
+            onsets = pd.read_csv(cp.OUT / "species_fit" / f"{key}_onsets.csv", parse_dates=["onset"])
+            scan = pd.read_csv(cp.OUT / "species_fit" / f"{key}_scan.csv")
+            county = sorted(cp.OUT.glob(f"county_bundle_species-{e.species}_*.json"))[-1]
+            calendar = float(labelled.loc[key, "calendar_rmse"])
         else:
             onsets = pd.read_csv(cp.OUT / "species_fit" / f"{e.species}_onsets.csv", parse_dates=["onset"])
             scan = pd.read_csv(cp.OUT / "species_fit" / f"{e.species}_scan.csv")
