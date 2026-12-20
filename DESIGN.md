@@ -121,6 +121,7 @@ examples/
   export_range_bundles.py   # range-wide threshold + US county dates as registry bundles (run_tag "range")
   species_fit.py            # range-wide fits (43 species and stages so far): start/base scan, acceptance test, forecast spread
   export_species_bundles.py # accepted species: threshold + county-date bundles (run_tag "species-<key>")
+  export_canada_county_dates.py # Ontario and Quebec census-division dates for every range threshold (run_tag "<tag>-canada")
   export_registry_bundle.py # thresholds + hashed inputs as JSON for the registry
   daymet_consistency.py     # do Open-Meteo-fitted thresholds hold on Daymet?
   county_dates.py           # typical county dates for calibrated thresholds
@@ -171,6 +172,7 @@ thresholds against real observations):
       transfers across regions from Tennessee to Quebec with ~5 days' error
 - [x] Live forecast moved to the 1 March model and extended to 1,586 eastern counties (2026-12-19)
 - [x] Ontario and Quebec: 104 Statistics Canada census divisions added (2026-12-19)
+- [x] Ontario and Quebec county dates for every range-wide threshold (2026-12-20)
 - [ ] The West (needs its own calibration)
 - [ ] Soil-temperature model for Japanese beetle; "first reported" thresholds
 - [x] Calibrate ensemble spread: ±4-day model error added to the analogue ensemble

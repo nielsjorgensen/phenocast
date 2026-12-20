@@ -72,6 +72,9 @@ def build():
     for sp in species_list():
         e = sp["event"]
         bundle = json.loads(sp["county"].read_text())
+        tag = "range" if e.species == "garlic_mustard" else f"species-{e.species}"
+        for ca in sorted(cp.OUT.glob(f"county_bundle_{tag}-canada_*.json"))[-1:]:  # export_canada_county_dates.py
+            bundle["counties"] += json.loads(ca.read_text())["counties"]
         counties = {c["geoid"]: [round(c["doy_p10"]), round(c["doy_p50"]), round(c["doy_p90"])] for c in bundle["counties"]}
         pts, loyo, loro, bias = observed_vs_predicted(sp)
         scan = sp["scan"][["start", "base_F", "loyo"]].dropna()
@@ -123,7 +126,7 @@ h3{{font-size:14px;margin:14px 0 4px}} .note{{color:var(--ink2);font-size:12.5px
 @media (max-width:900px){{.grid{{grid-template-columns:1fr}}}}
 </style></head><body><main>
 <h1>Species explorer</h1>
-<p class="sub">Local working view of phenocast's range-wide first-flowering thresholds (not published). Map: median first-flowering date by county, 2001–2024 (Daymet); grey = model not tested at these latitudes (no fitting sites there), which says nothing about whether the plant grows there (Ontario and Quebec are not in the county dates yet).</p>
+<p class="sub">Local working view of phenocast's range-wide first-flowering thresholds (not published). Map: median first-flowering date by county (census division in Ontario and Quebec), 2001–2024 (Daymet); grey = model not tested at these latitudes (no fitting sites there), which says nothing about whether the plant grows there.</p>
 <div class="bar"><label for="sp">Species</label><select id="sp">{sel}</select><span id="sci" class="note"></span></div>
 <div class="grid">
  <section class="panel"><div class="legend" id="legend"></div>

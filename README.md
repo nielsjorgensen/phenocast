@@ -92,7 +92,8 @@ To run it daily:
 
 `examples/export_registry_bundle.py` and `examples/export_range_bundles.py` export
 calibrated thresholds and county dates as JSON bundles, with every input file and its
-SHA-256, for loading into other databases.
+SHA-256, for loading into other databases. `examples/export_canada_county_dates.py` writes
+the same county dates for Ontario and Quebec census divisions.
 
 ## Development
 
