@@ -132,6 +132,10 @@ BATCH2 = [
 ]
 for k, *_ in BATCH2:
     SETTINGS[k] = dict(DEFAULT, network="dense")
+# Batch 3 (2026-12-20): only with labelled photos (see examples/label_flowers).
+BATCH3 = [("bells_honeysuckle", "Bell's honeysuckle", "Lonicera x bella", 170851, None, "07-15")]
+SETTINGS["bells_honeysuckle"] = dict(DEFAULT, network="dense")
+LABELS_DIR = cp.OUT / "label_flowers" / "scale" / "labelled"
 for k in ("norway_maple_leafout", "common_buckthorn_leafout"):
     SETTINGS[k].update(annotation="breaking_leaf_buds", stage="leafout_onset_range", npn_phenophase="Breaking leaf buds")
 OUT = cp.OUT / "species_fit"
@@ -154,6 +158,23 @@ def inat_onsets(inat_id: int, window_end: str, annotation: str = "flowers", netw
             if rf.YEARS[0] <= season <= rf.YEARS[1] and r.onset.day_of_year > 7:
                 rows.append({"site": name, "lat": lat, "lon": lon, "region": region, "season": int(season),
                              "onset": r.onset})
+    return pd.DataFrame(rows)
+
+
+def labelled_onsets(key: str, window_end: str, col: str = "label") -> pd.DataFrame:
+    """Onsets from photos labelled in flower by examples/label_flowers (``col``: "label" = people's
+    tags where present and the classifier elsewhere; "flowering" = tags only; "model_label" = classifier only)."""
+    lab = pd.read_csv(LABELS_DIR / f"{key}.csv", parse_dates=["observed_on"])
+    rows = []
+    for name, (lat, lon, region) in sites("dense").items():
+        g = lab[(lab.site == name) & (lab[col] == 1)].drop_duplicates("id")
+        if g.empty:
+            continue
+        counts = g.observed_on.value_counts().sort_index()
+        for season, r in observed_onsets(counts, q=0.05, window_end=window_end, min_obs=10).iterrows():
+            if rf.YEARS[0] <= season <= rf.YEARS[1] and r.onset.day_of_year > 7:
+                rows.append({"site": name, "lat": lat, "lon": lon, "region": region, "season": int(season),
+                             "onset": r.onset, "n_obs": int(r.n_obs)})
     return pd.DataFrame(rows)
 
 
@@ -198,8 +219,11 @@ def evaluate(d0: pd.DataFrame, start: str, base: float, loro: bool = True) -> di
 def fit_species(spec) -> dict:
     key, common, sci, inat_id, npn_id, window_end = spec
     cfg = SETTINGS[key]
-    d0 = inat_onsets(inat_id, window_end, cfg["annotation"], cfg["network"])
-    row = {"key": key, "common_name": common, "scientific_name": sci, "inaturalist_taxon_id": inat_id,
+    labels = cfg.get("source") == "labels"
+    d0 = labelled_onsets(key, window_end) if labels else inat_onsets(inat_id, window_end, cfg["annotation"], cfg["network"])
+    if labels:
+        key = f"{key}_labelled"  # keep these files apart from the tags-only fit
+    row = {"key": key, "source": "labels" if labels else "tags", "common_name": common, "scientific_name": sci, "inaturalist_taxon_id": inat_id,
            "npn_species_id": npn_id, "window_end": window_end, "stage": cfg["stage"], "annotation": cfg["annotation"],
            "network": cfg["network"], "site_years": len(d0),
            "sites": d0.site.nunique() if len(d0) else 0, "seasons": d0.season.nunique() if len(d0) else 0}
@@ -241,9 +265,13 @@ def fit_species(spec) -> dict:
     return row
 
 
-def main(keys):
+def main(keys, labels=False):
     OUT.mkdir(parents=True, exist_ok=True)
-    todo = [s for s in SPECIES + BATCH2 if not keys or s[0] in keys]
+    todo = [s for s in SPECIES + BATCH2 + BATCH3 if not keys or s[0] in keys]
+    if labels:
+        todo = [s for s in todo if (LABELS_DIR / f"{s[0]}.csv").exists()]
+        for s in todo:
+            SETTINGS[s[0]]["source"] = "labels"
     rows = []
     for spec in todo:
         try:
@@ -252,7 +280,7 @@ def main(keys):
             print(f"{spec[1]}: failed ({type(e).__name__}: {str(e)[:120]})")
             rows.append({"key": spec[0], "common_name": spec[1], "scientific_name": spec[2], "verdict": f"failed: {e}"[:200]})
     summary = pd.DataFrame(rows)
-    file = cp.OUT / "species_fit_summary.csv"
+    file = cp.OUT / ("species_fit_labelled_summary.csv" if labels else "species_fit_summary.csv")
     if keys and file.exists():  # merge with earlier results
         old = pd.read_csv(file)
         summary = pd.concat([old[~old.key.isin(summary.key)], summary], ignore_index=True)
@@ -264,4 +292,5 @@ def main(keys):
 
 
 if __name__ == "__main__":
-    main(set(sys.argv[1:]))
+    args = set(sys.argv[1:])
+    main(args - {"--labels"}, labels="--labels" in args)

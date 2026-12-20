@@ -477,6 +477,96 @@ species:
           First flowers in a local population, counting from 1 April; other starts within half a day:
           04-01; bases within half a day: 32-47 F. Not in Nature's Notebook.
 
+  morrows_honeysuckle:
+    common_name: Morrow's honeysuckle
+    scientific_name: Lonicera morrowii
+    invasive_us: true
+    events:
+      - stage: flowering_onset_range
+        threshold: 440
+        units: F
+        base: 41
+        upper: null
+        method: simple
+        start: "02-01"
+        source: >-
+          phenocast range-wide calibration 2026-12-20 from iNaturalist photos labelled in flower:
+          people's "flowers" annotations where present, elsewhere a per-species image classifier
+          (OpenCLIP ViT-B/32 linear probe, each region labelled by a model trained without it;
+          openly licensed photos only), 126 site-years at 34 sites, 2017-2025; onset = 5th
+          percentile of the year's flowering photos within 50 km. See VALIDATION.md and
+          examples/label_flowers.
+        confidence: calibrated
+        region: >-
+          Eastern North America, sites 38.9-45.5 N (CT, DC, IL, IN, MA, ME, MI, MN, NH, NY, OH, ON, PA, QC, VT, WI); not the West
+        weather: Daymet V4 R1
+        skill: >-
+          leave-one-year-out RMSE 4.8 d and leave-one-region-out 4.8 d vs
+          7.0 d for each site's own mean date; forecasts made 15 Mar-15 Apr 6.1 d
+        forecast_model_sd_days: 3
+        notes: >-
+          First flowers in a local population, counting from 1 February; other starts within half a day: 01-01,03-01; bases within half a day: 32-47 F. Nature's Notebook (27 site-years): 8.0 d vs 8.7 d for the calendar. Flowers about three weeks before Amur honeysuckle. Labels: classifier precision 0.99, recall 0.83 out of region; classifier-only onsets within 0.6 d (RMSE 1.1 d) of tags-only onsets over 7 site-years.
+
+  tatarian_honeysuckle:
+    common_name: Tatarian honeysuckle
+    scientific_name: Lonicera tatarica
+    invasive_us: true
+    events:
+      - stage: flowering_onset_range
+        threshold: 432
+        units: F
+        base: 41
+        upper: null
+        method: simple
+        start: "02-01"
+        source: >-
+          phenocast range-wide calibration 2026-12-20 from iNaturalist photos labelled in flower:
+          people's "flowers" annotations where present, elsewhere a per-species image classifier
+          (OpenCLIP ViT-B/32 linear probe, each region labelled by a model trained without it;
+          openly licensed photos only), 77 site-years at 23 sites, 2017-2025; onset = 5th
+          percentile of the year's flowering photos within 50 km. See VALIDATION.md and
+          examples/label_flowers.
+        confidence: calibrated
+        region: >-
+          Eastern North America, sites 39.8-46.8 N (IL, IN, MA, MI, MN, NY, OH, ON, PA, QC, WI); not the West
+        weather: Daymet V4 R1
+        skill: >-
+          leave-one-year-out RMSE 3.8 d and leave-one-region-out 4.0 d vs
+          7.4 d for each site's own mean date; forecasts made 15 Mar-15 Apr 6.1 d
+        forecast_model_sd_days: 3
+        notes: >-
+          First flowers in a local population, counting from 1 February; other starts within half a day: 01-01,03-01; bases within half a day: 32-44 F. Nature's Notebook has 9 site-years, too few to check. Labels: classifier precision 0.99, recall 0.61 out of region; only 2 site-years to compare with tags, accepted on the pooled agreement check.
+
+  yellow_flag_iris:
+    common_name: Yellow flag iris
+    scientific_name: Iris pseudacorus
+    invasive_us: true
+    events:
+      - stage: flowering_onset_range
+        threshold: 842
+        units: F
+        base: 38
+        upper: null
+        method: simple
+        start: "03-01"
+        source: >-
+          phenocast range-wide calibration 2026-12-20 from iNaturalist photos labelled in flower:
+          people's "flowers" annotations where present, elsewhere a per-species image classifier
+          (OpenCLIP ViT-B/32 linear probe, each region labelled by a model trained without it;
+          openly licensed photos only), 181 site-years at 42 sites, 2017-2025; onset = 5th
+          percentile of the year's flowering photos within 50 km. See VALIDATION.md and
+          examples/label_flowers.
+        confidence: calibrated
+        region: >-
+          Eastern North America, sites 35.0-46.4 N (CT, DC, IL, IN, MA, MI, MN, NC, NY, OH, ON, PA, QC, TN, VA, VT, WI); not the West
+        weather: Daymet V4 R1
+        skill: >-
+          leave-one-year-out RMSE 6.7 d and leave-one-region-out 6.8 d vs
+          7.6 d for each site's own mean date; forecasts made 15 Mar-15 Apr 6.4 d
+        forecast_model_sd_days: 3
+        notes: >-
+          First flowers in a local population, counting from 1 March; other starts within half a day: 02-01; bases within half a day: 32-47 F. Beats the calendar by under a day. Not in Nature's Notebook. Labels: classifier precision 0.99, recall 0.97 out of region; classifier-only onsets within 1.1 d (RMSE 3.3 d) of tags-only onsets over 19 site-years.
+
   winter_moth:
     common_name: Winter moth
     scientific_name: Operophtera brumata

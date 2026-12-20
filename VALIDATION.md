@@ -368,6 +368,71 @@ date (0 days' difference) in all 3 site-years with at least 10 tagged flowering 
   three sites, with the base picked in-sample and no leave-one-region-out test, so it fails the acceptance
   rules (≥ 30 site-years). Labelling the dense site network would test it properly.
 
+## Labelling at scale (2026-12-20)
+
+The pilot was extended to the dense 111-site network. It covered 16 species that had failed above for lack of
+flowering-annotated photos, plus Bell's honeysuckle. Each species got its own classifier, trained on that species'
+tagged photos from across the East (OpenCLIP ViT-B/32 embeddings and logistic regression;
+[examples/label_flowers](examples/label_flowers/README.md)). The photos are **cross-fitted by region**: every listed photo
+is labelled by a model trained without any tagged photos from its region. Precision and recall below are measured
+the same way. A person's tag always overrides the classifier.
+
+**Only openly licensed photos were used.** iNaturalist's open-data store (AWS Open Data) holds about three quarters of the
+photos. The rest are served from `static.inaturalist.org`, which began holding each request for 20–30 seconds under bulk
+fetching, so it was dropped. People's tags on those observations still count. Licence choice has no connection to
+flowering date, so this thins the data without biasing it. In all, 133,910 photos were streamed through the model
+and discarded; only the embeddings were kept. Partway through, the iNaturalist API stopped answering this
+machine. The lists for wild parsnip, Japanese knotweed and Bell's honeysuckle are therefore still to come.
+
+**Rules, set before each species was run:**
+
+1. **Classifier.** The cutoff is the lowest that reaches precision ≥ 0.985 in other regions with recall ≥ 0.6. Failing that,
+   precision ≥ 0.95 is accepted; failing that, the species is not labelled.
+2. **Onsets.** First-flowering dates from the classifier alone are compared with dates from tags alone, in site-years with
+   ≥ 10 tagged flowering photos. Tag-only dates are noisy themselves: with 10–19 photos the 5th percentile is close to the
+   earliest one. So the RMSE is set against a baseline: the classifier's own photos subsampled to the size of the tag set.
+   A species passes if its RMSE is at most 1.5× the baseline and its mean error is within ±3 days, over ≥ 5 site-years.
+   With fewer site-years, the pooled figures over all species decide (75 site-years: mean error +0.6 d, RMSE 10.9 d
+   against a 9.2 d baseline, pass).
+3. **Fit.** The usual acceptance rules apply to the labelled onsets.
+
+Rule 2 was amended after the first species, Callery pear, and before the other twelve were run. As first written,
+it compared against a flat 5-day RMSE. Callery pear's disagreements cut both ways. In Richmond in February 2020, the
+classifier's earliest photos are trees in full bloom that nobody tagged. In New York in March 2022, they are white flower
+buds. Callery pear fails under either version.
+
+| Species | Tagged photos (flowering) | Precision / recall, other regions | Site-years: tags → labelled | Classifier vs tags: n, mean error, RMSE (subsample RMSE), d | LOYO / LORO vs calendar (d) | Use |
+|---|---|---|---|---|---|---|
+| Callery pear | 1217 (805) | 0.99 / 0.95 | 13 → 178 | 13, -3.2, 6.8 (21.2) | 7.8 / 7.8 vs 10.8 | labels fail the onset check; Nature's Notebook 15.9 vs 6.0 d |
+| Tatarian honeysuckle | 934 (565) | 0.99 / 0.61 | 3 → 77 | 2, +0.0, 0.0 (0.4) | 3.8 / 4.0 vs 7.4 | **in catalogue** (pooled check) |
+| Japanese barberry | 2631 (683) | AUC 0.93; no usable cutoff | 6 → — | — | — | classifier not precise enough |
+| Oriental bittersweet | 3143 (634) | AUC 0.89; no usable cutoff | 9 → — | — | — | classifier not precise enough |
+| Leafy spurge | 11 (10) | — | 0 → — | — | — | too few tagged photos to train |
+| Tree of heaven | 2845 (244) | AUC 0.89; no usable cutoff | 2 → — | — | — | classifier not precise enough |
+| Musk thistle | 906 (628) | 0.99 / 0.82 | 7 → 112 | 6, +7.2, 13.2 (2.5) | 8.3 / 8.8 vs 9.7 | labels fail the onset check |
+| Common teasel | 912 (491) | 0.95 / 0.83 | 5 → 95 | 5, +13.6, 36.4 (4.5) | 10.2 / 10.1 vs 10.9 | labels fail the onset check |
+| Wild chervil | 725 (576) | 0.99 / 0.87 | 14 → 51 | 12, -1.2, 5.0 (1.8) | 5.8 / 6.3 vs 4.6 | labels fail the onset check |
+| Morrow's honeysuckle | 1226 (620) | 0.99 / 0.83 | 8 → 126 | 7, +0.6, 1.1 (1.1) | 4.8 / 4.8 vs 7.0 | **in catalogue** |
+| Orange hawkweed | 872 (816) | 0.99 / 0.94 | 12 → 144 | 11, +0.5, 4.1 (2.7) | 5.1 / 5.4 vs 5.4 | labels fail the onset check |
+| Norway maple | 1703 (753) | AUC 0.95; no usable cutoff | 20 → — | — | — | classifier not precise enough |
+| Glossy buckthorn | 4024 (819) | AUC 0.85; no usable cutoff | 19 → — | — | — | classifier not precise enough |
+| Yellow flag iris | 1258 (1067) | 0.99 / 0.97 | 22 → 181 | 19, -1.1, 3.3 (3.3) | 6.7 / 6.8 vs 7.6 | **in catalogue** |
+
+- **Three species are added: Morrow's honeysuckle, Tatarian honeysuckle and yellow flag iris.** The two bush
+  honeysuckles fit almost the same threshold: 440 and 432 °F-days at base 41 °F from 1 February. They are among the
+  best-fitting species in the catalogue, at 3.8–4.8 days against a 7.0–7.4-day calendar. Morrow's is also confirmed by
+  Nature's Notebook: 8.0 days against 8.7 for its calendar over 27 site-years. Their fitted range now reaches 45.5° and
+  46.8° N, so Wisconsin is covered. Dane County's median first flowering is 12–13 May, which matches the pilot. Yellow flag
+  iris beats the calendar by under a day.
+- **Small or greenish flowers defeat the classifier.** Japanese barberry, oriental bittersweet, tree of heaven, Norway
+  maple and glossy buckthorn have no cutoff with usable precision. A larger image model or more than the first
+  photo of each observation might help.
+- **Good classifiers can still shift onsets.** Musk thistle and common teasel score 0.95–0.99 precision, yet their
+  classifier-only first-flowering dates fall 7–14 days after the tagged ones. Their earliest flowers are small and
+  easily missed. A threshold fitted to those dates would describe later flowering, not first flowering. Wild chervil and
+  orange hawkweed are too noisy. Callery pear runs 3 days early, and a fit on its labels misses badly on Nature's Notebook
+  (15.9 days against a 6.0-day calendar).
+
 ## Caveats
 
 - Sample sizes are small (10–58 site-years); several stages span few seasons.

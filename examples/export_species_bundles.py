@@ -15,6 +15,7 @@ from __future__ import annotations
 import gzip
 import hashlib
 import json
+import os
 import sys
 from pathlib import Path
 
@@ -28,9 +29,10 @@ import season_forecast as sf
 import species_fit as spf
 from phenocast.sources import daymet, inaturalist
 
-RUN_DATE = "2026-12-19"
+RUN_DATE = os.environ.get("RUN_DATE", "2026-12-19")  # date stamped on the bundles
 SHARED_WX = cp.OUT / "county_daymet_jan-aug_2001-2024.csv.gz"
-SPECS = {s[0]: s for s in spf.SPECIES + spf.BATCH2}
+SPECS = {s[0]: s for s in spf.SPECIES + spf.BATCH2 + spf.BATCH3}
+LABELS = False  # set by --labels: fits from photos labelled by examples/label_flowers
 
 
 def sha256(path) -> str:
@@ -62,13 +64,30 @@ def shared_weather(pts) -> Path:
     return SHARED_WX
 
 
+def onsets_file(key: str) -> Path:
+    return cp.OUT / "species_fit" / (f"{key}_labelled_onsets.csv" if LABELS else f"{key}_onsets.csv")
+
+
 def threshold_bundle(key: str, summary: pd.Series) -> Path:
     e = pc.catalog.get(key, "flowering_onset_range")
     _, common, sci, inat_id, _, window = SPECS[key]
-    on = pd.read_csv(cp.OUT / "species_fit" / f"{key}_onsets.csv", parse_dates=["onset"])
+    on = pd.read_csv(onsets_file(key), parse_dates=["onset"])
     inputs = []
+    if LABELS:
+        lab = spf.LABELS_DIR / f"{key}.csv"
+        for label, f in ((f"photos labelled in flower ({common}): people's tags and classifier labels", lab),
+                         ("per-species classifier summary (out-of-region precision and recall)", lab.parent.parent / "classifier_summary.csv"),
+                         ("classifier-only vs tags-only onset agreement", lab.parent.parent / "onset_agreement.csv")):
+            inputs.append({"kind": "derived", "label": label, "file": str(f.resolve()), "sha256": sha256(f),
+                           "note": "built by examples/label_flowers from iNaturalist observations and photos"})
     for site, g in on.groupby("site"):
         lat, lon = g.lat.iloc[0], g.lon.iloc[0]
+        if LABELS:
+            ds = rf.daymet_near(lat, lon)
+            inputs.append({"kind": "daymet", "label": site, "file": str(Path(ds.attrs["cache_file"]).resolve()),
+                           "sha256": sha256(ds.attrs["cache_file"]), "url": ds.attrs["request_url"],
+                           "params": ds.attrs["request_params"], "note": "Daymet single-pixel CSV response as served"})
+            continue
         counts = inaturalist.daily_counts(inat_id, lat=lat, lng=lon, radius_km=rf.RADIUS_KM, start=f"{rf.YEARS[0]}-01-01",
                                           end="2026-12-10", annotation=spf.SETTINGS[key]["annotation"],
                                           quality_grade="research,needs_id", cache_dir=cp.CACHE)
@@ -97,9 +116,14 @@ def threshold_bundle(key: str, summary: pd.Series) -> Path:
         "method": {
             "degree_days": f"simple average, base {e.base:g} F, accumulated from {e.start}",
             "weather": "Daymet V4 R1 single-pixel daily tmin/tmax at each site, 2017-2025",
-            "onset": f"5th percentile of the year's iNaturalist photos annotated '{spf.SETTINGS[key]['annotation']}' "
-                     f"(research + needs-ID) within 50 km, up to {window}; sites need >= 10 photos a year; an onset in "
-                     f"the first week of January is treated as censored and dropped",
+            "onset": (f"5th percentile of the year's iNaturalist photos labelled in flower (research + needs-ID) within "
+                      f"50 km, up to {window}: people's 'flowers' annotations where present, elsewhere a per-species "
+                      f"classifier (OpenCLIP ViT-B/32 embeddings, logistic regression; each region labelled by a model "
+                      f"trained without that region's tags; openly licensed photos only); sites need >= 10 photos a year"
+                      if LABELS else
+                      f"5th percentile of the year's iNaturalist photos annotated '{spf.SETTINGS[key]['annotation']}' "
+                      f"(research + needs-ID) within 50 km, up to {window}; sites need >= 10 photos a year; an onset in "
+                      f"the first week of January is treated as censored and dropped"),
             "sites": f"{len(spf.sites(spf.SETTINGS[key]['network']))} eastern sites "
                      f"({'dense network: range-wide sites plus smaller cities' if spf.SETTINGS[key]['network'] == 'dense' else 'range-wide sites'})",
             "threshold": "mean cumulative degree-days on the observed onset dates",
@@ -117,7 +141,7 @@ def threshold_bundle(key: str, summary: pd.Series) -> Path:
 def county_bundle(key: str, gazetteer: Path, pts: pd.DataFrame, wx: Path) -> Path:
     e = pc.catalog.get(key, "flowering_onset_range")
     _, common, sci, inat_id, _, _ = SPECS[key]
-    on = pd.read_csv(cp.OUT / "species_fit" / f"{key}_onsets.csv")
+    on = pd.read_csv(onsets_file(key))
     lat0, lat1 = on.lat.min(), on.lat.max()
     rows = []
     for c in pts[pts.lat.between(lat0, lat1)].itertuples():
@@ -164,7 +188,7 @@ def county_bundle(key: str, gazetteer: Path, pts: pd.DataFrame, wx: Path) -> Pat
 
 
 def main(gazetteer: Path, keys: list[str]):
-    summary = pd.read_csv(cp.OUT / "species_fit_summary.csv").set_index("key")
+    summary = pd.read_csv(cp.OUT / ("species_fit_labelled_summary.csv" if LABELS else "species_fit_summary.csv")).set_index("key")
     if not keys:
         keys = [e.species for e in pc.catalog.events()
                 if e.stage == "flowering_onset_range" and e.species != "garlic_mustard"]
@@ -172,7 +196,7 @@ def main(gazetteer: Path, keys: list[str]):
     wx = shared_weather(pts)
     print(f"shared Daymet input: {wx.stat().st_size / 1e6:.1f} MB")
     for key in keys:
-        t = threshold_bundle(key, summary.loc[key])
+        t = threshold_bundle(key, summary.loc[f"{key}_labelled" if LABELS else key])
         c = county_bundle(key, gazetteer, pts, wx)
         n = len(json.loads(c.read_text())["counties"])
         print(f"{key}: {t.name}, {c.name} ({n} counties)")
@@ -181,4 +205,6 @@ def main(gazetteer: Path, keys: list[str]):
 if __name__ == "__main__":
     if len(sys.argv) < 2:
         sys.exit(__doc__)
-    main(Path(sys.argv[1]), sys.argv[2:])
+    args = sys.argv[2:]
+    LABELS = "--labels" in args
+    main(Path(sys.argv[1]), [a for a in args if a != "--labels"])

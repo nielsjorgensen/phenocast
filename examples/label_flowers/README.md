@@ -43,3 +43,28 @@ cd examples/label_flowers && ../../.venv-label/bin/python embed.py train.csv pho
 ```bash
 .venv/bin/python examples/label_flowers/onsets.py
 ```
+
+## At scale: the dense site network
+
+Each step is resumable and writes to `examples/output/label_flowers/scale/` (or `$LABEL_DIR`).
+
+1. `scale_lists.py [key ...]` lists observations within 50 km of each of the 111 dense sites, plus tagged training
+   observations across the East. It uses iNaturalist API v2 with only the needed fields, which is about 12 times faster than v1,
+   at about one request a second.
+2. `scale_embed.py` streams photos from iNaturalist's open-data store through the image model and keeps only the
+   embeddings, never the photos. It runs alongside step 1 and picks up each list as it lands. Downloads are rate-limited
+   under 5 GB an hour. Each photo has a 45-second deadline, so a stalled server cannot hang the stream.
+3. `scale_label.py [key ...]` fits one classifier per species, cross-fitted by region, and picks the cutoff by the
+   rule in the script. It writes `labelled/<key>.csv` and `classifier_summary.csv`.
+4. `scale_check.py` compares first-flowering dates from the classifier alone with dates from tags alone, against a
+   subsampling baseline, and writes `onset_agreement.csv`.
+5. `python examples/species_fit.py --labels <key ...>` refits from the labelled photos. Then
+   `RUN_DATE=<date> python examples/export_species_bundles.py <gazetteer> <key ...> --labels` writes the registry bundles.
+
+Run steps 1, 4 and 5 with phenocast's environment and steps 2–3 with the labelling one; step 3 also needs phenocast
+installed in the labelling environment (`pip install -e .`).
+
+Be gentle with iNaturalist. During the 2026-12-20 run, `static.inaturalist.org`, which serves photos that are not openly licensed, began
+holding each request for 20–30 seconds, and later the API stopped answering this machine altogether. The
+open-data store (AWS Open Data) was unaffected. Results are in
+[VALIDATION.md](../../VALIDATION.md#labelling-at-scale-2026-12-20).
