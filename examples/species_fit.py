@@ -103,7 +103,8 @@ RESCUE = ["callery_pear", "tatarian_honeysuckle", "japanese_barberry", "oriental
 for k in RESCUE:
     SETTINGS[k]["network"] = "dense"
 # Batch 2 (2026-12-19): regulated species with the most flowering-annotated iNaturalist photos in
-# the eastern domain, excluding species native to part of it. Dense network throughout.
+# the eastern domain. Horsenettle is native to the southeast but regulated as a weed in 33 states.
+# Dense network throughout.
 BATCH2 = [
     ("lesser_celandine", "Lesser celandine", "Ficaria verna", 204321, 1249, "05-31"),
     ("coltsfoot", "Coltsfoot", "Tussilago farfara", 56222, None, "05-15"),
@@ -148,7 +149,9 @@ def inat_onsets(inat_id: int, window_end: str, annotation: str = "flowers", netw
                                           end="2026-12-10", annotation=annotation, quality_grade="research,needs_id",
                                           cache_dir=cp.CACHE)
         for season, r in observed_onsets(counts, q=0.05, window_end=window_end, min_obs=10).iterrows():
-            if rf.YEARS[0] <= season <= rf.YEARS[1]:
+            # An onset in the window's first week is censored (plants already in flower on 1 January,
+            # as lesser celandine sometimes is in the Carolinas): it is not a first-flowering date.
+            if rf.YEARS[0] <= season <= rf.YEARS[1] and r.onset.day_of_year > 7:
                 rows.append({"site": name, "lat": lat, "lon": lon, "region": region, "season": int(season),
                              "onset": r.onset})
     return pd.DataFrame(rows)

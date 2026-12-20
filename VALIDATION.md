@@ -267,6 +267,63 @@ Too few flowering-annotated photos (site-years at ≥ 10 photos): Callery pear (
   multiflora rose and spotted knapweed beat the calendar but miss by 12–13 days, too imprecise to
   use; yellow flag iris looks excellent (3.6 days) but has only 20 site-years.
 
+### Second batch (2026-12-19)
+
+The next 20 regulated species were chosen by the number of flowering-annotated iNaturalist
+photos in the eastern domain (2017–2025), from the 308 species regulated in at least four
+states. They were fitted on a denser network of 111 sites (the 54 above plus 57 smaller eastern
+cities spaced so 50 km circles barely overlap), the batch-1 species short of data were re-tried
+on it, and two leaf-out stages were tried using the "breaking leaf buds" annotation. Acceptance
+rules are unchanged. One rule was added: an onset in the first week of January is treated as
+censored (plants already in flower on 1 January, as lesser celandine sometimes is in the
+Carolinas) and dropped.
+
+| Species | Site-years (seasons) | Count from, base | Threshold (°F-days) | LOYO (d) | LORO (d) | Local calendar (d) | Latitude r | Nature's Notebook LOYO vs calendar (d) | Forecast RMSE (spread) | Use |
+|---|---|---|---|---|---|---|---|---|---|---|
+| Lesser celandine | 196 (9) | 1 Jan, 32 °F | 474 | 11.8 | 11.9 | 12.6 | -0.36 | 22 vs 12 | 12.5 d (±7) | too imprecise (~10 d or more) |
+| Coltsfoot | 68 (8) | 1 Feb, 32 °F | 200 | 9.5 | 10.3 | 10.5 | -0.40 | — | 10.2 d (±7) | too imprecise (~10 d or more) |
+| Yellow rocket | 49 (8) | 1 Mar, 32 °F | 706 | 5.7 | 5.7 | 5.0 | -0.32 | — | — | no better than the calendar |
+| Norway maple | 20 (9) | 1 Mar, 32 °F | 498 | 2.7 | 2.7 | 5.8 | -0.26 | 7 vs 11 | — | needs more data (<30 site-years) |
+| Oxeye daisy | 59 (8) | 1 Apr, 32 °F | 1,188 | 10.3 | 10.4 | 10.4 | -0.20 | — | 11.4 d (±7) | too imprecise; no gain on calendar |
+| Poison hemlock | 34 (6) | 1 Mar, 35 °F | 1,407 | 6.2 | 6.3 | 8.0 | +0.22 | — | 6.2 d (±5) | **in catalogue** |
+| Glossy buckthorn | 19 (6) | 1 Jan, 44 °F | 535 | 7.1 | 8.1 | 12.5 | -0.37 | — | — | needs more data (<30 site-years) |
+| Border privet | 33 (6) | 1 Feb, 35 °F | 1,697 | 4.7 | 4.7 | 6.5 | -0.17 | — | 5.8 d (±4) | **in catalogue** |
+| Sulphur cinquefoil | 31 (7) | 1 Apr, 50 °F | 426 | 4.7 | 4.7 | 7.5 | +0.23 | — | 5.7 d (±3) | **in catalogue** |
+| Common St. John's wort | 45 (8) | 1 Feb, 50 °F | 646 | 9.8 | 9.9 | 13.7 | -0.21 | — | 11.4 d (±7) | too imprecise (~10 d or more) |
+| Pale swallow-wort | 60 (8) | 1 Apr, 41 °F | 662 | 5.2 | 6.4 | 6.7 | -0.28 | — | 6.4 d (±5) | **in catalogue** |
+| Wild carrot | 147 (9) | 1 Apr, 32 °F | 2,472 | 12.9 | 13.0 | 12.2 | -0.09 | — | — | no better than the calendar |
+| Butter-and-eggs | 51 (9) | 1 Jan, 44 °F | 1,341 | 14.7 | 14.5 | 19.0 | -0.07 | — | 14.9 d (±7) | too imprecise (~10 d or more) |
+| Bull thistle | 39 (8) | 1 Mar, 32 °F | 3,010 | 20.4 | 21.2 | 23.8 | -0.27 | — | 21.4 d (±7) | too imprecise (~10 d or more) |
+| Horsenettle | 55 (9) | 1 Mar, 35 °F | 2,102 | 7.6 | 7.6 | 8.5 | -0.03 | — | 8.4 d (±7) | **in catalogue** |
+| Field bindweed | 58 (8) | 1 Apr, 38 °F | 1,045 | 6.8 | 6.8 | 9.9 | +0.03 | — | 7.8 d (±6) | **in catalogue** |
+| Japanese knotweed | 19 (8) | 1 Jan, 38 °F | 4,027 | 16.5 | 32.2 | 9.3 | -0.01 | 20 vs 22 | — | needs more data; regions disagree (LORO 32 d) |
+| Yellow flag iris | 22 (7) | 1 Mar, 32 °F | 1,349 | 3.8 | 4.2 | 5.1 | +0.06 | — | — | needs more data (<30 site-years) |
+| Wild parsnip | 15 (6) | 1 Feb, 35 °F | 1,786 | 10.1 | 10.6 | 8.3 | +0.35 | 15 vs 24 | — | needs more data (<30 site-years) |
+
+Too few annotated photos even on the dense network (site-years at ≥ 10 photos): Wild chervil (14), Morrow's honeysuckle (8), Orange hawkweed (12), Norway maple (leaf-out) (14), Common buckthorn (leaf-out) (2); and from batch 1, Callery pear (13), Tatarian honeysuckle (3), Japanese barberry (6), Oriental bittersweet (9), Leafy spurge (0), Tree of heaven (2), Musk thistle (7), Common teasel (5).
+
+- **Six more species are usable:** border privet and sulphur cinquefoil (about 4.7 days),
+  pale swallow-wort (5.2), poison hemlock (6.3), field bindweed (6.8) and horsenettle (7.6).
+  All beat each site's own calendar, by 1–3 days. Pale swallow-wort loses about a day when a
+  whole region is left out. Horsenettle is native to the southeast; it is included because it is
+  regulated as a weed in 33 states. None can be checked against Nature's Notebook (too few or no
+  records), so like batch 1 they have no independent confirmation yet.
+- **The dense network barely helps the species short of data.** Yellow flag iris went from 20 to
+  22 site-years and wild parsnip from 14 to 15 (now enough to fit, but no better than the calendar).
+  Their photos are concentrated in a few metro areas; more sites in between add little.
+- **Held back as too imprecise:** lesser celandine (11.8 d, the most-photographed species of all),
+  coltsfoot (9.5 d), St. John's wort (9.8 d), oxeye daisy (10.3 d, no better than the calendar),
+  butter-and-eggs (14.7 d) and bull thistle (20.4 d). Very early and very late flowerers fit worst,
+  as in batch 1.
+- **Near miss: Norway maple flowering.** Only 20 site-years, so it fails the size rule, but it
+  misses by 2.7 days against a 5.8-day calendar, and Nature's Notebook (73 site-years) confirms it:
+  7.1 days against 11.0 for the calendar, the only independent confirmation in either batch.
+  It should be accepted once a few more seasons of photos accumulate. Glossy buckthorn is a
+  weaker near miss (19 site-years, 7.1 days against 12.5).
+- **Leaf-out does not work from iNaturalist yet:** "breaking leaf buds" photos are too sparse
+  (Norway maple 14 site-years, common buckthorn 2). Nature's Notebook leaf-out data would be the
+  better source for a leaf-out stage.
+
 ## Caveats
 
 - Sample sizes are small (10–58 site-years); several stages span few seasons.

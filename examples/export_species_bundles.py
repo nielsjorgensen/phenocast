@@ -30,7 +30,7 @@ from phenocast.sources import daymet, inaturalist
 
 RUN_DATE = "2026-12-19"
 SHARED_WX = cp.OUT / "county_daymet_jan-aug_2001-2024.csv.gz"
-SPECS = {s[0]: s for s in spf.SPECIES}
+SPECS = {s[0]: s for s in spf.SPECIES + spf.BATCH2}
 
 
 def sha256(path) -> str:
@@ -70,8 +70,8 @@ def threshold_bundle(key: str, summary: pd.Series) -> Path:
     for site, g in on.groupby("site"):
         lat, lon = g.lat.iloc[0], g.lon.iloc[0]
         counts = inaturalist.daily_counts(inat_id, lat=lat, lng=lon, radius_km=rf.RADIUS_KM, start=f"{rf.YEARS[0]}-01-01",
-                                          end="2026-12-10", annotation="flowers", quality_grade="research,needs_id",
-                                          cache_dir=cp.CACHE)
+                                          end="2026-12-10", annotation=spf.SETTINGS[key]["annotation"],
+                                          quality_grade="research,needs_id", cache_dir=cp.CACHE)
         inputs.append({"kind": "inaturalist", "label": f"{site} ({common})", "file": str(Path(counts.attrs["cache_file"]).resolve()),
                        "sha256": sha256(counts.attrs["cache_file"]), "url": counts.attrs["request_url"],
                        "params": counts.attrs["request_params"]})
@@ -97,8 +97,11 @@ def threshold_bundle(key: str, summary: pd.Series) -> Path:
         "method": {
             "degree_days": f"simple average, base {e.base:g} F, accumulated from {e.start}",
             "weather": "Daymet V4 R1 single-pixel daily tmin/tmax at each site, 2017-2025",
-            "onset": f"5th percentile of the year's iNaturalist photos annotated 'flowers' (research + needs-ID) "
-                     f"within 50 km, up to {window}; sites need >= 10 photos a year",
+            "onset": f"5th percentile of the year's iNaturalist photos annotated '{spf.SETTINGS[key]['annotation']}' "
+                     f"(research + needs-ID) within 50 km, up to {window}; sites need >= 10 photos a year; an onset in "
+                     f"the first week of January is treated as censored and dropped",
+            "sites": f"{len(spf.sites(spf.SETTINGS[key]['network']))} eastern sites "
+                     f"({'dense network: range-wide sites plus smaller cities' if spf.SETTINGS[key]['network'] == 'dense' else 'range-wide sites'})",
             "threshold": "mean cumulative degree-days on the observed onset dates",
             "scoring": "leave-one-year-out and leave-one-region-out; baseline = the same site's mean onset day in its other years",
             "start_and_base": "chosen from a scan of starts (1 Jan, 1 Feb, 1 Mar, 1 Apr) and bases (32-50 F); examples/species_fit.py",
