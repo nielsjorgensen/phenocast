@@ -324,6 +324,50 @@ Too few annotated photos even on the dense network (site-years at ≥ 10 photos)
   (Norway maple 14 site-years, common buckthorn 2). Nature's Notebook leaf-out data would be the
   better source for a leaf-out stage.
 
+## Labelling untagged photos (pilot, 2026-12-20)
+
+Several species fail above only because few photos carry a "Flowering" annotation, not because few
+photos exist. Around Madison, for example, iNaturalist has 59–125 spring photos of Morrow's
+honeysuckle a year, but only 2–11 tagged as flowering. The pilot
+([examples/label_flowers](examples/label_flowers/README.md)) labelled the untagged photos of the four bush
+honeysuckles within 50 km of Madison, Milwaukee and Chicago (2017–2025, 2,842 observations). It used
+a logistic regression on OpenCLIP ViT-B/32 image embeddings, trained on 3,006 tagged photos from
+outside a box around those cities.
+
+**The classifier.** Scored on the 316 tagged photos inside the box (179 flowering), which it never saw: AUC 0.97;
+at the cutoff chosen on the training data (precision ≥ 0.985 under latitude-band cross-validation, cutoff 0.72),
+precision is 0.99 and recall 0.90. A zero-shot text prompt reaches precision 0.97 and recall 0.85. The errors are
+flower buds and fresh spring leaves called flowering. A looser cutoff of 0.57 let two spring-leaf photos set
+first-flowering dates in March and early May, which is why the cutoff favours precision.
+
+**First-flowering dates agree with people's tags.** The model alone, ignoring people's tags, gave the same
+date (0 days' difference) in all 3 site-years with at least 10 tagged flowering photos. Three is a small check.
+
+**Usable site-years (≥ 10 flowering photos) at the three sites:**
+
+| Species | Tags only | Tags + model labels |
+|---|---|---|
+| Morrow's honeysuckle | 2 | 18 |
+| Tatarian honeysuckle | 1 | 17 |
+| Amur honeysuckle | 0 | 6 (all Chicago) |
+| Bell's honeysuckle | 0 | 0 |
+
+**What it says about honeysuckle in Wisconsin:**
+
+- **The Amur honeysuckle threshold holds this far north.** The fitted threshold was 1,155 °F-days from
+  1 January at base 35 °F, with its northernmost fitted site at Ann Arbor. At Chicago, in six seasons that never entered the fit, it was late by
+  4.2 days on average (RMSE 4.3). Amur is too rarely photographed in Madison and Milwaukee for a date,
+  which fits it being less common there than the other bush honeysuckles.
+- **Morrow's and Tatarian flower about three weeks before Amur.** They reach first flowering at about
+  735 and 714 °F-days on the same basis, so the Amur model is 18–19 days late for them. Around Madison they are
+  also the most photographed (Morrow's 514 and Tatarian 193 observations, Amur 130, 2017–2025), so they need their own thresholds.
+- **A first fit on these three sites is promising but not yet acceptable.** Leave-one-year-out:
+  Morrow's 4.3–5.1 days against 10.3 for each site's own calendar; Tatarian 2.4–3.0 days against 8.7.
+  The WIFDN Wisconsin calendar lists one "bush honeysuckles" entry flowering in May–June; read as
+  15 May, it misses by 12 days for both species, and by 5 days for Amur. This uses 17–18 site-years at only
+  three sites, with the base picked in-sample and no leave-one-region-out test, so it fails the acceptance
+  rules (≥ 30 site-years). Labelling the dense site network would test it properly.
+
 ## Caveats
 
 - Sample sizes are small (10–58 site-years); several stages span few seasons.
