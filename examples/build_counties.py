@@ -1,19 +1,19 @@
-"""Build the county list for the range-wide garlic mustard forecast (run when the domain changes).
+"""Build a forecast species' county list (run when a species is added or its area changes).
 
-Counties whose Census interior point lies inside the span the range-wide threshold was
-fitted on (about 35-47 N, east of 97 W), with whether garlic mustard is recorded there and
-the year of the first record, read from an invasive-plant-registry database (GBIF and USGS
-records by county).
+Counties whose Census interior point lies inside the area the species' threshold was tested
+in (forecast_species.py), with whether the species is recorded there and the year of the
+first record, read from an invasive-plant-registry database (GBIF and USGS records by
+county).
 
 With a Statistics Canada census division file, Ontario and Quebec divisions inside the same
 span are added (keyed "CA" + CDUID); the registry has no Canadian records, so they are
 marked "no records available".
 
-Writes examples/data/counties_garlic_mustard.csv:
+Writes examples/data/counties_<species>.csv:
     state, geoid, name, lat, lon, recorded (1 yes, 0 no, -1 not matched: Connecticut
     planning regions, -2 no records available: Canada), first_year
 
-Run:  cd examples && ../.venv/bin/python build_counties.py <2024_Gaz_counties_national.txt> <registry.db> [lcd_000b21a_e.shp]
+Run:  cd examples && ../.venv/bin/python build_counties.py <species key> <2024_Gaz_counties_national.txt> <registry.db> [lcd_000b21a_e.shp]
 """
 
 from __future__ import annotations
@@ -24,13 +24,11 @@ from pathlib import Path
 
 import pandas as pd
 
-LAT = (35.0, 47.0)
-LON = (-97.0, -66.0)
-TAXON = "tx:ALPE4"  # registry id for Alliaria petiolata
-OUT = Path(__file__).parent / "data" / "counties_garlic_mustard.csv"
+from forecast_species import BY_KEY, ForecastSpecies
 
 
-def canada(shp: Path) -> pd.DataFrame:
+
+def canada(shp: Path, sp: ForecastSpecies) -> pd.DataFrame:
     from canada_divisions import load  # needs the [maps] extra
 
     rows = []
@@ -39,35 +37,35 @@ def canada(shp: Path) -> pd.DataFrame:
         rows.append({"state": prov, "geoid": geoid, "name": name, "lat": round(pt.y, 6), "lon": round(pt.x, 6),
                      "recorded": -2, "first_year": pd.NA})
     df = pd.DataFrame(rows)
-    return df[df.lat.between(*LAT) & df.lon.between(*LON)]
+    return df[df.lat.between(*sp.lat) & df.lon.between(*sp.lon)]
 
 
-def main(gazetteer: Path, registry: Path, canada_shp: Path | None = None):
+def main(sp: ForecastSpecies, gazetteer: Path, registry: Path, canada_shp: Path | None = None):
     gaz = pd.read_csv(gazetteer, sep="\t", dtype={"GEOID": str})
     gaz.columns = [c.strip() for c in gaz.columns]
     gaz = gaz.rename(columns={"USPS": "state", "GEOID": "geoid", "NAME": "name", "INTPTLAT": "lat", "INTPTLONG": "lon"})
-    dom = gaz[gaz.lat.between(*LAT) & gaz.lon.between(*LON)][["state", "geoid", "name", "lat", "lon"]].copy()
+    dom = gaz[gaz.lat.between(*sp.lat) & gaz.lon.between(*sp.lon)][["state", "geoid", "name", "lat", "lon"]].copy()
 
     db = sqlite3.connect(f"file:{registry}?mode=ro", uri=True)
     present = {cid[-5:] for (cid,) in db.execute(
-        "SELECT DISTINCT county_id FROM county_status WHERE taxon_id = ? AND status IN ('present', 'pioneer')", (TAXON,))}
+        "SELECT DISTINCT county_id FROM county_status WHERE taxon_id = ? AND status IN ('present', 'pioneer')", (sp.registry_taxon,))}
     first = {cid[-5:]: y for cid, y in db.execute(
-        "SELECT county_id, min(first_year) FROM v_county_first_record WHERE taxon_id = ? GROUP BY 1", (TAXON,))}
+        "SELECT county_id, min(first_year) FROM v_county_first_record WHERE taxon_id = ? GROUP BY 1", (sp.registry_taxon,))}
     dom["recorded"] = dom.geoid.isin(present).astype(int)
     dom["first_year"] = dom.geoid.map(first).astype("Int64")
     # Connecticut switched to planning regions in 2022; the county records do not match their ids
     dom.loc[dom.state == "CT", "recorded"] = -1
     if canada_shp is not None:
-        dom = pd.concat([dom, canada(canada_shp)], ignore_index=True)
+        dom = pd.concat([dom, canada(canada_shp, sp)], ignore_index=True)
         dom["first_year"] = dom["first_year"].astype("Int64")
     dom = dom.sort_values("geoid")
-    dom.to_csv(OUT, index=False)
+    dom.to_csv(sp.counties_file, index=False)
     print(f"{len(dom)} counties in {dom.state.nunique()} states "
-          f"({(dom.recorded == 1).sum()} with garlic mustard recorded) -> {OUT}")
+          f"({(dom.recorded == 1).sum()} with {sp.name} recorded) -> {sp.counties_file}")
     print(dom.groupby("state").agg(n=("geoid", "size"), recorded=("recorded", "sum")).T.to_string())
 
 
 if __name__ == "__main__":
-    if len(sys.argv) not in (3, 4):
+    if len(sys.argv) not in (4, 5) or sys.argv[1] not in BY_KEY:
         sys.exit(__doc__)
-    main(Path(sys.argv[1]), Path(sys.argv[2]), Path(sys.argv[3]) if len(sys.argv) == 4 else None)
+    main(BY_KEY[sys.argv[1]], *(Path(a) for a in sys.argv[2:]))

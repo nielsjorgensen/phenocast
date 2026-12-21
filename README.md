@@ -6,9 +6,9 @@ phenocast predicts when insects emerge, eggs hatch and plants flower from daily
 temperatures, and keeps every threshold's method, base temperature and citation alongside
 the number.
 
-**Live example:** a daily forecast of when garlic mustard, an invasive plant, opens its
-first flowers in each county and census division of eastern North America:
-**https://nielsjorgensen.github.io/phenocast/**
+**Live example:** a daily forecast of when two invasive plants, garlic mustard and Morrow's
+honeysuckle, open their first flowers in each county and census division of eastern North
+America: **https://nielsjorgensen.github.io/phenocast/**
 
 > Early development. [DESIGN.md](DESIGN.md) describes the design and roadmap;
 > [VALIDATION.md](VALIDATION.md) compares the models with real sightings.
@@ -70,14 +70,25 @@ Each run combines:
 
 Before 1 March it is an outlook from past springs.
 
+## The Morrow's honeysuckle forecast
+
+This works the same way, with its own threshold: about 440 °F-days (base 41 °F) counted from
+1 February, fitted at 34 places from Washington, DC to Montréal. It covers 780 US counties and
+56 Ontario and Quebec census divisions, about 39–45.5°N and east of 95°W, with a ±4-day model
+error. Forecasts made from mid-March to mid-April miss by about 6 days, against 7 for each
+place's usual date; the gain comes in unusually early or late springs.
+
+`examples/forecast_species.py` lists the species in the forecast, with the area each was
+tested in and the text on its page.
+
 ## Running the forecast yourself
 
 ```bash
 scripts/daily_forecast.sh
 ```
 
-This writes `examples/output/live/<date>/` (table, page and the season's weather) and
-`examples/output/live/latest.html`, a single self-contained page.
+This writes `examples/output/live/<date>/` (tables, pages and the season's weather) and, in
+`examples/output/live/`, `index.html` plus one self-contained page for each further species.
 
 The first run downloads Daymet history for every place, which takes about 30 minutes.
 Later runs use the cache and request only new days plus the forecast: about 35 batched
@@ -85,7 +96,7 @@ requests (50 places each) to each Open-Meteo endpoint.
 
 To run it daily:
 - **GitHub Actions:** `.github/workflows/daily-forecast.yml` runs at 11:30 UTC and
-  publishes `latest.html` with GitHub Pages. In a fork, set Pages to deploy from
+  publishes the pages with GitHub Pages. In a fork, set Pages to deploy from
   "GitHub Actions".
 - **macOS launchd:** `scripts/com.phenocast.daily-forecast.plist` is a template; the
   comments in the file explain how to install it.

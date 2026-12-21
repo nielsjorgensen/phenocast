@@ -1,6 +1,6 @@
 #!/bin/sh
-# Daily garlic mustard first-flowering forecast for every in-range county.
-# Writes examples/output/live/<date>/ and examples/output/live/latest.html.
+# Daily first-flowering forecasts (garlic mustard, Morrow's honeysuckle) for every in-range county.
+# Writes examples/output/live/<date>/, and index.html plus one page per further species beside it.
 # usage: scripts/daily_forecast.sh [output dir]
 set -eu
 cd "$(dirname "$0")/.."

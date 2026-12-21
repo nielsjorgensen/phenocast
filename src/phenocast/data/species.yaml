@@ -503,7 +503,7 @@ species:
         skill: >-
           leave-one-year-out RMSE 4.8 d and leave-one-region-out 4.8 d vs
           7.0 d for each site's own mean date; forecasts made 15 Mar-15 Apr 6.1 d
-        forecast_model_sd_days: 3
+        forecast_model_sd_days: 4
         notes: >-
           First flowers in a local population, counting from 1 February; other starts within half a day: 01-01,03-01; bases within half a day: 32-47 F. Nature's Notebook (27 site-years): 8.0 d vs 8.7 d for the calendar. Flowers about three weeks before Amur honeysuckle. Labels: classifier precision 0.99, recall 0.83 out of region; classifier-only onsets within 0.6 d (RMSE 1.1 d) of tags-only onsets over 7 site-years.
 

@@ -433,6 +433,39 @@ buds. Callery pear fails under either version.
   orange hawkweed are too noisy. Callery pear runs 3 days early, and a fit on its labels misses badly on Nature's Notebook
   (15.9 days against a 6.0-day calendar).
 
+## Morrow's honeysuckle as a live forecast (2026-12-21)
+
+Before publishing it, `range_fit.forecast_skill` was run on the 126 site-years at more forecast
+dates (Daymet throughout; threshold refitted without the year forecast; rest of the season from
+2001–2024):
+
+| Forecast made | Forecasts | Days ahead (median) | RMSE | 10–90 % range holds the date: ±3 d | ±4 d | ±5 d |
+|---|---|---|---|---|---|---|
+| 15 Feb | 126 | 83 | 7.0 d | 85 % | 88 % | 90 % |
+| 1 Mar | 126 | 68 | 6.8 d | 84 % | 87 % | 92 % |
+| 15 Mar | 126 | 54 | 6.4 d | 86 % | 87 % | 90 % |
+| 1 Apr | 126 | 38 | 6.4 d | 79 % | 82 % | 90 % |
+| 15 Apr | 120 | 24 | 5.5 d | 75 % | 80 % | 89 % |
+| 1 May | 84 | 12 | 4.7 d | 75 % | 87 % | 94 % |
+| 10 May | 59 | 7 | 4.2 d | 75 % | 85 % | 90 % |
+
+- **Model error raised from ±3 to ±4 days.** ±3 gave 80 % coverage over the three standard dates
+  together, but only 71 % for forecasts within two weeks of flowering; ±4 gives 82 % there and at
+  least 80 % at every date. It was chosen on these same site-years.
+- **The gain over the calendar comes in unusual springs.** Over the 348 forecasts of 15 March to
+  15 April with a local calendar to compare, the forecast missed by 6.2 days and the calendar by
+  6.9. Where flowering was more than 5 days off the site's usual date (159 forecasts) it was 7.5
+  against 9.7; elsewhere the calendar was better (3.0 against 4.7).
+- **Area.** The page covers points between 38.9° and 45.6°N and east of 95°W. The westernmost test
+  site is Minneapolis (93.3°W), so the Plains counties in the garlic mustard map are left grey.
+- **Rehearsal on spring 2026.** The live script was run as of 3 February, 15 April and 4 May 2026 for
+  291 Midwest counties, with real Open-Meteo weather (the actual next 15 days standing in for the
+  forecast). Medians moved 16 days earlier from February to April as the warm spring arrived, then
+  by about a day to May. The few tagged 2026 photos agree: first flowers near Ann Arbor on 25 April
+  (forecast 25 April, range 20–30 April) and near Madison on 7 May (3 May, 28 April – 8 May).
+- **Hybrids.** Morrow's crosses with Tatarian honeysuckle, and photos of the hybrid are easily
+  taken for either parent. The two parents' thresholds are close (440 and 432 °F-days).
+
 ## Caveats
 
 - Sample sizes are small (10–58 site-years); several stages span few seasons.

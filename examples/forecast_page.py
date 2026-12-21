@@ -1,7 +1,8 @@
-"""The public forecast page: one self-contained HTML file (no external scripts, fonts or tiles).
+"""The public forecast page: one self-contained HTML file per species (no external scripts, fonts
+or tiles). Species names, areas and text come from forecast_species.py.
 
 Layers, top to bottom:
-- headline sentence and three status tiles;
+- links between species, headline sentence and three status tiles;
 - county map (choropleth by week of the median date; counties outside the fitted area in
   neutral grey) beside a county card (search or click: date range as an interval chart,
   chances by key dates, and a "for land managers" note);
@@ -17,12 +18,13 @@ from pathlib import Path
 
 import pandas as pd
 
+from forecast_species import SPECIES, ForecastSpecies
+
 SHAPES_FILE = Path(__file__).parent / "data" / "map_shapes.json"
 
 # Sequential blue from the dataviz reference palette, five well-separated steps.
 LIGHT_STEPS = ["#84b9f3", "#338ced", "#2370cd", "#1757ac", "#0e3d7e"]  # 250, 400, 500, 600, 700
 DARK_STEPS = ["#cce3fd", "#84b9f3", "#519ced", "#2370cd", "#1757ac"]   # 100, 250, 350, 500, 600
-AXIS = ("03-01", "06-15")  # date axis of the card chart and the timeline
 STATUS_TEXT = {
     "reached": "Likely flowering now",
     "imminent": "First flowers likely within 6 days",
@@ -57,17 +59,19 @@ def _fmt(d) -> str:
 
 
 def render_page(
+    sp: ForecastSpecies,
     df: pd.DataFrame,
     *,
     season: int,
     today: pd.Timestamp,
     note: str,
     timeline: pd.Series,
-    threshold: float,
-    start: str,
-    model_sd_days: float,
     repo_url: str | None = None,
+    site_root: str = "",
 ) -> str:
+    threshold, start, model_sd_days = sp.event.threshold, sp.event.start, sp.model_sd_days
+    p_cols = [f"p_by_{pd.Timestamp(f'{season}-{d}'):%-d_%b}".lower() for d in sp.key_dates]
+    key_labels = [f"{pd.Timestamp(f'{season}-{d}'):%-d %b}" for d in sp.key_dates]
     shapes = json.loads(SHAPES_FILE.read_text())
     df = df.copy()
     edges = _bins(df["median"].dropna())
@@ -79,7 +83,7 @@ def render_page(
         r.geoid: {
             "n": r.name, "s": r.state, "b": int(r.bin), "st": r.status,
             "q": [doy(r.p10), doy(r.p25), doy(r.median), doy(r.p75), doy(r.p90)],
-            "p": [round(r.p_by_15_apr, 3), round(r.p_by_1_may, 3), round(r.p_by_15_may, 3)],
+            "p": [round(getattr(r, c), 3) for c in p_cols],
             "r": int(r.recorded), "fy": None if pd.isna(r.first_year) else int(r.first_year),
         }
         for r in df.itertuples()
@@ -103,6 +107,9 @@ def render_page(
         headline = (f"First flowers are expected from around {_fmt(first['median'])} in the south "
                     f"to {_fmt(last['median'])} in the north. This is an outlook from 24 past springs; "
                     f"from {count_from_txt} the forecast follows this year's weather and sharpens every day.")
+    elif reached + soon == 0:
+        headline = (f"No county has likely started yet. First flowers are expected from around {_fmt(first['median'])} "
+                    f"in the south to {_fmt(last['median'])} in the north.")
     else:
         headline = (f"{reached} of {n} counties have likely reached first flowering, and {soon} more are "
                     f"expected within two weeks.")
@@ -132,11 +139,11 @@ def render_page(
 
     rows = "".join(
         f"<tr><td>{html.escape(r.name)}</td><td>{r.state}</td><td>{_fmt(r.p10)}</td><td>{_fmt(r.median)}</td>"
-        f"<td>{_fmt(r.p90)}</td><td>{r.p_by_1_may:.0%}</td><td>{STATUS_TEXT.get(r.status, r.status)}</td>"
+        f"<td>{_fmt(r.p90)}</td><td>{getattr(r, p_cols[1]):.0%}</td><td>{STATUS_TEXT.get(r.status, r.status)}</td>"
         f"<td>{ {1: 'yes', 0: 'no', -2: 'n/a'}.get(int(r.recorded), 'not matched') }</td></tr>"
         for r in df.sort_values(["state", "name"]).itertuples())
 
-    ax0, ax1 = (pd.Timestamp(f"{season}-{AXIS[0]}"), pd.Timestamp(f"{season}-{AXIS[1]}"))
+    ax0, ax1 = (pd.Timestamp(f"{season}-{sp.axis[0]}"), pd.Timestamp(f"{season}-{sp.axis[1]}"))
     tl = [[doy(d), round(float(v), 4)] for d, v in timeline.items() if ax0 <= d <= ax1]
     default = "55025" if "55025" in data else df.sort_values("median").iloc[len(df) // 2]["geoid"]
     css_light = "".join(f".b{i}{{fill:{c}}}.sw.b{i}{{background:{c}}}" for i, c in enumerate(LIGHT_STEPS))
@@ -152,15 +159,22 @@ def render_page(
     payload = json.dumps({
         "c": data, "o": outside, "tl": tl, "y0": f"{season}-01-01", "today": doy(today),
         "ax": [doy(ax0), doy(ax1)], "cax": [int(df["p10"].map(doy).min()) - 6, int(df["p90"].map(doy).max()) + 6],
-        "status": STATUS_TEXT, "def": default,
+        "status": STATUS_TEXT, "def": default, "name": sp.name, "kd": key_labels, "mg": sp.manage,
     }, separators=(",", ":"))
     repo = (f' Code and validation: <a href="{html.escape(repo_url)}">{html.escape(repo_url.split("//")[-1])}</a>.'
             if repo_url else "")
 
+    name, cap = sp.name, sp.event.common_name
+    how_warmth = sp.how_warmth.format(threshold=threshold, start=count_from_txt)
+    # the front page is index.html; every other species has its own page
+    nav = "".join(f'<a href="{site_root}{"index" if i == 0 else o.slug}.html"'
+                  f'{" aria-current=page" if o.key == sp.key else ""}>{html.escape(o.event.common_name)}</a>'
+                  for i, o in enumerate(SPECIES))
+
     return f"""<!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Garlic mustard first-flowering forecast — {season}</title>
-<meta name="description" content="When garlic mustard's first flowers open, county by county, across the eastern United States, Ontario and Quebec.">
+<title>{cap} first-flowering forecast — {season}</title>
+<meta name="description" content="When the first flowers of {name} open, county by county, across the eastern United States, Ontario and Quebec.">
 <script>try{{const t=localStorage.getItem('phenocast-theme');if(t==='light'||t==='dark')document.documentElement.dataset.theme=t}}catch(e){{}}</script>
 <style>
 :root{{color-scheme:light;--bg:#fff;--surface:#fff;--panel:#f6f7f9;--ink:#1d1f23;--ink2:#5b616b;--ink3:#8a9099;--line:#e3e6ea;
@@ -187,6 +201,10 @@ h1{{font-size:30px;line-height:1.15;margin:0 0 10px;letter-spacing:-.01em}}
 .theme button{{font:inherit;font-size:12.5px;border:0;background:transparent;color:var(--ink2);padding:3px 10px;border-radius:999px;cursor:pointer}}
 .theme button[aria-pressed=true]{{background:var(--surface);color:var(--ink);box-shadow:0 1px 2px rgba(0,0,0,.12)}}
 .theme button:focus-visible{{outline:2px solid var(--accent);outline-offset:1px}}
+nav.species{{display:flex;flex-wrap:wrap;gap:4px 22px;border-bottom:1px solid var(--line);margin:10px 0 18px}}
+nav.species a{{color:var(--ink2);text-decoration:none;padding:6px 0 8px;margin-bottom:-1px;border-bottom:2px solid transparent}}
+nav.species a:hover{{color:var(--ink)}} nav.species a[aria-current]{{color:var(--ink);font-weight:600;border-color:var(--accent)}}
+nav.species a:focus-visible{{outline:2px solid var(--accent);outline-offset:2px}}
 svg.map{{width:100%;height:auto;display:block}}
 .c{{stroke:var(--surface);stroke-width:.6;cursor:pointer}} .c.out{{fill:var(--out);cursor:default}}
 .c:not(.out):hover{{stroke:var(--ink);stroke-width:1.4}}
@@ -226,7 +244,8 @@ a{{color:var(--accent)}}
 </style></head><body><main>
 <div class="top"><p class="eyebrow">Invasive plant forecast · Eastern North America · {season}</p>
 <div class="theme" role="group" aria-label="Colour theme"><button type="button" data-t="auto">Auto</button><button type="button" data-t="light">Light</button><button type="button" data-t="dark">Dark</button></div></div>
-<h1>When will garlic mustard flower near you?</h1>
+<nav class="species" aria-label="Species">{nav}</nav>
+<h1>When will {name} flower near you?</h1>
 <p class="lede">{html.escape(headline)}</p>
 <p class="updated">{html.escape(note)}. Dates are for the earliest plants in a local population.</p>
 <div class="tiles">{tiles_html}</div>
@@ -246,35 +265,28 @@ a{{color:var(--accent)}}
 </div>
 
 <h2>How the season moves north</h2>
-<p class="sub">Expected share of the {n:,} counties and census divisions where the earliest garlic mustard has started flowering, by date.</p>
+<p class="sub">Expected share of the {n:,} counties and census divisions where the earliest {name} has started flowering, by date.</p>
 <svg class="tlchart" id="tl" viewBox="0 0 1080 220" role="img" aria-label="Expected share of counties with first flowers by date"></svg>
 
 <h2>How it works</h2>
 <div class="how">
  <div><h3>Warmth adds up</h3><p>Plants develop as warmth accumulates. Each day adds degree-days: how far the day's
- average temperature is above 32&nbsp;°F. Garlic mustard's earliest plants open their first flowers after about
- {threshold:,.0f}&nbsp;°F-days counted from {count_from_txt}. Counting from {count_from_txt} rather than
- 1&nbsp;January matters: winter warmth in the South does not bring flowering forward, and with that start one
- threshold works from Tennessee to Quebec.</p></div>
+ average temperature is above {sp.event.base:g}&nbsp;°F. {how_warmth}</p></div>
  <div><h3>This year, then 24 past springs</h3><p>Each county's forecast uses this season's weather so far and the
  16-day forecast, then finishes the season 24 ways, once with each spring from 2001 to 2024. That spread, plus the
  model's own error (about ±{model_sd_days:g}&nbsp;days), gives the date range.</p></div>
- <div><h3>How good is it?</h3><p>Tested on iNaturalist sightings at 31 places from Tennessee to Quebec over 2017–2025
- (120 place-years), forecasts made 11–36 days ahead missed the first-flowering date by 5–6 days on average (about 4 days at the Canadian sites). Fitted on some
- regions and tested on others, the threshold missed by about 5 days, so it carries over to places without
- observations. The "8 years in 10" ranges held the actual date about 8 times in 10.</p></div>
- <div><h3>Limits</h3><p>The threshold was fitted between about 35° and 47°N east of the Plains; counties outside
- that are left grey, and the West is not covered. Weather is for each county's centre point; towns run warmer and
+ <div><h3>How good is it?</h3><p>{sp.how_good}</p></div>
+ <div><h3>Limits</h3><p>{sp.limits} Weather is for each county's centre point; towns run warmer and
  flower earlier. Dates are for the earliest plants; a typical plant opens a few days later. "Recorded here" comes
  from GBIF and USGS county records and misses plenty of real populations; there are no county records for Canada yet.
  Ontario and Quebec are shown by Statistics Canada census division.</p></div>
 </div>
 
 <details><summary>Table view ({n} counties)</summary>
-<table><thead><tr><th>County</th><th>State</th><th>10%</th><th>Median</th><th>90%</th><th>By 1 May</th><th>Status</th><th>Recorded</th></tr></thead>
+<table><thead><tr><th>County</th><th>State</th><th>10%</th><th>Median</th><th>90%</th><th>By {key_labels[1]}</th><th>Status</th><th>Recorded</th></tr></thead>
 <tbody>{rows}</tbody></table></details>
 
-<footer>Forecast by phenocast.{repo} Observations used to fit the threshold: iNaturalist and USA-NPN Nature's Notebook.
+<footer>Forecast by phenocast.{repo} Observations used to fit and check the threshold: iNaturalist and USA-NPN Nature's Notebook.
 Weather: Open-Meteo.com (CC&nbsp;BY&nbsp;4.0) and Daymet V4&nbsp;R1, ORNL&nbsp;DAAC (doi:10.3334/ORNLDAAC/2129).
 Boundaries: U.S. Census Bureau; Statistics Canada (Open Government Licence – Canada). Not a substitute for local scouting.</footer>
 </main>
@@ -290,6 +302,7 @@ const y0=new Date(D.y0+'T00:00:00');
 const day=n=>{{const d=new Date(y0);d.setDate(d.getDate()+n);return d}};
 const fmt=n=>n==null?'—':day(n).toLocaleDateString('en-GB',{{day:'numeric',month:'short'}});
 const pct=p=>Math.round(p*100)+'%';
+const cap=D.name[0].toUpperCase()+D.name.slice(1);
 const tip=document.getElementById('tip');
 let sel=null;
 function card(g){{
@@ -298,7 +311,7 @@ function card(g){{
   const path=document.querySelector('.c[data-g="'+g+'"]'); if(path){{path.classList.add('sel');path.parentNode.appendChild(path);
     document.querySelectorAll('.stb,.stl').forEach(n=>n.parentNode.appendChild(n));}}
   const split=n=>{{const m=n.match(/^(.*) \((.*)\)$/);return m?[m[1],m[2]]:[n,'']}};
-  if(!c){{const o=D.o[g],[on,ot]=split(o.n);el.innerHTML='<p class="cname">'+on+'</p><p class="cstate">'+o.s+(ot?' · '+ot:'')+'</p><p class="out-note">No forecast here: the model has not been tested this far out (it was fitted only where there were enough flowering photos). This is not a range map: garlic mustard may well grow here. We would rather leave it blank than guess.</p>';return}}
+  if(!c){{const o=D.o[g],[on,ot]=split(o.n);el.innerHTML='<p class="cname">'+on+'</p><p class="cstate">'+o.s+(ot?' · '+ot:'')+'</p><p class="out-note">No forecast here: the model has not been tested this far out (it was fitted only where there were enough flowering photos). This is not a range map: '+D.name+' may well grow here. We would rather leave it blank than guess.</p>';return}}
   const [a,b,m,d,e]=c.q, W=300,H=64, x0=D.cax[0], x1=D.cax[1], X=v=>10+(v-x0)/(x1-x0)*(W-20);
   let ticks='';for(let mo=1;mo<7;mo++)for(const dm of [1,15]){{const v=Math.round((new Date(y0.getFullYear(),mo,dm)-y0)/864e5);
     if(v>=x0&&v<=x1){{const tx=Math.min(Math.max(X(v),16),W-16);ticks+='<line x1="'+X(v)+'" x2="'+X(v)+'" y1="10" y2="44"/><text x="'+tx+'" y="58" text-anchor="middle">'+fmt(v)+'</text>'}}}}
@@ -309,13 +322,12 @@ function card(g){{
     '<line class="med" x1="'+X(m)+'" x2="'+X(m)+'" y1="16" y2="40"/>'+today+'</svg>';
   const [cn,ct]=split(c.n);
   el.innerHTML='<p class="cname">'+cn+'</p><p class="cstate">'+c.s+(ct?' · '+ct:'')+'</p>'+
-    '<p class="rec">'+(c.r===1?'Garlic mustard recorded in this county'+(c.fy?' since '+c.fy:''):c.r===0?'Garlic mustard not recorded in this county yet':c.r===-2?'No county records available for Canada yet':'County records not matched (Connecticut planning regions)')+'</p>'+
+    '<p class="rec">'+(c.r===1?cap+' recorded in this county'+(c.fy?' since '+c.fy:''):c.r===0?cap+' not recorded in this county yet':c.r===-2?'No county records available for Canada yet':'County records not matched (Connecticut planning regions)')+'</p>'+
     '<p class="seas">This season<span class="chip">'+D.status[c.st]+'</span></p>'+
     '<p class="big">around '+fmt(m)+'</p><p class="range">8 years in 10 between '+fmt(a)+' and '+fmt(e)+'</p>'+chart+
-    '<div class="chances"><div>by 15 Apr<b>'+pct(c.p[0])+'</b></div><div>by 1 May<b>'+pct(c.p[1])+'</b></div><div>by 15 May<b>'+pct(c.p[2])+'</b></div></div>'+
+    '<div class="chances"><div>by '+D.kd[0]+'<b>'+pct(c.p[0])+'</b></div><div>by '+D.kd[1]+'<b>'+pct(c.p[1])+'</b></div><div>by '+D.kd[2]+'<b>'+pct(c.p[2])+'</b></div></div>'+
     '<details class="mgmt"><summary>For land managers</summary>'+
-    '<p>Garlic mustard is best cut or pulled before its flowers open, so no seed is set. In '+c.n+', aim to finish cutting by <b>'+fmt(a)+'</b>: in 9 years of 10 the earliest plants have not flowered by then.</p>'+
-    '<p>After that, pull flowering plants and bag them, since cut stems can still ripen seed. The dates move as this season\\'s weather comes in, so check back weekly.</p></details>';
+    D.mg.replaceAll('{{county}}',cn).replaceAll('{{p10}}',fmt(a)).replaceAll('{{median}}',fmt(m))+'</details>';
 }}
 const svg=document.querySelector('svg.map');
 svg.addEventListener('mousemove',e=>{{const g=e.target.dataset&&e.target.dataset.g;if(!g){{tip.style.display='none';return}}
@@ -330,7 +342,7 @@ card(D.def);
 (function(){{const s=document.getElementById('tl'),W=1080,H=220,L=44,R=16,T=14,B=30,x0=D.ax[0],x1=D.ax[1];
   const X=v=>L+(v-x0)/(x1-x0)*(W-L-R),Y=p=>T+(1-p)*(H-T-B);let g='<g class="tlgrid">';
   for(const p of [0,.25,.5,.75,1])g+='<line x1="'+L+'" x2="'+(W-R)+'" y1="'+Y(p)+'" y2="'+Y(p)+'"/><text x="'+(L-6)+'" y="'+(Y(p)+4)+'" text-anchor="end">'+pct(p)+'</text>';
-  for(const [mo,lab] of [[2,'1 Mar'],[3,'1 Apr'],[4,'1 May'],[5,'1 Jun']]){{const v=Math.round((new Date(y0.getFullYear(),mo,1)-y0)/864e5);g+='<text x="'+X(v)+'" y="'+(H-8)+'" text-anchor="middle">'+lab+'</text>'}}
+  for(const [mo,lab] of [[2,'1 Mar'],[3,'1 Apr'],[4,'1 May'],[5,'1 Jun']]){{const v=Math.round((new Date(y0.getFullYear(),mo,1)-y0)/864e5);if(v<x0||v>x1)continue;g+='<text x="'+X(v)+'" y="'+(H-8)+'" text-anchor="middle">'+lab+'</text>'}}
   g+='</g>';const pts=D.tl.map(([v,p])=>X(v)+','+Y(p)).join(' ');
   const area='<polygon class="tlarea" points="'+X(D.tl[0][0])+','+Y(0)+' '+pts+' '+X(D.tl[D.tl.length-1][0])+','+Y(0)+'"/>';
   const today=(D.today>=x0&&D.today<=x1)?'<line class="today" x1="'+X(D.today)+'" x2="'+X(D.today)+'" y1="'+T+'" y2="'+(H-B)+'"/><text class="todayl" x="'+(X(D.today)+4)+'" y="'+(T+10)+'">today</text>':'';

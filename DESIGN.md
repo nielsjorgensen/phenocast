@@ -125,13 +125,15 @@ examples/
   export_registry_bundle.py # thresholds + hashed inputs as JSON for the registry
   daymet_consistency.py     # do Open-Meteo-fitted thresholds hold on Daymet?
   county_dates.py           # typical county dates for calibrated thresholds
-  season_forecast.py        # live daily county forecast (range-wide 1 March model)
+  season_forecast.py        # live daily county forecasts, one weather fetch shared by all species
+  forecast_species.py       # species in the public forecast: model, tested area, page text
   forecast_page.py          # the public page (map, county card, timeline, method), self-contained HTML
   build_map_shapes.py       # one-off: Census county outlines -> data/map_shapes.json (needs [maps] extra)
   build_counties.py         # one-off: counties in the fitted span + registry records -> data/
   data/counties_garlic_mustard.csv  # 1,586 US counties + 104 ON/QC census divisions, recorded flag, first year
+  data/counties_morrows_honeysuckle.csv  # 780 US counties + 56 ON/QC census divisions
   canada_divisions.py       # reads Statistics Canada census divisions (ON, QC) for the build scripts
-  data/harmonize_ratios_2025_mar-jun.csv  # Open-Meteo/Daymet degree-day ratio per county, Mar-Jun 2025
+  data/harmonize_ratios_2025_mar-jun.csv  # Open-Meteo/Daymet degree-day ratio per county, Mar-Jun 2025, one column per species
   data/map_shapes.json      # simplified county/division + state/province outlines, Albers equal-area (536 KB)
 scripts/
   daily_forecast.sh          # the daily run
@@ -173,6 +175,7 @@ thresholds against real observations):
 - [x] Live forecast moved to the 1 March model and extended to 1,586 eastern counties (2026-12-19)
 - [x] Ontario and Quebec: 104 Statistics Canada census divisions added (2026-12-19)
 - [x] Ontario and Quebec county dates for every range-wide threshold (2026-12-20)
+- [x] Morrow's honeysuckle in the live forecast (2026-12-21)
 - [ ] The West (needs its own calibration)
 - [ ] Soil-temperature model for Japanese beetle; "first reported" thresholds
 - [x] Calibrate ensemble spread: ±4-day model error added to the analogue ensemble

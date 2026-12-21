@@ -273,8 +273,8 @@ if __name__ == "__main__":
 
 
 def forecast_skill(onsets: pd.DataFrame, start: str = "03-01", sds=(0, 2, 3, 4, 5, 6),
-                   base: float = BASE) -> pd.DataFrame:
-    """Forecast each onset from 15 Mar, 1 Apr and 15 Apr of its year (Daymet throughout).
+                   base: float = BASE, as_ofs=("03-15", "04-01", "04-15")) -> pd.DataFrame:
+    """Forecast each onset from each date in ``as_ofs`` of its year (Daymet throughout).
 
     The threshold is refitted without the year being forecast; the rest of the season comes
     from Daymet 2001-2024 (the other years). Returns one row per forecast with coverage of
@@ -291,7 +291,7 @@ def forecast_skill(onsets: pd.DataFrame, start: str = "03-01", sds=(0, 2, 3, 4, 
         for r in g.itertuples():
             threshold = d.loc[d.season != r.season, "dd_at_onset"].mean()
             history = dd[dd.index.year != r.season]
-            for as_of in ("03-15", "04-01", "04-15"):
+            for as_of in as_ofs:
                 cutoff = pd.Timestamp(f"{r.season}-{as_of}")
                 if r.onset <= cutoff:
                     continue
