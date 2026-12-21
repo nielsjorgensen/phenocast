@@ -128,6 +128,7 @@ examples/
   build_west_points.py     # places for the western forecast -> data/counties_st_johns_wort.csv, map_shapes_west.json
   broad_dates.py            # wide typical dates for species too imprecise to forecast (registry only)
   county_dates.py           # typical county dates for calibrated thresholds
+  archive_forecast.py       # adds each day's published dates to the forecast-archive branch, for scoring later
   season_forecast.py        # live daily county forecasts, one weather fetch shared by all species
   forecast_species.py       # species in the public forecast: model, tested area, page text
   forecast_page.py          # the public page (map, county card, timeline, method), self-contained HTML
@@ -181,6 +182,7 @@ thresholds against real observations):
 - [x] Morrow's honeysuckle in the live forecast (2026-12-21)
 - [x] Tatarian and Amur honeysuckle, autumn olive and yellow flag iris in the live forecast, after a test on spring 2026 (2026-12-21)
 - [x] St. John's wort on the Northwest coast, the first western forecast (2026-12-21)
+- [ ] Score the 2027 season from the daily record (forecast-archive branch, from 2026-12-21)
 - [ ] The rest of the West: California and the inland Northwest are a local draft, to be tested again on spring 2027
 - [ ] Soil-temperature model for Japanese beetle; "first reported" thresholds
 - [x] Calibrate ensemble spread: ±4-day model error added to the analogue ensemble

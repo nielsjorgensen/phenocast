@@ -37,6 +37,43 @@ jobs:
       - uses: actions/upload-pages-artifact@v3
         with:
           path: site
+      - uses: actions/upload-artifact@v4   # the day's tables, for the record job
+        with:
+          name: forecast-tables
+          path: site/2*/*.csv
+          retention-days: 7
+  # Adds the day's forecast to the forecast-archive branch, so it can be scored after the season.
+  # Separate from the forecast and the site: if this fails, both still go ahead.
+  record:
+    needs: forecast
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write   # this job only
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: code
+      - uses: actions/checkout@v4
+        with:
+          ref: forecast-archive
+          path: archive
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -e code
+      - uses: actions/download-artifact@v4
+        with:
+          name: forecast-tables
+          path: site
+      - run: cd code/examples && python archive_forecast.py ../../site ../../archive
+      - run: |
+          cd archive
+          git add -A
+          git diff --cached --quiet && exit 0
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -q -m "Forecast of $(date -u +%F)"
+          git push
   deploy:
     needs: forecast
     runs-on: ubuntu-latest

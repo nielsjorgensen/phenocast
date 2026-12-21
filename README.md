@@ -100,6 +100,13 @@ California and the inland Northwest are held back: see VALIDATION.md.
 `examples/forecast_species.py` lists the species in the forecast, with the area each was
 tested in and the text on its page.
 
+## Keeping score
+
+Each day's forecast is added to the
+[`forecast-archive`](https://github.com/nielsjorgensen/phenocast/tree/forecast-archive) branch
+(`examples/archive_forecast.py`), so the 2027 season can be scored against what people actually
+photograph, using the dates as they were published at the time.
+
 ## Running the forecast yourself
 
 ```bash
