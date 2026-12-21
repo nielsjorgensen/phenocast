@@ -2,7 +2,6 @@ state,geoid,name,lat,lon,recorded,first_year,elev_ft,seen
 OR,P038,Jackson County,42.4648,-122.9168,1,,1460,17
 OR,P039,Douglas County,43.1788,-122.1333,1,,5440,11
 OR,P041,Lane County,44.0606,-123.1058,1,,420,79
-OR,P042,Linn County,44.2769,-122.1363,1,,4820,16
 OR,P043,Jefferson County,44.4082,-121.7545,1,,3800,13
 OR,P044,Benton County,44.5708,-123.2961,1,,360,117
 OR,P045,Marion County,45.0276,-123.0193,1,,180,56
@@ -16,7 +15,6 @@ OR,P053,Multnomah County,45.6123,-122.7039,1,,20,237
 OR,P054,Multnomah County,45.6252,-121.9524,1,,610,21
 OR,P056,Hood River County,45.7135,-121.5085,1,,80,23
 WA,P057,Clark County,45.8142,-122.7256,1,,140,25
-WA,P058,Skamania County,46.2762,-122.2149,1,,3940,17
 WA,P059,Cowlitz County,46.2846,-122.2662,1,,2500,29
 WA,P060,Lewis County,46.6114,-121.668,1,,1100,12
 WA,P061,Thurston County,46.9044,-123.0486,1,,240,49
@@ -49,7 +47,6 @@ BC,P102,Greater Vancouver (Regional district),49.2821,-122.8984,1,,850,14
 BC,P103,Alberni-Clayoquot (Regional district),49.2905,-124.9281,1,,110,34
 BC,P104,Fraser Valley (Regional district),49.3053,-121.783,1,,70,19
 BC,P105,Nanaimo (Regional district),49.325,-124.295,1,,10,19
-BC,P107,Greater Vancouver (Regional district),49.3977,-123.2041,1,,3430,30
 BC,P108,Sunshine Coast (Regional district),49.4729,-123.7145,1,,620,11
 BC,P109,Comox Valley (Regional district),49.6372,-125.0307,1,,480,32
 BC,P110,Squamish-Lillooet (Regional district),49.708,-123.1632,1,,20,32

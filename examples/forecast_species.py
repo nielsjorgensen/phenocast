@@ -95,14 +95,15 @@ ST_JOHNS_WORT = ForecastSpecies(
     points=True,
     how_warmth="""Common St. John's wort opens its first flowers after about
  {threshold:,.0f}&nbsp;°F-days counted from {start}.""",
-    how_good="""Tested on spring 2026, which the model had not seen: at 21 places from western Oregon to coastal British
- Columbia, forecasts made on 15&nbsp;April missed the first-flowering date by 7.4 days, against 10.2 for each place's
+    how_good="""Tested on spring 2026, which the model had not seen: at 20 places from western Oregon to coastal British
+ Columbia, forecasts made on 15&nbsp;April missed the first-flowering date by 7.6 days, against 10.4 for each place's
  usual date. That was a warm, early spring. In 2018–2025 the model missed by about 8 days here, no real improvement on
  the usual date, so expect it to help most in unusual years. The "8 years in 10" ranges held the actual date more than
  8 times in 10 in both tests. Most of the photos were marked as flowering by an image classifier, not by a person.""",
     limits="""Dots are places where people have photographed the plant in flower, not a range map: it grows in many places
  with no dot. California, the inland Northwest and the Rockies are left out because the model has not proved reliable
- enough there. Dates are for the elevation shown; higher ground nearby flowers later.""",
+ enough there. Steep mountain places where our weather sources disagree are left out too. Dates are for the elevation
+ shown; higher ground nearby flowers later.""",
     manage="""<p>St. John's wort is toxic to livestock. Around {county}, expect the first flowers from about <b>{median}</b>, and plan control before seed sets: plants pulled or cut after that can still spread seed.</p>
 <p>King County's noxious weed program (Washington) says pulling works for new or small patches but must be repeated, and pulled plants should be bagged because they can reroot. Mowing does not kill established plants, though regular mowing can prevent seed set. Leaf-feeding beetles are an established biological control in some areas; ask your county weed board.</p>""",
 )

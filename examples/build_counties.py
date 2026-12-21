@@ -27,6 +27,14 @@ import pandas as pd
 from forecast_species import BY_KEY, ForecastSpecies
 
 
+# Counties whose Census interior point lies far out in a lake, where the live weather service returns
+# lake temperatures: a point on land in the same county instead.
+LAND_POINTS = {
+    "26029": (45.27, -85.15),  # Charlevoix County, MI (Lake Michigan)
+    "26089": (44.90, -85.80),  # Leelanau County, MI (Lake Michigan)
+    "50013": (44.97, -73.29),  # Grand Isle County, VT (Lake Champlain)
+}
+
 
 def canada(shp: Path, sp: ForecastSpecies) -> pd.DataFrame:
     from canada_divisions import load  # needs the [maps] extra
@@ -44,6 +52,8 @@ def main(sp: ForecastSpecies, gazetteer: Path, registry: Path, canada_shp: Path 
     gaz = pd.read_csv(gazetteer, sep="\t", dtype={"GEOID": str})
     gaz.columns = [c.strip() for c in gaz.columns]
     gaz = gaz.rename(columns={"USPS": "state", "GEOID": "geoid", "NAME": "name", "INTPTLAT": "lat", "INTPTLONG": "lon"})
+    for geoid, (lat, lon) in LAND_POINTS.items():
+        gaz.loc[gaz.geoid == geoid, ["lat", "lon"]] = lat, lon
     dom = gaz[gaz.lat.between(*sp.lat) & gaz.lon.between(*sp.lon)][["state", "geoid", "name", "lat", "lon"]].copy()
 
     db = sqlite3.connect(f"file:{registry}?mode=ro", uri=True)

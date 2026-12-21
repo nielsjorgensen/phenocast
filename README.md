@@ -74,7 +74,7 @@ Before 1 March it is an outlook from past springs.
 ## The Morrow's honeysuckle forecast
 
 This works the same way, with its own threshold: about 440 °F-days (base 41 °F) counted from
-1 February, fitted at 34 places from Washington, DC to Montréal. It covers 780 US counties and
+1 February, fitted at 34 places from Washington, DC to Montréal. It covers 781 US counties and
 56 Ontario and Quebec census divisions, about 39–45.5°N and east of 95°W, with a ±4-day model
 error. Forecasts made from mid-March to mid-April miss by about 6 days, against 7 for each
 place's usual date; the gain comes in unusually early or late springs.
@@ -89,11 +89,11 @@ and poison hemlock failed the same test and are not included. VALIDATION.md has 
 
 ## The St. John's wort forecast
 
-The first western forecast covers 55 places on the Northwest coast (western Oregon, western
+The first western forecast covers 52 places on the Northwest coast (western Oregon, western
 Washington and coastal British Columbia) where the plant has been photographed in flower. It maps
 places rather than counties because a western county's centre can sit far above where plants grow.
 The threshold is about 1,675 °F-days (base 35 °F) counted from 1 March, with a ±8-day model error.
-On spring 2026, which it had not seen, forecasts made on 15 April missed by 7.4 days against 10.2
+On spring 2026, which it had not seen, forecasts made on 15 April missed by 7.6 days against 10.4
 for each place's usual date; in 2018–2025 it was no real improvement on the usual date.
 California and the inland Northwest are held back: see VALIDATION.md.
 

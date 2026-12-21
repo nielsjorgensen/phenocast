@@ -134,7 +134,7 @@ examples/
   build_map_shapes.py       # one-off: Census county outlines -> data/map_shapes.json (needs [maps] extra)
   build_counties.py         # one-off: counties in the fitted span + registry records -> data/
   data/counties_garlic_mustard.csv  # 1,586 US counties + 104 ON/QC census divisions, recorded flag, first year
-  data/counties_morrows_honeysuckle.csv  # 780 US counties + 56 ON/QC census divisions
+  data/counties_morrows_honeysuckle.csv  # 781 US counties + 56 ON/QC census divisions
   canada_divisions.py       # reads Statistics Canada census divisions (ON, QC) for the build scripts
   data/harmonize_ratios_2025_mar-jun.csv  # Open-Meteo/Daymet degree-day ratio per county, Mar-Jun 2025, one column per species
   data/map_shapes.json      # simplified county/division + state/province outlines, Albers equal-area (536 KB)

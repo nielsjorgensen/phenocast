@@ -33,6 +33,9 @@ from west_page import PROJ, WIDTH, outlines
 RADIUS_KM, BAND_M, MIN_SEEN = 20.0, 150.0, 8
 REGIONS = ("California", "Inland Northwest", "Northwest coast")  # the Rockies had 12 site-years and ran late
 PUBLIC = ("Northwest coast",)  # the only region that clearly held up on spring 2026
+# Steep, high places where Open-Meteo runs 28-40 % cooler than Daymet (ratio under 0.75): on spring 2026 the
+# one that could be checked was forecast 20 days early in June.
+UNRELIABLE = ("P042", "P058", "P107")
 STATES = {"06": "CA", "41": "OR", "53": "WA", "16": "ID", "32": "NV", "30": "MT"}
 
 
@@ -72,7 +75,7 @@ def main(us: Path, ca: Path):
                      "elev_ft": int(round(p.elev * 3.281, -1)), "seen": p.pool})
     out = pd.DataFrame(rows)
     out.to_csv(ST_JOHNS_WORT_WEST.counties_file, index=False)
-    public = out[[wf.region(a, b) in PUBLIC for a, b in zip(out.lat, out.lon)]]  # same ids in both lists
+    public = out[[wf.region(a, b) in PUBLIC and g not in UNRELIABLE for g, a, b in zip(out.geoid, out.lat, out.lon)]]  # same ids in both lists
     public.to_csv(ST_JOHNS_WORT.counties_file, index=False)
     print(f"{len(public)} of them published")
     geo = outlines(us, ca)

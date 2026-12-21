@@ -659,6 +659,22 @@ median over 2001–2024); and its 10–90 % range must hold at least 70 % of dat
 - **Weak spots:** iris runs about 7 days early in the Southeast. Amur honeysuckle does no better than the
   calendar on Nature's Notebook (18 days against 17).
 
+## Weather points on lakes and steep slopes (2026-12-21)
+
+The live forecast divides this season's Open-Meteo degree-days by each place's Open-Meteo/Daymet ratio
+(March–June 2025). Computing the ratios for every place before the season exposed bad points, which past
+outlooks (Daymet only) could not show:
+
+- **Three county centres on lakes:** Leelanau and Charlevoix (Lake Michigan) and Grand Isle (Lake
+  Champlain), with ratios of 0.22 to 0.80 because Open-Meteo returned lake temperatures. They now use a point
+  on land in the same county (ratios 0.95–1.07).
+- **Three steep, high places in the St. John's wort forecast** (3,430–4,820 ft, ratios 0.60–0.72). One,
+  above Vancouver, was in the 2026 test and was forecast 20 days early by 10 June. All three are dropped,
+  leaving 52. Without it the Northwest coast scores 7.6 days on 15 April against 10.4 for the usual date at
+  20 places, and 7.0 days on 10 June.
+- The other ratios lie between 0.83 and 1.16. They are kept in `examples/data/harmonize_ratios_2025_mar-jun.csv`,
+  and a test fails if a published place has none or one outside 0.75–1.3.
+
 ## Caveats
 
 - Sample sizes are small (10–58 site-years); several stages span few seasons.

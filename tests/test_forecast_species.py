@@ -56,3 +56,12 @@ def test_page_is_about_its_own_species(sp):
 def test_drafts_stay_off_the_public_page():
     assert all(s.published for s in SPECIES)
     assert not next(s for s in ALL_SPECIES if s.slug == "st-johns-wort-west").published
+
+
+@pytest.mark.parametrize("sp", SPECIES, ids=[s.slug for s in SPECIES])
+def test_weather_ratios_cover_every_place_and_are_plausible(sp):
+    """A ratio far from 1 means the live weather is for somewhere else, such as a lake."""
+    ratios = pd.read_csv(sp.counties_file.parent / "harmonize_ratios_2025_mar-jun.csv", dtype={"geoid": str}).set_index("geoid")[sp.key]
+    here = ratios.reindex(pd.read_csv(sp.counties_file, dtype={"geoid": str}).geoid)
+    assert here.notna().all()
+    assert here.between(0.75, 1.3).all(), here[~here.between(0.75, 1.3)].to_dict()
