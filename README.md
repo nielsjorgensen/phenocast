@@ -109,6 +109,14 @@ places, a median of 26 days ahead, 95 % interval 11 to 37), while woodland wildf
 for eight wildflowers, city by city, and what the data can't show. `examples/mismatch_data.py`,
 `mismatch_leaf_model.py` and `mismatch_study.py` reproduce it; see [VALIDATION.md](VALIDATION.md).
 
+## When cheatgrass dries out
+
+Dry cheatgrass is wildfire fuel. From 7,073 openly licensed iNaturalist photos sorted into green, purple
+and straw stages, the [cheatgrass page](https://nielsjorgensen.github.io/phenocast/cheatgrass-drying.html)
+maps the typical date the grass is mostly dry at 13 western places with at least two years of photos.
+These are typical dates, not a forecast: see [VALIDATION.md](VALIDATION.md). `examples/cheatgrass_dates.py`
+and `cheatgrass_page.py` reproduce it.
+
 ## Keeping score
 
 Each day's forecast is added to the

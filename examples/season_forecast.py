@@ -217,12 +217,14 @@ def live(season: int | None = None, out_dir: Path | None = None, today: pd.Times
               + ", ".join(f"{k} {v}" for k, v in out.status.value_counts().items()))
         for k in [k for k in _DAYMET if k[0] == sp.key]:
             del _DAYMET[k]  # free memory before the next species
+    import cheatgrass_page
     import mismatch_page
     from county_page import FILE, render_county_page
 
     (out_dir / FILE).write_text(render_county_page(results, season=season, today=today, repo_url=_repo_url(), species=species))
     mismatch_page.write(out_dir / mismatch_page.FILE)
-    print(f"  wrote {run_dir}, {out_dir / 'latest.html'}, {FILE} and {mismatch_page.FILE}")
+    cheatgrass_page.write(out_dir / cheatgrass_page.FILE)
+    print(f"  wrote {run_dir}, {out_dir / 'latest.html'}, {FILE}, {mismatch_page.FILE} and {cheatgrass_page.FILE}")
     return results
 
 

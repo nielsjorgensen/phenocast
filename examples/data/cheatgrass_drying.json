@@ -1,0 +1,377 @@
+[
+{
+"site": "W026",
+"name": "Yucca Valley CA",
+"region": "Southwest",
+"elev_ft": 4380,
+"years": 1,
+"typical": 83.2,
+"earliest": 83.2,
+"latest": 83.2,
+"photos": 10,
+"xy": [
+271.8,
+708.3
+]
+},
+{
+"site": "W019",
+"name": "Antelope Valley CA",
+"region": "California",
+"elev_ft": 2780,
+"years": 1,
+"typical": 120.0,
+"earliest": 120.0,
+"latest": 120.0,
+"photos": 15,
+"xy": [
+208.6,
+680.0
+]
+},
+{
+"site": "W029",
+"name": "Savona BC",
+"region": "Inland Northwest",
+"elev_ft": 1210,
+"years": 1,
+"typical": 136.0,
+"earliest": 136.0,
+"latest": 136.0,
+"photos": 12,
+"xy": [
+178.8,
+49.6
+]
+},
+{
+"site": "W020",
+"name": "Anza CA",
+"region": "Southwest",
+"elev_ft": 5010,
+"years": 1,
+"typical": 136.4,
+"earliest": 136.4,
+"latest": 136.4,
+"photos": 10,
+"xy": [
+265.5,
+727.6
+]
+},
+{
+"site": "W008",
+"name": "Albuquerque NM",
+"region": "Southwest",
+"elev_ft": 4970,
+"years": 1,
+"typical": 139.9,
+"earliest": 139.9,
+"latest": 139.9,
+"photos": 21,
+"xy": [
+582.9,
+658.7
+]
+},
+{
+"site": "W017",
+"name": "Logan UT",
+"region": "Great Basin",
+"elev_ft": 4470,
+"years": 1,
+"typical": 146.8,
+"earliest": 146.8,
+"latest": 146.8,
+"photos": 19,
+"xy": [
+411.5,
+409.5
+]
+},
+{
+"site": "W013",
+"name": "Los Padres NF, CA",
+"region": "California",
+"elev_ft": 4510,
+"years": 1,
+"typical": 151.9,
+"earliest": 151.9,
+"latest": 151.9,
+"photos": 71,
+"xy": [
+183.3,
+687.6
+]
+},
+{
+"site": "W024",
+"name": "San Gabriel Mountains CA",
+"region": "California",
+"elev_ft": 5340,
+"years": 1,
+"typical": 155.5,
+"earliest": 155.5,
+"latest": 155.5,
+"photos": 10,
+"xy": [
+220.1,
+696.5
+]
+},
+{
+"site": "W006",
+"name": "Okanagan Falls BC",
+"region": "Inland Northwest",
+"elev_ft": 1830,
+"years": 3,
+"typical": 157.3,
+"earliest": 148.6,
+"latest": 175.7,
+"photos": 42,
+"xy": [
+206.9,
+108.6
+]
+},
+{
+"site": "W007",
+"name": "Boise ID",
+"region": "Inland Northwest",
+"elev_ft": 2750,
+"years": 4,
+"typical": 159.9,
+"earliest": 152.0,
+"latest": 233.7,
+"photos": 90,
+"xy": [
+288.4,
+335.1
+]
+},
+{
+"site": "W004",
+"name": "Osoyoos BC, uplands",
+"region": "Inland Northwest",
+"elev_ft": 3020,
+"years": 2,
+"typical": 160.8,
+"earliest": 154.8,
+"latest": 166.8,
+"photos": 32,
+"xy": [
+205.8,
+119.4
+]
+},
+{
+"site": "W012",
+"name": "Reno NV",
+"region": "Great Basin",
+"elev_ft": 4550,
+"years": 2,
+"typical": 161.6,
+"earliest": 148.6,
+"latest": 174.7,
+"photos": 25,
+"xy": [
+175.8,
+490.5
+]
+},
+{
+"site": "W002",
+"name": "Flagstaff AZ",
+"region": "Southwest",
+"elev_ft": 6890,
+"years": 2,
+"typical": 162.5,
+"earliest": 149.5,
+"latest": 175.5,
+"photos": 115,
+"xy": [
+425.6,
+663.9
+]
+},
+{
+"site": "W015",
+"name": "Fort Collins CO",
+"region": "Rockies",
+"elev_ft": 5020,
+"years": 2,
+"typical": 163.2,
+"earliest": 162.8,
+"latest": 163.6,
+"photos": 21,
+"xy": [
+611.3,
+441.2
+]
+},
+{
+"site": "W000",
+"name": "Oliver BC",
+"region": "Inland Northwest",
+"elev_ft": 1150,
+"years": 6,
+"typical": 163.8,
+"earliest": 156.5,
+"latest": 178.5,
+"photos": 172,
+"xy": [
+208.1,
+116.5
+]
+},
+{
+"site": "W005",
+"name": "Aurora CO",
+"region": "Rockies",
+"elev_ft": 5710,
+"years": 5,
+"typical": 166.7,
+"earliest": 163.7,
+"latest": 204.1,
+"photos": 156,
+"xy": [
+626.0,
+475.9
+]
+},
+{
+"site": "W001",
+"name": "Vernon BC",
+"region": "Inland Northwest",
+"elev_ft": 1380,
+"years": 3,
+"typical": 167.9,
+"earliest": 152.1,
+"latest": 181.7,
+"photos": 109,
+"xy": [
+216.9,
+73.9
+]
+},
+{
+"site": "W028",
+"name": "Bend OR",
+"region": "Inland Northwest",
+"elev_ft": 3610,
+"years": 1,
+"typical": 170.5,
+"earliest": 170.5,
+"latest": 170.5,
+"photos": 10,
+"xy": [
+145.9,
+308.6
+]
+},
+{
+"site": "W003",
+"name": "Gallup NM",
+"region": "Southwest",
+"elev_ft": 6440,
+"years": 1,
+"typical": 170.6,
+"earliest": 170.6,
+"latest": 170.6,
+"photos": 28,
+"xy": [
+513.4,
+648.3
+]
+},
+{
+"site": "W014",
+"name": "Salt Lake City UT",
+"region": "Great Basin",
+"elev_ft": 4240,
+"years": 3,
+"typical": 171.5,
+"earliest": 160.6,
+"latest": 188.4,
+"photos": 55,
+"xy": [
+410.6,
+447.5
+]
+},
+{
+"site": "W021",
+"name": "Spences Bridge BC",
+"region": "Inland Northwest",
+"elev_ft": 680,
+"years": 1,
+"typical": 178.9,
+"earliest": 178.9,
+"latest": 178.9,
+"photos": 14,
+"xy": [
+164.4,
+63.2
+]
+},
+{
+"site": "W011",
+"name": "Dubois WY",
+"region": "Rockies",
+"elev_ft": 6990,
+"years": 2,
+"typical": 179.8,
+"earliest": 168.5,
+"latest": 191.1,
+"photos": 28,
+"xy": [
+472.8,
+335.7
+]
+},
+{
+"site": "W025",
+"name": "Delta BC",
+"region": "Northwest coast",
+"elev_ft": 10,
+"years": 2,
+"typical": 189.4,
+"earliest": 177.9,
+"latest": 200.8,
+"photos": 23,
+"xy": [
+118.0,
+111.9
+]
+},
+{
+"site": "W018",
+"name": "Big Bear CA",
+"region": "Southwest",
+"elev_ft": 6770,
+"years": 1,
+"typical": 196.4,
+"earliest": 196.4,
+"latest": 196.4,
+"photos": 12,
+"xy": [
+256.3,
+700.4
+]
+},
+{
+"site": "W009",
+"name": "Boulder CO",
+"region": "Rockies",
+"elev_ft": 5440,
+"years": 2,
+"typical": 202.1,
+"earliest": 199.2,
+"latest": 205.0,
+"photos": 29,
+"xy": [
+608.3,
+463.8
+]
+}
+]

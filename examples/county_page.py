@@ -15,6 +15,7 @@ import pandas as pd
 
 from forecast_page import DATA, STATUS_TEXT
 from forecast_species import SPECIES, ForecastSpecies
+from cheatgrass_page import FILE as CHEATGRASS
 from mismatch_page import FILE as STUDY
 
 DEFAULT = "55025"
@@ -99,7 +100,7 @@ footer{{color:var(--ink2);font-size:12.5px;margin-top:36px;border-top:1px solid 
 </section>
 <aside><svg class="map" viewBox="{shapes['viewBox']}" role="img" aria-label="Map of counties to choose from; the search box above does the same">{counties}{states}{names}</svg>
 <p class="note">Click a county or search for it. Grey counties have no forecast: our models haven't been tested there. On the Northwest coast we forecast single places for St. John's wort; find them by searching for a county.</p></aside></div>
-<p class="study"><b>Study:</b> <a href="{STUDY}">Amur honeysuckle leafs out weeks before the maples, while spring wildflowers are in bloom</a></p>
+<p class="study"><b>Studies:</b> <a href="{STUDY}">Amur honeysuckle leafs out weeks before the maples, while spring wildflowers are in bloom</a> · <a href="{CHEATGRASS}">When cheatgrass dries out, and turns into fire fuel</a> (the West)</p>
 <footer>Dates are for the earliest plants; a typical plant opens a few days later. How each forecast is made and how well it did in testing is on its own page.
 Forecast by phenocast, {today:%-d %B %Y}.{repo} Observations: iNaturalist and USA-NPN Nature's Notebook. Weather: Open-Meteo.com (CC&nbsp;BY&nbsp;4.0) and Daymet V4&nbsp;R1, ORNL&nbsp;DAAC (doi:10.3334/ORNLDAAC/2129). Boundaries: U.S. Census Bureau; Statistics Canada (Open Government Licence – Canada). Not a substitute for local scouting.</footer>
 </main><script>

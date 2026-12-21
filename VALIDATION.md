@@ -748,6 +748,8 @@ model's embeddings then labelled all 7,073 western photos from 2017–2025 (`lab
 - **Typical dates agree with field records, on thin evidence:** near Boise, the photo date is 0.3 days
   from Nature's Notebook seed-drop records on average, and 6.9 days from ripe-fruit records at three
   places; single plants scatter by 16–18 days either way.
+- **Published as typical dates** (`cheatgrass_page.py`), only for the 13 places with two or more years;
+  the 12 one-year places are left out.
 
 ## Caveats
 
