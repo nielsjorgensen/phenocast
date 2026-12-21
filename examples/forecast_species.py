@@ -28,6 +28,10 @@ class ForecastSpecies:
     limits: str
     manage: str                  # {county}, {p10} and {median} are filled in by the page
     stage: str = "flowering_onset_range"
+    area: str = "Eastern North America"
+    coverage: str = "county by county, across the eastern United States, Ontario and Quebec"
+    points: bool = False         # map single places (build_west_points.py) instead of counties
+    published: bool = True       # False: only in local drafts (season_forecast.py live --drafts)
 
     @property
     def event(self):
@@ -37,7 +41,7 @@ class ForecastSpecies:
     def name(self) -> str:
         """Common name as written mid-sentence."""
         n = self.event.common_name
-        return n[0].lower() + n[1:] if self.key == "garlic_mustard" else n
+        return n[0].lower() + n[1:] if self.key in ("garlic_mustard", "st_johns_wort") else n
 
     @property
     def model_sd_days(self) -> float:
@@ -83,5 +87,25 @@ MORROWS_HONEYSUCKLE = ForecastSpecies(
 <p>The Wisconsin DNR lists digging or pulling small plants, and cut-stump or basal-bark herbicide for larger ones. Its foliar treatment is for early spring, before native plants leaf out, so it comes earlier than the flowering dates shown here. Follow the product label and local rules.</p>""",
 )
 
-SPECIES = (GARLIC_MUSTARD, MORROWS_HONEYSUCKLE)  # the first one is the site's front page
-BY_KEY = {s.key: s for s in SPECIES}
+ST_JOHNS_WORT = ForecastSpecies(
+    key="st_johns_wort", slug="st-johns-wort", registry_taxon="tx:HYPE", stage="flowering_onset_west",
+    lat=(34.0, 51.5), lon=(-125.5, -114.0), axis=("04-15", "08-31"), key_dates=("05-15", "06-01", "06-15"),
+    area="California and the Northwest", coverage="at places in California, the Northwest and southern British Columbia where it grows",
+    points=True, published=False,
+    how_warmth="""Common St. John's wort opens its first flowers after about
+ {threshold:,.0f}&nbsp;°F-days counted from {start}.""",
+    how_good="""Tested on iNaturalist photos at 43 western places over 2018–2025 (150 place-years), forecasts made between
+ mid-March and 1&nbsp;June missed the first-flowering date by about 9 days, against about 11 for simply using each place's usual
+ date. It helps most in California and the inland Northwest; on the Northwest coast it is barely better than the usual
+ date. Most of the photos were marked as flowering by an image classifier, not by a person. The "8 years in 10" ranges held
+ the actual date about 8 times in 10, which is why they are wide.""",
+    limits="""Dots are places where people have photographed the plant in flower, not a range map: it grows in many places
+ with no dot. The Rockies are left out because there were too few records and the model ran late there. Dates are
+ for the elevation shown; higher ground nearby flowers later.""",
+    manage="""<p>St. John's wort is toxic to livestock. Around {county}, expect the first flowers from about <b>{median}</b>, and plan control before seed sets: plants pulled or cut after that can still spread seed.</p>
+<p>King County's noxious weed program (Washington) says pulling works for new or small patches but must be repeated, and pulled plants should be bagged because they can reroot. Mowing does not kill established plants, though regular mowing can prevent seed set. Leaf-feeding beetles are an established biological control in some areas; ask your county weed board.</p>""",
+)
+
+ALL_SPECIES = (GARLIC_MUSTARD, MORROWS_HONEYSUCKLE, ST_JOHNS_WORT)  # the first one is the site's front page
+SPECIES = tuple(s for s in ALL_SPECIES if s.published)
+BY_KEY = {s.key: s for s in ALL_SPECIES}

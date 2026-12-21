@@ -567,6 +567,38 @@ species:
         notes: >-
           First flowers in a local population, counting from 1 March; other starts within half a day: 02-01; bases within half a day: 32-47 F. Beats the calendar by under a day. Not in Nature's Notebook. Labels: classifier precision 0.99, recall 0.97 out of region; classifier-only onsets within 1.1 d (RMSE 3.3 d) of tags-only onsets over 19 site-years.
 
+  st_johns_wort:
+    common_name: Common St. John's wort
+    scientific_name: Hypericum perforatum
+    invasive_us: true
+    events:
+      - stage: flowering_onset_west
+        threshold: 1675
+        units: F
+        base: 35
+        upper: null
+        method: simple
+        start: "03-01"
+        source: >-
+          phenocast western calibration 2026-12-21 from iNaturalist photos labelled in flower:
+          people's "flowers" annotations where present, elsewhere an image classifier (OpenCLIP
+          ViT-B/32 linear probe, each climate region labelled by a model trained without it; openly
+          licensed photos only), 150 site-years at 43 elevation-matched sites, 2018-2025. See
+          VALIDATION.md and examples/west_fit.py.
+        confidence: calibrated
+        region: >-
+          Western North America west of 104 W: California, the Northwest coast and the inland Northwest
+          (12 further site-years in the Rockies ran 6-7 days late); not the East
+        weather: Daymet V4 R1
+        skill: >-
+          leave-one-year-out RMSE 8.6 d and leave-one-region-out 8.6 d vs 10.6 d for each site's own
+          mean date; forecasts made 15 Mar-1 Jun 9.1 d
+        forecast_model_sd_days: 8
+        notes: >-
+          First flowers in a local population, counting from 1 March. The gain over the usual date is large
+          in California and the inland Northwest and small on the Northwest coast. Classifier precision 0.99,
+          recall 0.90 out of region. Not checked against Nature's Notebook.
+
   winter_moth:
     common_name: Winter moth
     scientific_name: Operophtera brumata

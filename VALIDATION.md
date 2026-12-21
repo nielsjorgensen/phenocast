@@ -579,6 +579,26 @@ The acceptance rules were fixed before the labels were made.
   would come from tags having fewer photos a season. It fails on accuracy anyway.
 - Nothing here has been checked against Nature's Notebook.
 
+### A draft St. John's wort forecast, and a check on 2026 (2026-12-21)
+
+`examples/build_west_points.py` picks 117 places in California, the Northwest and southern British
+Columbia (10–6,290 ft) from the plant's own flowering sightings, and the forecast maps those instead
+of counties. It is marked unpublished in `forecast_species.py`; `season_forecast.py live --drafts`
+builds it locally.
+
+Spring 2026 was not used in the fit, so replaying it is a true test. People tagged 242 western
+sightings as in flower that year. **They are too few to decide, and the result is mixed:**
+
+| Tagged sightings per place | Separate places | Forecast of 10 June, RMSE | Forecast of 15 April, RMSE | Usual date, RMSE |
+|---|---|---|---|---|
+| 5 or more | 9 | 13.2 d | 11.8 d | 11.4 d |
+| 10 or more | 7 | 13.7 d | 13.1 d | 12.9 d |
+| 15 or more | 4 | 3.8 d | 4.9 d | 7.1 d |
+
+One place, Humboldt County, California (10 sightings), is 33 days out and dominates the first two
+rows. With few sightings the first one is also often later than the true start. The forecast should
+not be published until the untagged 2026 photos (about 3,200) have been labelled and this repeated.
+
 ## Caveats
 
 - Sample sizes are small (10–58 site-years); several stages span few seasons.

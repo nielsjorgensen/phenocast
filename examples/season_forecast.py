@@ -17,7 +17,8 @@ Writes, for the first species, <out>/<date>/forecast.csv and forecast.html, copi
 <out>/latest.csv, latest.html and index.html; for the others <out>/<date>/<slug>.csv and
 .html, copied to <out>/. The season's weather is <out>/<date>/season_weather.csv.gz.
 
-Run:  cd examples && ../.venv/bin/python season_forecast.py live [--season YYYY] [--out DIR]
+Run:  cd examples && ../.venv/bin/python season_forecast.py live [--season YYYY] [--out DIR] [--drafts]
+--drafts adds the species not yet published (forecast_species.py), for a local look.
 """
 
 from __future__ import annotations
@@ -30,7 +31,7 @@ import pandas as pd
 
 import calibrate_plants as cp
 import phenocast as pc
-from forecast_species import GARLIC_MUSTARD, SPECIES, ForecastSpecies
+from forecast_species import ALL_SPECIES, GARLIC_MUSTARD, SPECIES, ForecastSpecies
 from phenocast.sources import daymet, openmeteo
 
 HISTORY = (2001, 2025)  # Daymet years; complete March-February seasons are 2001-2024
@@ -139,6 +140,7 @@ def _project_all(sp: ForecastSpecies, pts, current: dict[str, pd.Series], season
                      "accumulated": proj.accumulated, "status": proj.status(today),
                      "p10": proj.quantile(0.1), "p25": proj.quantile(0.25), "median": proj.median,
                      "p75": proj.quantile(0.75), "p90": proj.quantile(0.9),
+                     **{k: getattr(c, k) for k in ("elev_ft", "seen") if hasattr(c, k)},
                      **{f"p_by_{d:%-d_%b}".lower(): proj.probability_by(d) for d in key_dates}})
         if i % 400 == 0:
             print(f"  {sp.key}: projected {i}/{len(pts)}")
@@ -175,7 +177,8 @@ def _forecast_species(sp: ForecastSpecies, weather: dict[str, pd.DataFrame], sea
     return out, note
 
 
-def live(season: int | None = None, out_dir: Path | None = None, today: pd.Timestamp | None = None):
+def live(season: int | None = None, out_dir: Path | None = None, today: pd.Timestamp | None = None,
+         species: tuple[ForecastSpecies, ...] = SPECIES):
     """Today's forecast for every species and county; see the module docstring."""
     today = (today or pd.Timestamp.today()).normalize()
     season = season or _season_for(today)
@@ -185,10 +188,10 @@ def live(season: int | None = None, out_dir: Path | None = None, today: pd.Times
     cp.CACHE.mkdir(parents=True, exist_ok=True)
 
     # one weather fetch for every county any species needs, from the earliest season start
-    pts = pd.concat([county_points(sp) for sp in SPECIES]).drop_duplicates("geoid").sort_values("geoid")
-    start = min(pc.season_start(season, sp.event.start) for sp in SPECIES)
+    pts = pd.concat([county_points(sp) for sp in species]).drop_duplicates("geoid").sort_values("geoid")
+    start = min(pc.season_start(season, sp.event.start) for sp in species)
     frames = openmeteo.season_to_date(list(zip(pts.lat, pts.lon)), start, today, cache_dir=cp.CACHE)
-    season_end = min(pc.season_start(season + 1, sp.event.start) for sp in SPECIES) - pd.Timedelta(days=1)
+    season_end = min(pc.season_start(season + 1, sp.event.start) for sp in species) - pd.Timedelta(days=1)
     weather = {g: f[f.index <= season_end] for g, f in zip(pts.geoid, frames)}
     if any(len(f) for f in weather.values()):  # save the inputs before projecting
         with gzip.open(run_dir / "season_weather.csv.gz", "wt") as fh:
@@ -198,13 +201,13 @@ def live(season: int | None = None, out_dir: Path | None = None, today: pd.Times
                     fh.write(f"{g},{d:%Y-%m-%d},{r.tmin:.1f},{r.tmax:.1f},{r.source}\n")
 
     results = {}
-    for i, sp in enumerate(SPECIES):
+    for i, sp in enumerate(species):
         out, note = _forecast_species(sp, weather, season, today)
         results[sp.key] = out
         run_name, names = ("forecast", ("latest", "index")) if i == 0 else (sp.slug, (sp.slug,))
         out.to_csv(run_dir / f"{run_name}.csv", index=False)
-        (run_dir / f"{run_name}.html").write_text(render_page(sp, out, season, today, note, site_root="../"))
-        page = render_page(sp, out, season, today, note)
+        (run_dir / f"{run_name}.html").write_text(render_page(sp, out, season, today, note, site_root="../", species=species))
+        page = render_page(sp, out, season, today, note, species=species)
         for name in names:
             (out_dir / f"{name}.html").write_text(page)
         out.to_csv(out_dir / f"{names[0]}.csv", index=False)
@@ -233,11 +236,11 @@ def _repo_url() -> str | None:
 
 
 def render_page(sp: ForecastSpecies, df: pd.DataFrame, season: int, today: pd.Timestamp, note: str,
-                site_root: str = "") -> str:
+                site_root: str = "", species: tuple[ForecastSpecies, ...] = SPECIES) -> str:
     from forecast_page import render_page as page
 
     return page(sp, df, season=season, today=today, note=note, timeline=df.attrs["timeline"],
-                repo_url=_repo_url(), site_root=site_root)
+                repo_url=_repo_url(), site_root=site_root, species=species)
 
 
 def _arg(flag: str):
@@ -248,4 +251,5 @@ if __name__ == "__main__":
     if len(sys.argv) < 2 or sys.argv[1] != "live":
         sys.exit(__doc__)
     live(season=int(_arg("--season")) if _arg("--season") else None,
-         out_dir=Path(_arg("--out")) if _arg("--out") else None)
+         out_dir=Path(_arg("--out")) if _arg("--out") else None,
+         species=ALL_SPECIES if "--drafts" in sys.argv else SPECIES)
