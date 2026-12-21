@@ -26,6 +26,7 @@ import pandas as pd
 import calibrate_plants as cp
 
 OUT = cp.OUT / "west"
+LABELS = cp.OUT / "label_flowers" / "west" / "labelled"  # examples/label_flowers/west_label.py
 BOX = {"swlat": 31, "swlng": -125.5, "nelat": 51.5, "nelng": -104}
 YEARS = (2017, 2025)
 SPECIES = [  # key, common name, scientific name, iNaturalist taxon
@@ -101,8 +102,9 @@ def elevation(gap: float = 1.1):
     """Elevation of every observation, rounded to 0.01 degree (about 1 km) to share requests."""
     path = OUT / "elevation.csv"
     known = pd.read_csv(path, dtype={"cell": str}).set_index("cell").elevation_m.to_dict() if path.exists() else {}
-    cells = sorted({f"{la:.2f},{lo:.2f}" for key, *_ in SPECIES if (OUT / f"{key}_observations.csv").exists()
-                    for la, lo in pd.read_csv(OUT / f"{key}_observations.csv")[["lat", "lon"]].itertuples(index=False)} - set(known))
+    points = [pd.read_csv(OUT / f"{key}_observations.csv")[["lat", "lon"]] for key, *_ in SPECIES if (OUT / f"{key}_observations.csv").exists()]
+    points += [pd.read_csv(f).query("label == 1")[["lat", "lng"]] for f in LABELS.glob("*.csv")]  # photos labelled in flower
+    cells = sorted({f"{la:.2f},{lo:.2f}" for d in points for la, lo in d.itertuples(index=False)} - set(known))
     print(f"{len(cells)} cells to look up, {len(known)} known", flush=True)
     for i in range(0, len(cells), 100):
         chunk = [c.split(",") for c in cells[i:i + 100]]

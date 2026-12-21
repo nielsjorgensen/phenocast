@@ -547,6 +547,38 @@ fails outright when a region is left out.
   point can sit far above the places where people and weeds are, so a western map needs its own
   weather points.
 
+### With labelled photos (2026-12-21)
+
+`examples/label_flowers/west_label.py` ran the image model over all 67,393 openly licensed western
+photos of six species (2.76 GB streamed, none kept). Each classifier was tested on climate regions it
+had not seen (yellow star-thistle in California by separate areas), with the eastern precision rule.
+The acceptance rules were fixed before the labels were made.
+
+| Species | Precision / recall | Site-years, tags → labels | Label dates against tag dates: site-years, mean difference, RMSE (from sample size alone) | LOYO / LORO (d) | Site's own usual date (d) | Latitude + elevation line (d) | Result |
+|---|---|---|---|---|---|---|---|
+| Spotted knapweed | 1.00 / 0.97 | 38 → 91 | 34, -0.3, 4.0 (3.7) agree | 13.1 / 13.1 | 13.7 | 15.2 | too imprecise |
+| Scotch broom | 0.99 / 0.88 | 48 → 160 | 46, -0.0, 9.0 (10.0) agree | 20.1 / 20.4 | 20.0 | 29.3 | rejected |
+| Canada thistle | 0.99 / 0.81 | 21 → 121 | 20, -4.0, 8.3 (5.1) disagree | 11.0 / 11.7 | 13.7 | 17.4 | too imprecise |
+| Common St. John's wort | 0.99 / 0.90 | 18 → 150 | 18, -0.7, 8.6 (7.3) agree | 8.6 / 8.6 | 10.6 | 12.6 | accepted |
+| Dalmatian toadflax | 0.99 / 0.92 | 13 → 117 | 14, -5.9, 17.3 (10.1) disagree | 13.1 / 13.2 | 15.6 | 14.5 | too imprecise |
+| Yellow star-thistle | 0.99 / 0.93 | 24 → 85 | 23, -3.4, 10.5 (18.2) disagree | 26.9 / 30.4 | 30.5 | 31.5 | rejected |
+
+- **St. John's wort is the first western species to pass:** 1,675 °F-days, base 35 °F, counted from
+  1 March; 43 sites, 2018–2025. Leaving out a region or a site leaves the error at 8.6 days, it varies little
+  with elevation, and it falls to 6.9 days where a season has 20 or more photos.
+- **As a forecast** made between 15 March and 1 June it misses by 9.1 days (686 forecasts, threshold
+  refitted without the year forecast), 8.0 days within two weeks of flowering. A ±8-day model error
+  makes the 10–90 % ranges hold 80–83 % of dates at every forecast date.
+- **Its gain is uneven.** Against the usual date it is large in California (9.0 days against 12.8) and
+  the inland Northwest (10.1 against 16.9) and small on the Northwest coast (7.9 against 8.2). The
+  Rockies have only 12 site-years, where predictions run 6–7 days late and the usual date does better.
+- **More photos did not rescue the others.** Canada thistle and Dalmatian toadflax improve on the
+  usual date but still miss by 11–13 days. Scotch broom does no better than the usual date and yellow
+  star-thistle misses by almost four weeks, so plain warmth is probably the wrong model for them.
+- **The agreement rule is harsh on yellow star-thistle:** its 3.4-day early shift is no more than
+  would come from tags having fewer photos a season. It fails on accuracy anyway.
+- Nothing here has been checked against Nature's Notebook.
+
 ## Caveats
 
 - Sample sizes are small (10–58 site-years); several stages span few seasons.

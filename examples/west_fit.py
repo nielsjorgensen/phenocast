@@ -16,12 +16,21 @@ only is tested by leaving out one site at a time (LOSO) and is valid in that reg
 map needs in places without observations, both leave-one-region-out: a straight line of date on
 latitude and elevation, and the eastern threshold where phenocast has one.
 
-Run:  cd examples && ../.venv/bin/python west_fit.py [key ...]      (after west_data.py)
+With --labels, sightings also come from photos labelled in flower by examples/label_flowers/
+west_label.py, for the species that have them. A species is then only accepted if first-flowering
+dates from the classifier alone agree with dates from people's tags, by the eastern rule
+(label_flowers/scale_check.py): RMSE at most 1.5 times what subsampling alone would cause and a
+mean difference of 3 days or less, over 5 or more site-years; with fewer, all species pooled decide.
+
+Run:  cd examples && ../.venv/bin/python west_fit.py [--labels] [key ...]      (after west_data.py)
 """
 
 from __future__ import annotations
 
+import functools
+import json
 import sys
+from concurrent.futures import ProcessPoolExecutor
 
 import numpy as np
 import pandas as pd
@@ -29,13 +38,28 @@ import pandas as pd
 import phenocast as pc
 import range_fit as rf
 import species_fit as spf
-from west_data import OUT, SPECIES, YEARS
+from west_data import LABELS, OUT, SPECIES, YEARS
+
+rf.daymet_near = functools.lru_cache(maxsize=400)(rf.daymet_near)  # one read per site, not one per setting tried
 
 # chosen from how many site-years each gives, before any model was fitted (50 km as in the East)
 RADIUS_KM, BAND_M, MIN_POOL, MIN_OBS = 50.0, 200.0, 60, 10
 GAP_DAYS, WINDOW_END = 21, 288  # 15 October
 MAX_LOYO = 10.0
 STARTS = ("01-01", "02-01", "03-01", "04-01")
+
+
+def on_land(sites: pd.DataFrame) -> pd.DataFrame:
+    """Move centres that fall on water to the nearby point Daymet answers for, and remember them."""
+    path = OUT / "weather_points.json"
+    known = json.loads(path.read_text()) if path.exists() else {}
+    for s in sites.itertuples():
+        if f"{s.lat},{s.lon}" not in known:
+            q = dict(rf.daymet_near(s.lat, s.lon).attrs["request_params"])
+            known[f"{s.lat},{s.lon}"] = [float(q["lat"]), float(q["lon"])]
+    path.write_text(json.dumps(known))
+    pts = [known[f"{a},{b}"] for a, b in zip(sites.lat, sites.lon)]
+    return sites.assign(lat=[p[0] for p in pts], lon=[p[1] for p in pts])
 
 
 def km(lat, lon, la, lo):
@@ -57,15 +81,24 @@ def region(lat: float, lon: float) -> str:
     return "Rockies"
 
 
-def observations() -> pd.DataFrame:
+def observations(labels: bool = False) -> pd.DataFrame:
+    """Flowering sightings. ``tag``: marked in flower by a person; ``model``: by the classifier."""
     elev = pd.read_csv(OUT / "elevation.csv", dtype={"cell": str}).set_index("cell").elevation_m
     rows = []
     for key, *_ in SPECIES:
         d = pd.read_csv(OUT / f"{key}_observations.csv", parse_dates=["observed_on"])
         d = d[d.accuracy_m.isna() | (d.accuracy_m <= 2000)]  # too vague to place at an elevation
-        d["key"] = key
+        d["key"], d["tag"], d["model"] = key, True, False
+        if labels and (LABELS / f"{key}.csv").exists():
+            lab = pd.read_csv(LABELS / f"{key}.csv", parse_dates=["observed_on"]).rename(columns={"lng": "lon"})
+            lab = lab[lab.accuracy_m.isna() | (lab.accuracy_m <= 2000)]
+            d["model"] = d.id.isin(lab.id[lab.model_label == 1])
+            new = lab[~lab.id.isin(d.id) & (lab.model_label == 1)]  # a person's "not in flower" is kept out below
+            new = new.assign(key=key, tag=False, model=True, seen=(new.tagged == 0))
+            d = pd.concat([d.assign(seen=True), new[["id", "observed_on", "lat", "lon", "accuracy_m", "key", "tag", "model", "seen"]]], ignore_index=True)
         rows.append(d)
     d = pd.concat(rows, ignore_index=True)
+    d["use"] = d.tag | (d.get("seen", pd.Series(True, index=d.index)).fillna(True).astype(bool) & d.model)
     d["elev"] = [elev.get(f"{la:.2f},{lo:.2f}", np.nan) for la, lo in zip(d.lat, d.lon)]
     return d.dropna(subset=["elev"]).reset_index(drop=True)
 
@@ -102,9 +135,9 @@ def without_strays(days: np.ndarray) -> np.ndarray:
     return days[cuts[-1]:] if cuts else days
 
 
-def onsets(d: pd.DataFrame, sites: pd.DataFrame, key: str) -> pd.DataFrame:
+def onsets(d: pd.DataFrame, sites: pd.DataFrame, key: str, col: str = "use") -> pd.DataFrame:
     rows = []
-    for (i, season), g in d[(d.key == key) & (d.site >= 0)].groupby(["site", d.observed_on.dt.year]):
+    for (i, season), g in d[(d.key == key) & (d.site >= 0) & d[col]].groupby(["site", d.observed_on.dt.year]):
         days = np.sort(g.observed_on.dt.day_of_year.to_numpy())
         days = without_strays(days[days <= WINDOW_END])
         if len(days) < MIN_OBS or not YEARS[0] <= season <= YEARS[1]:
@@ -116,6 +149,32 @@ def onsets(d: pd.DataFrame, sites: pd.DataFrame, key: str) -> pd.DataFrame:
         rows.append({"site": s.site, "lat": s.lat, "lon": s.lon, "elev": s.elev, "region": s.region, "season": int(season),
                      "onset": pd.Timestamp(season, 1, 1) + pd.Timedelta(days=int(day) - 1), "n_obs": len(days)})
     return pd.DataFrame(rows)
+
+
+def agreement(d: pd.DataFrame, sites: pd.DataFrame, key: str) -> tuple[list, list]:
+    """Classifier-only minus tags-only onsets (days), and squared differences from subsampling alone."""
+    tags, model = (onsets(d, sites, key, c) for c in ("tag", "model"))
+    if tags.empty or model.empty:
+        return [], []
+    j = tags.merge(model, on=["site", "season"], suffixes=("_t", "_m"))
+    rng, sq = np.random.default_rng(0), []
+    for r in j.itertuples():
+        g = d[(d.key == key) & d.model & (d.site == int(r.site[1:])) & (d.observed_on.dt.year == r.season)]
+        days = g.observed_on.dt.day_of_year.to_numpy()
+        for _ in range(100):
+            sub = without_strays(np.sort(rng.choice(days[days <= WINDOW_END], min(len(days[days <= WINDOW_END]), r.n_obs_t), replace=False)))
+            sq.append((np.quantile(sub, 0.05, method="lower") - r.onset_m.day_of_year) ** 2)
+    return (j.onset_m - j.onset_t).dt.days.tolist(), sq
+
+
+def agreement_table(d: pd.DataFrame, sites: pd.DataFrame, keys: list[str]) -> pd.DataFrame:
+    res = {k: agreement(d, sites, k) for k in keys}
+    f = lambda e, q: (len(e), np.mean(e) if e else np.nan, np.sqrt(np.mean(np.square(e))) if e else np.nan, np.sqrt(np.mean(q)) if q else np.nan)  # noqa: E731
+    ok = lambda n, bias, rmse, base: bool(rmse <= 1.5 * base and abs(bias) <= 3)  # noqa: E731
+    pooled = f(sum((e for e, _ in res.values()), []), sum((q for _, q in res.values()), []))
+    rows = [{"key": k, "n": v[0], "bias": v[1], "rmse": v[2], "subsample_rmse": v[3],
+             "agrees": ok(*v) if v[0] >= 5 else ok(*pooled), "by": "own" if v[0] >= 5 else "pooled"} for k, v in ((k, f(*x)) for k, x in res.items())]
+    return pd.DataFrame(rows + [{"key": "pooled", "n": pooled[0], "bias": pooled[1], "rmse": pooled[2], "subsample_rmse": pooled[3], "agrees": ok(*pooled), "by": ""}]).round(1)
 
 
 def loso(d0: pd.DataFrame, start: str, base: float) -> float:
@@ -161,21 +220,34 @@ def fit(key: str, common: str, d0: pd.DataFrame) -> dict:
     return row | {"verdict": "rejected" if not ok else "accepted" if row["loyo"] < MAX_LOYO else "too imprecise"}
 
 
-def main(keys: list[str]):
-    d = observations()
+def main(keys: list[str], labels: bool = False):
+    d = observations(labels)
     sites, d["site"] = build_sites(d)
-    sites.to_csv(OUT / "sites.csv", index=False)
-    print(f"{len(d)} sightings; {len(sites)} sites hold {(d.site >= 0).mean():.0%}; by region: {sites.region.value_counts().to_dict()}", flush=True)
+    end = "_labelled" if labels else ""
+    sites.to_csv(OUT / f"sites{end}.csv", index=False)
+    print(f"{int(d.use.sum())} sightings; {len(sites)} sites hold {(d.site >= 0).mean():.0%}; by region: {sites.region.value_counts().to_dict()}", flush=True)
+    if labels:
+        keys = keys or [k for k, *_ in SPECIES if (LABELS / f"{k}.csv").exists()]
+        table = agreement_table(d, sites, keys)
+        table.to_csv(OUT / "agreement.csv", index=False)
+        print(table.to_string(index=False), flush=True)
+        agrees = table.set_index("key").agrees
+    enough = {key: onsets(d, sites, key) for key, *_ in SPECIES if not keys or key in keys}
+    used = sites.site.isin(set().union(*(o.site for o in enough.values() if len(o) >= 15)))
+    sites = pd.concat([on_land(sites[used]), sites[~used]]).sort_index()
+    todo = [(key, common, onsets(d, sites, key)) for key, common, *_ in SPECIES if not keys or key in keys]
+    for key, _, o in todo:
+        o.to_csv(OUT / f"{key}{end}_onsets.csv", index=False)
     rows = []
-    for key, common, *_ in SPECIES:
-        if keys and key not in keys:
-            continue
-        o = onsets(d, sites, key)
-        o.to_csv(OUT / f"{key}_onsets.csv", index=False)
-        rows.append(fit(key, common, o))
+    with ProcessPoolExecutor(3) as ex:
+        fits = list(ex.map(fit, *zip(*todo)))
+    for (key, _, _), row in zip(todo, fits):
+        rows.append(row)
+        if labels and not agrees[key] and rows[-1]["verdict"] == "accepted":
+            rows[-1]["verdict"] = "labels disagree with tags"
         print({k: v for k, v in rows[-1].items() if k != "common_name"}, flush=True)
-    pd.DataFrame(rows).to_csv(OUT / "summary.csv", index=False)
+    pd.DataFrame(rows).to_csv(OUT / f"summary{end}.csv", index=False)
 
 
 if __name__ == "__main__":
-    main(sys.argv[1:])
+    main([a for a in sys.argv[1:] if a != "--labels"], "--labels" in sys.argv)
