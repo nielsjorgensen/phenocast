@@ -124,6 +124,7 @@ examples/
   export_canada_county_dates.py # Ontario and Quebec census-division dates for every range threshold (run_tag "<tag>-canada")
   export_registry_bundle.py # thresholds + hashed inputs as JSON for the registry
   daymet_consistency.py     # do Open-Meteo-fitted thresholds hold on Daymet?
+  west_data.py, west_fit.py # western sightings with elevations, and thresholds fitted to them (none accepted yet)
   broad_dates.py            # wide typical dates for species too imprecise to forecast (registry only)
   county_dates.py           # typical county dates for calibrated thresholds
   season_forecast.py        # live daily county forecasts, one weather fetch shared by all species
@@ -177,7 +178,7 @@ thresholds against real observations):
 - [x] Ontario and Quebec: 104 Statistics Canada census divisions added (2026-12-19)
 - [x] Ontario and Quebec county dates for every range-wide threshold (2026-12-20)
 - [x] Morrow's honeysuckle in the live forecast (2026-12-21)
-- [ ] The West (needs its own calibration)
+- [ ] The West: first attempt 2026-12-21, nothing accurate enough yet (needs more sightings per season)
 - [ ] Soil-temperature model for Japanese beetle; "first reported" thresholds
 - [x] Calibrate ensemble spread: ±4-day model error added to the analogue ensemble
       (10–90 % ranges then hold 78–92 % of observed dates at 10–40 days' lead)

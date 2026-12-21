@@ -504,6 +504,49 @@ than the latitude line.
   worse than the calendar (batch tables above).
 - Japanese honeysuckle, common tansy and Norway maple rest on 20-25 site-years.
 
+## The West, first attempt (2026-12-21)
+
+`examples/west_data.py` and `examples/west_fit.py`: 24 plants under strict rules in at least four of
+the eleven western states, with 200 or more flowering-tagged iNaturalist observations west of 104°W
+(26,543 in all, 2017–2025, southwestern Canada included). A 50 km circle there can span thousands
+of feet, so sites are built from the sightings themselves: within 50 km of a dense spot and within
+200 m of its elevation. That gives 90 sites holding 73 % of the sightings.
+
+| Species | Site-years (seasons) | Regions | LOYO (d) | LORO (d) | Leave-one-site-out (d) | Site's own usual date (d) | Latitude + elevation line, unseen regions (d) | Eastern threshold (d) | Result |
+|---|---|---|---|---|---|---|---|---|---|
+| Field bindweed | 75 (9) | 6 | 17.1 | 16.1 | 16.2 | 19.3 | 18.2 | 21.7 | too imprecise |
+| Poison hemlock | 70 (8) | 5 | 20.2 | 19.9 | 20.1 | 25.9 | 32.6 | 23.5 | too imprecise |
+| Spotted knapweed | 38 (7) | 3 | 13.7 | 14.3 | 14.0 | 13.7 | 28.9 | — | rejected |
+| Oxeye daisy | 34 (9) | 2 | 12.4 | 15.2 | 12.4 | 12.7 | >50 | — | rejected |
+| Scotch broom | 48 (9) | 1 | 15.8 | — | 16.1 | 19.7 | — | — | too imprecise |
+| Canada thistle | 21 (7) | 3 | 9.0 | 9.0 | 9.2 | 13.1 | 14.4 | 12.2 | rejected |
+| Common St. John's wort | 18 (6) | 3 | 10.4 | 12.4 | 10.0 | 19.1 | 37.8 | — | rejected |
+| Yellow star-thistle | 24 (9) | 1 | 19.8 | — | 20.3 | 20.9 | — | — | rejected |
+| Common tansy | 17 (7) | 2 | 13.5 | 16.1 | 12.8 | 9.4 | >50 | — | rejected |
+
+Too few site-years to fit (10 sightings in a season): dalmatian toadflax (13), puncturevine (6), purple loosestrife (8), yellow flag iris (10), musk thistle (5), perennial pepperweed (7), butter-and-eggs (3), houndstongue (3), hoary alyssum (5), saltcedar (3), diffuse knapweed (4), rush skeletonweed (4), black henbane (5), sulphur cinquefoil (4), scotch thistle (2).
+
+A dash means the test does not apply (one region only, or no eastern threshold); >50 means the line
+fails outright when a region is left out.
+
+- **No western species is accurate enough to forecast.** The best, Canada thistle, misses by 9 days
+  on 21 site-years, short of the 30 required, and 20 of the 21 are in the Northwest.
+- **Eastern thresholds do not carry over.** They miss by 12 to 23 days here, worse than thresholds
+  fitted in the West for all three species that have both.
+- **Weather does carry information.** For most species a western threshold beats the line on latitude
+  and elevation in regions it has not seen, and often the site's own usual date.
+- **Sightings per season are the limit.** Most site-years have 10–19 tagged sightings, so the first-
+  flowering date rests on a single photo. With at least 15 a season, poison hemlock's error falls
+  from 20 to 12 days. About ten times as many western photos have no flowering tag.
+- **A rule was added after a first run.** Isolated winter records (dried heads tagged "flowers" in
+  January) were being read as first flowering, giving errors of 30–40 days. Early sightings cut off
+  from the season by more than three weeks are now dropped. A gentler version of the rule, and
+  minimums of 15, 20 and 30 sightings, changed individual errors by several days but brought no
+  species with 30 site-years below 10 days.
+- **Not done:** no check against Nature's Notebook, and no western county dates. A county's centre
+  point can sit far above the places where people and weeds are, so a western map needs its own
+  weather points.
+
 ## Caveats
 
 - Sample sizes are small (10–58 site-years); several stages span few seasons.
