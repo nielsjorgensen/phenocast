@@ -727,6 +727,28 @@ less. Nothing below passed, so nothing was added to the forecast. `examples/stag
   around Boise, Salt Lake City and Reno, almost none tagged with a stage. Its colour stages (green,
   purple, straw) are plain in photos, so labelling photos is the likely way forward.
 
+## When cheatgrass dries out, from photos (2026-12-22)
+
+Dry cheatgrass is wildfire fuel, and nobody tags its stages on iNaturalist. So 299 openly licensed photos
+(a random sample spread across March–August) were labelled by eye as green, purple (seed filling), straw
+(dry) or can't tell. **The labels were assigned by Claude, not by a person,** from numbered contact sheets
+that showed no dates; they are in `examples/data/cheatgrass_hand_labels.csv`. A classifier on the image
+model's embeddings then labelled all 7,073 western photos from 2017–2025 (`label_flowers/cheatgrass_label.py`).
+
+- **The classifier holds up on regions it never saw:** 88 % of stages right overall; straw 90 % precise
+  with 92 % recall. Labelled stages follow the season: green peaks in April–May, purple in June, straw by
+  July–August. Straw and purple photos in March are last year's stalks and winter-reddened seedlings, so
+  dates are fitted only from each season's green peak on.
+- **Drying date:** the day straw becomes the majority in a place and year, fitted as a logistic curve
+  (`cheatgrass_dates.py`). 50 place-years at 25 places over 7 seasons; median 15 June, about 30 May in
+  California and the Southwest. Photo sampling alone moves a date by about 10 days.
+- **No forecast:** degree-days miss by 23.1 days on unseen years against 22.0 for each place's usual date.
+  Within a place, dates swing by an SD of about 15 days, of which about 12 is photo noise; neither spring
+  warmth nor rain explains the rest (all intervals span zero).
+- **Typical dates agree with field records, on thin evidence:** near Boise, the photo date is 0.3 days
+  from Nature's Notebook seed-drop records on average, and 6.9 days from ripe-fruit records at three
+  places; single plants scatter by 16–18 days either way.
+
 ## Caveats
 
 - Sample sizes are small (10–58 site-years); several stages span few seasons.
