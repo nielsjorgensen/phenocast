@@ -179,6 +179,7 @@ thresholds against real observations):
 - [x] Ontario and Quebec: 104 Statistics Canada census divisions added (2026-12-19)
 - [x] Ontario and Quebec county dates for every range-wide threshold (2026-12-20)
 - [x] Morrow's honeysuckle in the live forecast (2026-12-21)
+- [x] Tatarian and Amur honeysuckle, autumn olive and yellow flag iris in the live forecast, after a test on spring 2026 (2026-12-21)
 - [x] St. John's wort on the Northwest coast, the first western forecast (2026-12-21)
 - [ ] The rest of the West: California and the inland Northwest are a local draft, to be tested again on spring 2027
 - [ ] Soil-temperature model for Japanese beetle; "first reported" thresholds

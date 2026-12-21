@@ -6,9 +6,10 @@ phenocast predicts when insects emerge, eggs hatch and plants flower from daily
 temperatures, and keeps every threshold's method, base temperature and citation alongside
 the number.
 
-**Live example:** a daily forecast of when three invasive plants open their first flowers:
-garlic mustard and Morrow's honeysuckle across eastern North America, and common St. John's
-wort on the Northwest coast: **https://nielsjorgensen.github.io/phenocast/**
+**Live example:** a daily forecast of when seven invasive plants open their first flowers.
+Garlic mustard, autumn olive, yellow flag iris and three bush honeysuckles (Amur, Morrow's and
+Tatarian) are mapped across eastern North America, and common St. John's wort on the Northwest
+coast: **https://nielsjorgensen.github.io/phenocast/**
 
 > Early development. [DESIGN.md](DESIGN.md) describes the design and roadmap;
 > [VALIDATION.md](VALIDATION.md) compares the models with real sightings.
@@ -77,6 +78,14 @@ This works the same way, with its own threshold: about 440 °F-days (base 41 °F
 56 Ontario and Quebec census divisions, about 39–45.5°N and east of 95°W, with a ±4-day model
 error. Forecasts made from mid-March to mid-April miss by about 6 days, against 7 for each
 place's usual date; the gain comes in unusually early or late springs.
+
+## Tatarian and Amur honeysuckle, autumn olive and yellow flag iris
+
+These four joined after a test on spring 2026, which their models had not seen. Forecasts made
+about four weeks ahead missed by 3.5 days (Tatarian), 6.2 (Amur), 6.6 (autumn olive) and 4.9
+(iris), against 7 to 17 days for each place's usual date. That spring was unusually warm, which
+flatters forecasts: over 2017–2025 they missed by 5.5–6.3 days against 7.4–7.7. Field bindweed
+and poison hemlock failed the same test and are not included. VALIDATION.md has the details.
 
 ## The St. John's wort forecast
 

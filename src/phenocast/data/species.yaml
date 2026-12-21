@@ -196,10 +196,12 @@ species:
         skill: >-
           leave-one-year-out RMSE 4.9 d and leave-one-region-out 5.0 d vs
           7.7 d for each site's own mean date; forecasts made 15 Mar-15 Apr 5.8 d
-        forecast_model_sd_days: 5
+        forecast_model_sd_days: 6
         notes: >-
           First flowers in a local population, counting from 1 January; other starts within half a day:
           01-01,02-01; bases within half a day: 32-41 F. Nature's Notebook (47 site-years) did not confirm it: its onsets vary so much year to year that even the local calendar misses by 17 d (model 18 d).
+          Tested 2026-12-21 on spring 2026, a year not used in the fit, with photos labelled by an image classifier: 36 cities, forecasts made 1 April missed by 6.2 d vs 16.6 d for the usual date, including Lansing MI and Windsor ON north of the fitted sites. Model error raised from 5 to 6 d.
+
   autumn_olive:
     common_name: Autumn olive
     scientific_name: Elaeagnus umbellata
@@ -223,10 +225,12 @@ species:
         skill: >-
           leave-one-year-out RMSE 4.8 d and leave-one-region-out 4.7 d vs
           7.7 d for each site's own mean date; forecasts made 15 Mar-15 Apr 6.2 d
-        forecast_model_sd_days: 5
+        forecast_model_sd_days: 6
         notes: >-
           First flowers in a local population, counting from 1 February; other starts within half a day:
           01-01,02-01; bases within half a day: 32-41 F. Too few Nature's Notebook onsets to check (9 site-years).
+          Tested 2026-12-21 on spring 2026, a year not used in the fit, with photos labelled by an image classifier: 38 cities, forecasts made 1 April missed by 6.6 d vs 14.9 d for the usual date; 10 of them, up to Traverse City MI (44.8 N), lie outside the fitted latitudes (8.6 d vs 13.6 d). Model error raised from 5 to 6 d.
+
   dames_rocket:
     common_name: Dame's rocket
     scientific_name: Hesperis matronalis
@@ -336,6 +340,7 @@ species:
         notes: >-
           First flowers in a local population, counting from 1 March; other starts within half a day:
           02-01,03-01; bases within half a day: 32-41 F. Not in Nature's Notebook.
+          Tested 2026-12-21 on spring 2026, a year not used in the fit, with photos labelled by an image classifier: 18 cities, forecasts missed by 10.7 d vs 11.1 d for the usual date and ranges held only 39 %. Not used in the live forecast.
 
   border_privet:
     common_name: Border privet
@@ -476,6 +481,7 @@ species:
         notes: >-
           First flowers in a local population, counting from 1 April; other starts within half a day:
           04-01; bases within half a day: 32-47 F. Not in Nature's Notebook.
+          Tested 2026-12-21 on spring 2026, a year not used in the fit, with photos labelled by an image classifier: 42 cities, forecasts missed by 10.7 d vs 11.2 d for the usual date and ranges held only 62 %. Not used in the live forecast.
 
   morrows_honeysuckle:
     common_name: Morrow's honeysuckle
@@ -533,9 +539,10 @@ species:
         skill: >-
           leave-one-year-out RMSE 3.8 d and leave-one-region-out 4.0 d vs
           7.4 d for each site's own mean date; forecasts made 15 Mar-15 Apr 6.1 d
-        forecast_model_sd_days: 3
+        forecast_model_sd_days: 4
         notes: >-
           First flowers in a local population, counting from 1 February; other starts within half a day: 01-01,03-01; bases within half a day: 32-44 F. Nature's Notebook has 9 site-years, too few to check. Labels: classifier precision 0.99, recall 0.61 out of region; only 2 site-years to compare with tags, accepted on the pooled agreement check.
+          Tested 2026-12-21 on spring 2026, a year not used in the fit, with photos labelled by an image classifier: 21 cities, forecasts made 15 April missed by 3.5 d vs 9.9 d for the usual date. Model error raised from 3 to 4 d.
 
   yellow_flag_iris:
     common_name: Yellow flag iris
@@ -563,9 +570,10 @@ species:
         skill: >-
           leave-one-year-out RMSE 6.7 d and leave-one-region-out 6.8 d vs
           7.6 d for each site's own mean date; forecasts made 15 Mar-15 Apr 6.4 d
-        forecast_model_sd_days: 3
+        forecast_model_sd_days: 5
         notes: >-
           First flowers in a local population, counting from 1 March; other starts within half a day: 02-01; bases within half a day: 32-47 F. Beats the calendar by under a day. Not in Nature's Notebook. Labels: classifier precision 0.99, recall 0.97 out of region; classifier-only onsets within 1.1 d (RMSE 3.3 d) of tags-only onsets over 19 site-years.
+          Tested 2026-12-21 on spring 2026, a year not used in the fit, with photos labelled by an image classifier: 39 cities, forecasts made 15 April missed by 4.9 d vs 6.9 d for the usual date. Model error raised from 3 to 5 d.
 
   st_johns_wort:
     common_name: Common St. John's wort

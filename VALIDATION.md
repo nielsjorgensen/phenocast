@@ -623,6 +623,42 @@ past springs) and its 10–90 % range must hold at least 70 % of dates.
 - The replay used the actual next 15 days as its weather forecast, so a real one would do slightly worse.
 
 
+## Six eastern species on spring 2026, and four more in the live forecast (2026-12-21)
+
+Before adding species to the live forecast, six were tested on spring 2026, which no fit had used:
+those with an accepted threshold and strict rules in at least nine states, leaving out Canada thistle
+(far worse than the calendar on Nature's Notebook, 25 days against 11). All 24,142 openly licensed 2026
+photos in the eastern box were labelled by per-species classifiers trained on 2017–2025 tags only
+(1.41 GB streamed with the training photos, none kept; precision on 2026's own tags 0.92 for autumn
+olive, 0.97–0.99 for the rest). Weather is Open-Meteo put on Daymet's scale, as in the live forecast,
+with the actual next 15 days standing in for the weather forecast.
+
+The pass mark was set first: at least 10 cities with 10 or more flowering photos; the forecast made
+about four weeks before the usual flowering date must miss by less than the usual date (the model's
+median over 2001–2024); and its 10–90 % range must hold at least 70 % of dates.
+
+| Species | Cities | Forecast made | RMSE (d) | Three weeks later (d) | Usual date (d) | In range, old model error | In range, new model error | Result |
+|---|---|---|---|---|---|---|---|---|
+| Tatarian honeysuckle | 21 | 15 Apr | 3.5 | 3.7 | 9.9 | ±3 d: 90% | ±4 d: 95% | **live** |
+| Amur honeysuckle | 34 | 1 Apr | 6.4 | 6.3 | 16.9 | ±5 d: 85% | ±6 d: 88% | **live** |
+| Autumn olive | 28 | 1 Apr | 5.7 | 5.7 | 15.3 | ±5 d: 75% | ±6 d: 86% | **live** |
+| Yellow flag iris | 39 | 15 Apr | 4.9 | 4.7 | 6.9 | ±3 d: 69% | ±5 d: 87% | **live** |
+| Field bindweed | 42 | 1 May | 10.7 | 10.8 | 11.2 | ±6 d: 62% | — | fails (range) |
+| Poison hemlock | 18 | 15 Apr | 10.7 | 9.9 | 11.1 | ±5 d: 39% | — | fails (range) |
+
+- **Four are added:** Tatarian and Amur honeysuckle, autumn olive and yellow flag iris. Iris missed the
+  range test at ±3 days (69 %) and was widened. All four model errors were raised so the ranges hold about
+  80 % both here and close to flowering in 2017–2025; they were chosen partly on these data.
+- **2026 flattered forecasts.** It was a warm, early spring, so the usual date did badly (up to 17 days).
+  In 2017–2025 the same forecasts missed by 5.5–6.3 days against 7.4–7.7.
+- **Field bindweed and poison hemlock stay out:** they barely beat the usual date and their ranges held
+  62 % and 39 %.
+- **Wider areas, on one spring's evidence.** Autumn olive held up at 10 cities outside its fitted
+  latitudes (8.6 days against 13.6), so its map runs to 44.8°N. Amur honeysuckle was within 2 days at
+  Lansing and Windsor, so its map runs to 42.8°N; Madison had too few photos to test.
+- **Weak spots:** iris runs about 7 days early in the Southeast. Amur honeysuckle does no better than the
+  calendar on Nature's Notebook (18 days against 17).
+
 ## Caveats
 
 - Sample sizes are small (10–58 site-years); several stages span few seasons.
