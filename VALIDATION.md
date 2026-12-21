@@ -466,6 +466,44 @@ dates (Daymet throughout; threshold refitted without the year forecast; rest of 
 - **Hybrids.** Morrow's crosses with Tatarian honeysuckle, and photos of the hybrid are easily
   taken for either parent. The two parents' thresholds are close (440 and 432 °F-days).
 
+## Typical dates for species too imprecise to forecast (2026-12-21)
+
+The acceptance rule above asks a threshold to beat each site's own usual date. That suits a
+forecast, but it needs years of observations at the place, which most counties lack. For a
+reference table the fair rival is something that also carries over to unobserved places, so
+`examples/broad_dates.py` compares each held-back species with a straight line of flowering date
+on latitude, both tested leave-one-region-out. A species gets *typical dates* if it has at least
+20 site-years over 5 seasons, misses by at most 15 days, and is no more than half a day worse
+than the latitude line.
+
+| Species | Site-years (seasons) | Threshold, unseen regions (d) | Latitude line, unseen regions (d) | Site's own usual date (d) | Observed onsets inside the range |
+|---|---|---|---|---|---|
+| Norway maple | 20 (9) | 2.7 | 10.0 | 5.8 | 90% |
+| Yellow rocket | 49 (8) | 5.7 | 7.7 | 5.0 | 86% |
+| Common St. John's wort | 45 (8) | 9.9 | 10.8 | 13.7 | 89% |
+| Oxeye daisy | 59 (8) | 10.4 | 13.9 | 10.4 | 83% |
+| Japanese honeysuckle | 23 (8) | 11.0 | 20.5 | 10.5 | 87% |
+| Lesser celandine | 196 (9) | 11.9 | 11.8 | 12.6 | 86% |
+| Common tansy | 25 (7) | 11.9 | 23.4 | 9.7 | 92% |
+| Multiflora rose | 77 (8) | 12.2 | 12.8 | 14.8 | 95% |
+| Wild carrot | 147 (9) | 13.0 | 13.9 | 12.2 | 85% |
+| Spotted knapweed | 33 (8) | 13.0 | 14.7 | 16.8 | 79% |
+| Purple loosestrife | 105 (9) | 13.3 | 13.4 | 10.5 | 87% |
+| Butter-and-eggs | 51 (9) | 14.5 | 17.9 | 19.0 | 84% |
+
+- **The ranges carry the model's full error.** Each past year's date is spread by the leave-one-
+  region-out error before taking the 10th and 90th percentiles. The last column is the share of
+  observed onsets inside their site's range, on the same data the thresholds were fitted to.
+- **They are not in the catalogue and not on the forecast page.** They say when a plant usually
+  starts flowering, not how this year differs.
+- **Not included:** coltsfoot (a latitude line does better) and bull thistle (misses by 21 days).
+  Species whose photo labels gave skewed onsets, such as musk thistle and common teasel, were not
+  considered.
+- **Weak spots:** purple loosestrife and lesser celandine only match the latitude line. On Nature's
+  Notebook plants, thresholds for multiflora rose, lesser celandine and Japanese honeysuckle did
+  worse than the calendar (batch tables above).
+- Japanese honeysuckle, common tansy and Norway maple rest on 20-25 site-years.
+
 ## Caveats
 
 - Sample sizes are small (10–58 site-years); several stages span few seasons.

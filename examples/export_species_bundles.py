@@ -68,8 +68,10 @@ def onsets_file(key: str) -> Path:
     return cp.OUT / "species_fit" / (f"{key}_labelled_onsets.csv" if LABELS else f"{key}_onsets.csv")
 
 
-def threshold_bundle(key: str, summary: pd.Series) -> Path:
-    e = pc.catalog.get(key, "flowering_onset_range")
+def threshold_bundle(key: str, summary: pd.Series, e=None, tag: str | None = None, acceptance: str | None = None) -> Path:
+    """e, tag and acceptance: for a threshold that is not in the catalogue (broad_dates.py)."""
+    e = e or pc.catalog.get(key, "flowering_onset_range")
+    tag = tag or f"species-{key}"
     _, common, sci, inat_id, _, window = SPECS[key]
     on = pd.read_csv(onsets_file(key), parse_dates=["onset"])
     inputs = []
@@ -111,7 +113,7 @@ def threshold_bundle(key: str, summary: pd.Series) -> Path:
         "loro_rmse_days": float(summary.loro_rmse), "inputs": inputs,
     }
     bundle = {
-        "format": "phenocast-threshold-bundle/1", "generated": RUN_DATE, "run_tag": f"species-{key}",
+        "format": "phenocast-threshold-bundle/1", "generated": RUN_DATE, "run_tag": tag,
         "phenocast_version": pc.__version__,
         "method": {
             "degree_days": f"simple average, base {e.base:g} F, accumulated from {e.start}",
@@ -129,11 +131,11 @@ def threshold_bundle(key: str, summary: pd.Series) -> Path:
             "threshold": "mean cumulative degree-days on the observed onset dates",
             "scoring": "leave-one-year-out and leave-one-region-out; baseline = the same site's mean onset day in its other years",
             "start_and_base": "chosen from a scan of starts (1 Jan, 1 Feb, 1 Mar, 1 Apr) and bases (32-50 F); examples/species_fit.py",
-            "acceptance": ">= 30 site-years over >= 5 seasons; LOYO below the local calendar; LORO within 1.5 d of LOYO",
+            "acceptance": acceptance or ">= 30 site-years over >= 5 seasons; LOYO below the local calendar; LORO within 1.5 d of LOYO",
         },
         "thresholds": [entry],
     }
-    out = cp.OUT / f"registry_bundle_species-{key}_{RUN_DATE}.json"
+    out = cp.OUT / f"registry_bundle_{tag}_{RUN_DATE}.json"
     out.write_text(json.dumps(bundle, indent=1, default=str))
     return out
 
