@@ -675,6 +675,29 @@ outlooks (Daymet only) could not show:
 - The other ratios lie between 0.83 and 1.16. They are kept in `examples/data/harmonize_ratios_2025_mar-jun.csv`,
   and a test fails if a published place has none or one outside 0.75–1.3.
 
+## Honeysuckle leaf-out and spring wildflowers (2026-12-21)
+
+How much of each wildflower's bloom falls after Amur honeysuckle has leaves but before the maples do?
+The [study page](https://nielsjorgensen.github.io/phenocast/honeysuckle-wildflowers.html) has the results;
+this is how the pieces tested. Early leafing of invasive shrubs, and its decline northward, was shown by
+Maynard-Bean et al. (2020, *Biological Invasions*). The comparison with wildflower bloom is new here.
+
+- **Leaf-out models**, first unfolded leaf, error on unseen regions: maples 9.0 days (latitude rule 11.0),
+  spicebush 6.1 (7.3), Amur honeysuckle 13.5 (11.7). **The honeysuckle model fails**, so the study uses the
+  observed head start as a line on latitude instead. The maples' model is used for city leaf-out.
+- **Two head starts, both reported.** Marked plants give 46, 29 and 13 days at 36, 39 and 42°N; city photos
+  of honeysuckle in leaf, which run later, give 22, 14 and 5. At 42°N the photo interval includes zero.
+  Bloodroot's share lost is 34 % (19–48) by photos and 62 % (43–76) by marked plants.
+- **Photos of both plants** were comparable in only 12 springs at 4 cities (median 30 days, interval −7 to
+  31), too few to choose between the two.
+- **A rule added after seeing the data:** dates more than 3 robust standard deviations from a species' usual
+  date for its latitude are dropped, for every species. It removed 5 of 304 honeysuckle leaf dates, three of
+  them from June. Before it, honeysuckle was first in 33 of 34 comparisons; after it, 32 of 32.
+- **Warm springs: inconclusive.** Honeysuckle's response can't be told from the maples' whether warmth is
+  measured over February–April or March–April, and for half of the flowers the answer changes with the window.
+- Elevation does not explain the long southern head start: keeping only trees within 100 m of the
+  honeysuckle's elevation leaves it unchanged (48, 31 and 15 days).
+
 ## Caveats
 
 - Sample sizes are small (10–58 site-years); several stages span few seasons.

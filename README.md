@@ -101,6 +101,14 @@ California and the inland Northwest are held back: see VALIDATION.md.
 `examples/forecast_species.py` lists the species in the forecast, with the area each was
 tested in and the text on its page.
 
+## Honeysuckle and spring wildflowers
+
+Amur honeysuckle leafed out before nearby red and sugar maples in all 32 same-spring comparisons (12
+places, a median of 26 days ahead, 95 % interval 11 to 37), while woodland wildflowers are in bloom. The
+[study page](https://nielsjorgensen.github.io/phenocast/honeysuckle-wildflowers.html) shows what that means
+for eight wildflowers, city by city, and what the data can't show. `examples/mismatch_data.py`,
+`mismatch_leaf_model.py` and `mismatch_study.py` reproduce it; see [VALIDATION.md](VALIDATION.md).
+
 ## Keeping score
 
 Each day's forecast is added to the

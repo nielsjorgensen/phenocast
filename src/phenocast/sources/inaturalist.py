@@ -42,6 +42,7 @@ ANNOTATIONS: dict[str, tuple[int, int]] = {
     "flower_buds": (12, 15),
     "breaking_leaf_buds": (36, 37),
     "green_leaves": (36, 38),
+    "green_leaves": (36, 38),
     "colored_leaves": (36, 39),
 }
 

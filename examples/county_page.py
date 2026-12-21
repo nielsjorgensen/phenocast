@@ -15,6 +15,7 @@ import pandas as pd
 
 from forecast_page import DATA, STATUS_TEXT
 from forecast_species import SPECIES, ForecastSpecies
+from mismatch_page import FILE as STUDY
 
 DEFAULT = "55025"
 FILE = "index.html"  # the site's front page
@@ -82,6 +83,7 @@ h1{{font-size:30px;line-height:1.15;margin:0 0 14px;letter-spacing:-.01em}}h2{{f
 .row summary b::after{{content:"";display:inline-block;width:6px;height:6px;margin:0 0 3px 8px;border:solid var(--ink2);border-width:0 1.5px 1.5px 0;transform:rotate(-45deg)}}.row[open] summary b::after{{transform:rotate(45deg)}}
 .none{{color:var(--ink2);font-size:14px;margin:16px 0 0;border-top:1px solid var(--line);padding-top:12px}}
 svg.map{{width:100%;height:auto;display:block}}.c{{fill:var(--land);stroke:var(--bg);stroke-width:.6;cursor:pointer}}.c.out{{fill:var(--out);cursor:default}}.c:not(.out):hover{{fill:var(--band2)}}.c.sel{{fill:var(--accent)}}.stb{{fill:none;stroke:var(--ink2);stroke-width:1.2;pointer-events:none}}.stl{{font-size:26px;font-weight:600;fill:var(--ink);text-anchor:middle;pointer-events:none;opacity:.75}}
+.study{{margin:34px 0 0;padding:12px 14px;background:var(--panel);border-radius:8px}}
 footer{{color:var(--ink2);font-size:12.5px;margin-top:36px;border-top:1px solid var(--line);padding-top:12px}}
 @media (max-width:860px){{.grid{{grid-template-columns:1fr}}}}
 @media (max-width:560px){{.row summary{{grid-template-columns:1fr;gap:6px}}.ax{{margin-left:0}}.do{{padding-left:0}}h1{{font-size:26px}}.g,.td{{top:0;bottom:0}}}}
@@ -97,6 +99,7 @@ footer{{color:var(--ink2);font-size:12.5px;margin-top:36px;border-top:1px solid 
 </section>
 <aside><svg class="map" viewBox="{shapes['viewBox']}" role="img" aria-label="Map of counties to choose from; the search box above does the same">{counties}{states}{names}</svg>
 <p class="note">Click a county or search for it. Grey counties have no forecast: our models haven't been tested there. On the Northwest coast we forecast single places for St. John's wort; find them by searching for a county.</p></aside></div>
+<p class="study"><b>Study:</b> <a href="{STUDY}">Amur honeysuckle leafs out weeks before the maples, while spring wildflowers are in bloom</a></p>
 <footer>Dates are for the earliest plants; a typical plant opens a few days later. How each forecast is made and how well it did in testing is on its own page.
 Forecast by phenocast, {today:%-d %B %Y}.{repo} Observations: iNaturalist and USA-NPN Nature's Notebook. Weather: Open-Meteo.com (CC&nbsp;BY&nbsp;4.0) and Daymet V4&nbsp;R1, ORNL&nbsp;DAAC (doi:10.3334/ORNLDAAC/2129). Boundaries: U.S. Census Bureau; Statistics Canada (Open Government Licence – Canada). Not a substitute for local scouting.</footer>
 </main><script>
