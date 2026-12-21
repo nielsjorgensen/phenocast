@@ -12,7 +12,7 @@ pytest.importorskip("yaml")
 from forecast_page import render_page  # noqa: E402
 from forecast_species import ALL_SPECIES, SPECIES  # noqa: E402
 
-IDS = [s.key for s in ALL_SPECIES]
+IDS = [s.slug for s in ALL_SPECIES]
 
 
 @pytest.mark.parametrize("sp", ALL_SPECIES, ids=IDS)
@@ -49,10 +49,10 @@ def test_page_is_about_its_own_species(sp):
     if sp.points:
         assert html.count('class="c dot') == 2 and "400 ft" in html and "counties" not in html.split("<script>")[1].split("</style>")[1].replace('id="counties"', "").replace('list="counties"', "")
     for other in ALL_SPECIES:
-        if other is not sp:
+        if other.key != sp.key:
             assert f"When will {other.name}" not in html
 
 
 def test_drafts_stay_off_the_public_page():
     assert all(s.published for s in SPECIES)
-    assert not next(s for s in ALL_SPECIES if s.key == "st_johns_wort").published
+    assert not next(s for s in ALL_SPECIES if s.slug == "st-johns-wort-west").published

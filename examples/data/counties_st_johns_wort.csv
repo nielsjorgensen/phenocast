@@ -1,45 +1,6 @@
 state,geoid,name,lat,lon,recorded,first_year,elev_ft,seen
-CA,P000,Monterey County,36.6404,-121.7415,1,,420,26
-CA,P001,Santa Cruz County,36.9934,-122.0967,1,,570,11
-CA,P002,Santa Clara County,37.1769,-122.013,1,,1250,43
-CA,P003,Santa Clara County,37.2296,-122.0702,1,,1940,69
-CA,P004,Santa Clara County,37.3121,-121.6576,1,,2570,10
-CA,P005,San Mateo County,37.3955,-122.2561,1,,690,18
-CA,P006,Mariposa County,37.7406,-119.5721,1,,3980,20
-CA,P007,Contra Costa County,37.8193,-122.1658,1,,1090,12
-CA,P008,Contra Costa County,37.956,-121.8825,1,,1010,10
-CA,P009,Marin County,38.0985,-122.5356,1,,50,18
-CA,P010,Solano County,38.1563,-122.1277,1,,190,23
-CA,P011,Sonoma County,38.4379,-122.5144,1,,1370,19
-CA,P012,Sonoma County,38.4408,-122.6473,1,,370,110
-CA,P013,Solano County,38.5063,-122.0972,1,,590,13
-CA,P014,Sonoma County,38.5141,-122.8605,1,,150,43
-CA,P015,Sonoma County,38.5738,-122.6939,1,,1230,70
-CA,P016,El Dorado County,38.5984,-121.0202,1,,520,14
-CA,P017,El Dorado County,38.6088,-120.452,1,,4850,13
-CA,P018,Sacramento County,38.6168,-121.3075,1,,120,177
-CA,P019,El Dorado County,38.7163,-120.5603,1,,3500,28
-CA,P020,El Dorado County,38.8073,-120.9833,1,,930,61
-CA,P021,El Dorado County,38.9185,-120.0067,1,,6290,16
-CA,P022,Nevada County,39.0542,-121.0972,1,,1450,12
-CA,P023,Placer County,39.0687,-120.9812,1,,2030,20
-CA,P024,Nevada County,39.1108,-121.2744,1,,440,19
-CA,P025,Lake County,39.1182,-122.9007,1,,1330,9
-CA,P026,Nevada County,39.2082,-121.0388,1,,2760,37
-CA,P027,Nevada County,39.3171,-120.6573,1,,4510,13
-CA,P028,Nevada County,39.3232,-120.2239,1,,5940,22
-CA,P029,Sierra County,39.6139,-120.6016,1,,5460,13
-CA,P030,Butte County,39.7731,-121.7768,1,,320,40
-CA,P031,Butte County,39.8006,-121.7216,1,,1440,8
-CA,P032,Humboldt County,40.13,-123.8279,1,,550,21
-CA,P033,Shasta County,40.4721,-122.2682,1,,400,12
-CA,P034,Shasta County,40.5866,-122.5075,1,,970,30
-CA,P035,Humboldt County,40.8569,-124.0895,1,,10,24
-CA,P036,Shasta County,41.0109,-121.6527,1,,2970,11
-CA,P037,Siskiyou County,41.2944,-122.3259,1,,3470,28
 OR,P038,Jackson County,42.4648,-122.9168,1,,1460,17
 OR,P039,Douglas County,43.1788,-122.1333,1,,5440,11
-ID,P040,Ada County,43.5981,-116.1753,1,,2830,25
 OR,P041,Lane County,44.0606,-123.1058,1,,420,79
 OR,P042,Linn County,44.2769,-122.1363,1,,4820,16
 OR,P043,Jefferson County,44.4082,-121.7545,1,,3800,13
@@ -49,33 +10,23 @@ OR,P046,Yamhill County,45.2867,-123.1201,1,,430,27
 OR,P047,Clackamas County,45.3026,-121.7763,1,,3680,21
 OR,P048,Clackamas County,45.3896,-122.6216,1,,60,106
 OR,P049,Washington County,45.5002,-122.9892,1,,150,25
-OR,P050,Umatilla County,45.5401,-118.4618,1,,3810,8
 OR,P051,Multnomah County,45.5438,-122.3842,1,,70,32
 OR,P052,Multnomah County,45.5769,-122.1158,1,,10,50
 OR,P053,Multnomah County,45.6123,-122.7039,1,,20,237
 OR,P054,Multnomah County,45.6252,-121.9524,1,,610,21
-OR,P055,Umatilla County,45.6972,-118.0865,1,,4970,13
 OR,P056,Hood River County,45.7135,-121.5085,1,,80,23
 WA,P057,Clark County,45.8142,-122.7256,1,,140,25
 WA,P058,Skamania County,46.2762,-122.2149,1,,3940,17
 WA,P059,Cowlitz County,46.2846,-122.2662,1,,2500,29
 WA,P060,Lewis County,46.6114,-121.668,1,,1100,12
 WA,P061,Thurston County,46.9044,-123.0486,1,,240,49
-WA,P062,Grant County,46.9998,-119.9905,1,,590,8
 WA,P063,Grays Harbor County,47.0249,-123.3683,1,,140,11
 WA,P064,Thurston County,47.0804,-122.7143,1,,10,107
 WA,P065,Pierce County,47.2007,-122.2907,1,,40,47
 WA,P066,King County,47.3343,-122.0248,1,,550,22
-WA,P067,Kittitas County,47.3979,-121.3801,1,,2530,25
-WA,P068,Spokane County,47.4145,-117.5387,1,,2270,14
-MT,P069,Lake County,47.4425,-114.1036,1,,3020,13
 WA,P070,King County,47.5016,-122.2175,1,,50,246
 WA,P071,King County,47.5281,-121.7942,1,,530,32
 WA,P072,Kitsap County,47.5729,-122.7258,1,,560,31
-WA,P073,Chelan County,47.5808,-120.6672,1,,1140,8
-ID,P074,Kootenai County,47.667,-116.7729,1,,2200,19
-WA,P075,Spokane County,47.671,-117.4108,1,,1910,51
-WA,P076,Spokane County,47.6752,-117.1235,1,,2050,15
 WA,P077,King County,47.6974,-122.2112,1,,40,100
 WA,P078,Snohomish County,47.9906,-122.1804,1,,10,36
 WA,P079,Jefferson County,48.1018,-122.6937,1,,10,22
@@ -84,35 +35,22 @@ WA,P081,Skagit County,48.4071,-122.6447,1,,90,28
 WA,P082,San Juan County,48.465,-123.0071,1,,60,21
 BC,P083,Capital (Regional district),48.4793,-123.3962,1,,120,146
 BC,P084,Capital (Regional district),48.5283,-123.529,1,,1100,30
-WA,P085,Whatcom County,48.7032,-121.0987,1,,1320,11
 WA,P086,Whatcom County,48.7207,-122.4934,1,,100,56
 BC,P087,Cowichan Valley (Regional district),48.7551,-123.642,1,,10,21
 BC,P088,Cowichan Valley (Regional district),48.7774,-123.9269,1,,440,55
 BC,P089,Greater Vancouver (Regional district),49.0239,-123.091,1,,10,27
-BC,P090,Kootenay Boundary (Regional district),49.0432,-118.2103,1,,1570,25
 BC,P091,Fraser Valley (Regional district),49.0695,-122.3052,1,,40,22
-BC,P092,Okanagan-Similkameen (Regional district),49.0726,-120.7721,1,,4950,10
-BC,P093,Okanagan-Similkameen (Regional district),49.0737,-120.7782,1,,4360,15
 BC,P094,Fraser Valley (Regional district),49.097,-122.0054,1,,60,87
 BC,P095,Greater Vancouver (Regional district),49.1748,-122.6083,1,,70,82
-BC,P096,Kootenay Boundary (Regional district),49.1931,-118.9694,1,,2150,13
 BC,P097,Nanaimo (Regional district),49.2029,-123.9683,1,,160,77
-BC,P098,Fraser Valley (Regional district),49.2079,-121.0797,1,,2130,19
 BC,P099,Greater Vancouver (Regional district),49.2186,-122.906,1,,170,199
 BC,P100,Greater Vancouver (Regional district),49.2195,-123.2125,1,,20,299
-BC,P101,East Kootenay (Regional district),49.2509,-115.2317,1,,2640,22
 BC,P102,Greater Vancouver (Regional district),49.2821,-122.8984,1,,850,14
 BC,P103,Alberni-Clayoquot (Regional district),49.2905,-124.9281,1,,110,34
 BC,P104,Fraser Valley (Regional district),49.3053,-121.783,1,,70,19
 BC,P105,Nanaimo (Regional district),49.325,-124.295,1,,10,19
-BC,P106,Fraser Valley (Regional district),49.3792,-121.3702,1,,680,8
 BC,P107,Greater Vancouver (Regional district),49.3977,-123.2041,1,,3430,30
 BC,P108,Sunshine Coast (Regional district),49.4729,-123.7145,1,,620,11
 BC,P109,Comox Valley (Regional district),49.6372,-125.0307,1,,480,32
 BC,P110,Squamish-Lillooet (Regional district),49.708,-123.1632,1,,20,32
-BC,P111,Central Okanagan (Regional district),49.774,-119.5229,1,,2710,10
-BC,P112,Central Okanagan (Regional district),49.8405,-119.3637,1,,1860,21
-BC,P113,Central Okanagan (Regional district),49.8795,-119.4011,1,,1350,61
 BC,P114,Squamish-Lillooet (Regional district),50.1204,-122.9554,1,,2140,17
-BC,P115,North Okanagan (Regional district),50.2029,-119.2688,1,,1520,31
-BC,P116,North Okanagan (Regional district),50.2054,-119.2467,1,,2170,41

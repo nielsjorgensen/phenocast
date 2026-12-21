@@ -138,16 +138,19 @@ def render_page(
     view = shapes["viewBox"]
     if sp.points:  # zoom to the places covered; land first, then a dot for each place
         xs, ys = zip(*(p for g, p in shapes["points"][sp.key].items() if g in data))
-        view = f"{min(xs) - 45:.0f} {max(min(ys) - 45, -4):.0f} {max(xs) - min(xs) + 90:.0f} {max(ys) - max(min(ys) - 45, -4) + 40:.0f}"
+        top, tall = max(min(ys) - 15, -4), max(ys) - max(min(ys) - 15, -4) + 18
+        wide = max(max(xs) - min(xs) + 60, 0.95 * tall)  # never a tall sliver
+        view = f"{min(max(min(xs) - 25, 0), 724 - wide):.0f} {top:.0f} {wide:.0f} {tall:.0f}"
+        size = wide / 100  # dots and labels keep their size on screen whatever the zoom
         county_paths += [f'<path class="land" d="{d}"/>' for d in shapes["states"].values()]
-        county_paths += [f'<circle class="c dot b{data[g]["b"]}" data-g="{g}" cx="{x}" cy="{y}" r="4.6"/>'
+        county_paths += [f'<circle class="c dot b{data[g]["b"]}" data-g="{g}" cx="{x}" cy="{y}" r="{size:.2f}"/>'
                          for g, (x, y) in shapes["points"][sp.key].items() if g in data]
     for geoid, c in shapes.get("counties", {}).items():
         cls = f"c b{data[geoid]['b']}" if geoid in data else "c out"
         county_paths.append(f'<path class="{cls}" data-g="{geoid}" d="{c["d"]}"/>')
     state_paths = "".join(f'<path class="stb" d="{d}"/>' for d in shapes["states"].values())
     vx, vy, vw, vh = (float(v) for v in view.split())
-    labels = "".join(f'<text class="stl" x="{x}" y="{y}">{st}</text>' for st, (x, y) in shapes["labels"].items()
+    labels = "".join(f'<text class="stl" x="{x}" y="{y}"{f" style=font-size:{size * 3:.1f}px" if sp.points else ""}>{st}</text>' for st, (x, y) in shapes["labels"].items()
                      if not sp.points or (vx + 15 < x < vx + vw - 15 and vy + 15 < y < vy + vh - 5))
     outside = {g: {"n": c["name"], "s": c["state"]} for g, c in shapes.get("counties", {}).items() if g not in data}
 
@@ -191,7 +194,7 @@ def render_page(
     how_warmth = sp.how_warmth.format(threshold=threshold, start=count_from_txt)
     # the front page is index.html; every other species has its own page
     nav = "".join(f'<a href="{site_root}{"index" if i == 0 else o.slug}.html"'
-                  f'{" aria-current=page" if o.key == sp.key else ""}>{html.escape(o.event.common_name)}</a>'
+                  f'{" aria-current=page" if o.slug == sp.slug else ""}>{html.escape(o.event.common_name)}{"" if o.published else " (draft)"}</a>'
                   for i, o in enumerate(species))
 
     return f"""<!DOCTYPE html>
@@ -230,7 +233,7 @@ nav.species a:hover{{color:var(--ink)}} nav.species a[aria-current]{{color:var(-
 nav.species a:focus-visible{{outline:2px solid var(--accent);outline-offset:2px}}
 svg.map{{width:100%;height:auto;display:block}}
 .c{{stroke:var(--surface);stroke-width:.6;cursor:pointer}} .c.out{{fill:var(--out);cursor:default}}
-.land{{fill:var(--out);stroke:none}} .c.dot{{stroke-width:1}} .c.dot.sel{{stroke-width:2.4}} svg.pts .stl{{font-size:15px;stroke-width:2.5px;fill:var(--ink2)}} svg.pts .stb{{stroke-width:.7}}
+.land{{fill:var(--out);stroke:none}} .c.dot{{stroke-width:1.4}} .c.dot.sel{{stroke-width:3}} svg.pts *{{vector-effect:non-scaling-stroke}} svg.pts .stl{{fill:var(--ink2);stroke:none}} svg.pts .stb{{stroke-width:1}}
 .c:not(.out):hover{{stroke:var(--ink);stroke-width:1.4}}
 .c.sel{{stroke:var(--sel);stroke-width:3}}
 .stb{{fill:none;stroke:var(--stb);stroke-width:1.3;stroke-linejoin:round;pointer-events:none;opacity:.8}}

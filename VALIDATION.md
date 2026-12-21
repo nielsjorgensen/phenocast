@@ -618,6 +618,8 @@ past springs) and its 10–90 % range must hold at least 70 % of dates.
   error of about ±12–14 days would have been needed. The inland Northwest has too few places to judge.
 - **This reverses the earlier regional picture**, where the gain was largest in California. One warm
   spring cannot settle which is typical.
+- **Published:** the 55 Northwest coast places only. The rest stays a local draft, to be tested again on
+  spring 2027.
 - The replay used the actual next 15 days as its weather forecast, so a real one would do slightly worse.
 
 

@@ -1,5 +1,5 @@
 #!/bin/sh
-# Daily first-flowering forecasts (garlic mustard, Morrow's honeysuckle) for every in-range county.
+# Daily first-flowering forecasts for every published species (examples/forecast_species.py).
 # Writes examples/output/live/<date>/, and index.html plus one page per further species beside it.
 # usage: scripts/daily_forecast.sh [output dir]
 set -eu

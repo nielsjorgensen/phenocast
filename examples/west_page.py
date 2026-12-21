@@ -47,10 +47,10 @@ def outlines(us: Path, ca: Path) -> dict:
     clip = box(-128, 48.9, -109.5, 51.5)
     for i, rec in enumerate(r.iterRecords()):
         if rec["PRUID"] in ("59", "48"):
-            g = transform(to_ll, shape(r.shape(i).__geo_interface__).simplify(1500)).buffer(0).intersection(clip)
+            g = transform(to_ll, shape(r.shape(i).__geo_interface__).simplify(500)).buffer(0).intersection(clip)
             if not g.is_empty:
                 parts.setdefault({"59": "BC", "48": "AB"}[rec["PRUID"]], []).append(transform(PROJ.transform, g))
-    geoms = {k: unary_union([g.buffer(50) for g in v]).simplify(2500) for k, v in parts.items()}
+    geoms = {k: unary_union([g.buffer(50) for g in v]).simplify(700) for k, v in parts.items()}
     x0, y0, x1, y1 = unary_union(list(geoms.values())).bounds
     k = WIDTH / (x1 - x0)
     out = {"x0": x0, "y1": y1, "k": k, "h": round((y1 - y0) * k, 1),

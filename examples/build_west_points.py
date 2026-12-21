@@ -5,8 +5,9 @@ weeds are. Points here are built like west_fit.py's sites, from the species' own
 (2017-2025) but closer together: within RADIUS_KM of a dense spot and BAND_M of its elevation, at
 least MIN_SEEN sightings. Only regions, latitudes and elevations the threshold was tested in are kept.
 
-Writes examples/data/counties_<species>.csv (the forecast's place list: state, geoid, name, lat, lon,
-recorded, first_year, plus elev_ft and seen) and examples/data/map_shapes_west.json.
+Writes examples/data/counties_<species>_west.csv (every tested region, for the draft) and
+counties_<species>.csv (the regions published), the forecast's place list: state, geoid, name, lat, lon,
+recorded, first_year, plus elev_ft and seen; and examples/data/map_shapes_west.json.
 
 Run:  cd examples && ../.venv/bin/python build_west_points.py <cb_2024_us_county_500k.shp> <lcd_000b21a_e.shp>
 """
@@ -25,12 +26,13 @@ from shapely.ops import transform
 from shapely.strtree import STRtree
 
 import west_fit as wf
-from forecast_species import DATA, ST_JOHNS_WORT
+from forecast_species import ST_JOHNS_WORT, ST_JOHNS_WORT_WEST, DATA
 from west_data import OUT
 from west_page import PROJ, WIDTH, outlines
 
 RADIUS_KM, BAND_M, MIN_SEEN = 20.0, 150.0, 8
 REGIONS = ("California", "Inland Northwest", "Northwest coast")  # the Rockies had 12 site-years and ran late
+PUBLIC = ("Northwest coast",)  # the only region that clearly held up on spring 2026
 STATES = {"06": "CA", "41": "OR", "53": "WA", "16": "ID", "32": "NV", "30": "MT"}
 
 
@@ -69,7 +71,10 @@ def main(us: Path, ca: Path):
         rows.append({"state": st, "geoid": f"P{i:03d}", "name": name, "lat": p.lat, "lon": p.lon, "recorded": 1, "first_year": pd.NA,
                      "elev_ft": int(round(p.elev * 3.281, -1)), "seen": p.pool})
     out = pd.DataFrame(rows)
-    out.to_csv(DATA / f"counties_{key}.csv", index=False)
+    out.to_csv(ST_JOHNS_WORT_WEST.counties_file, index=False)
+    public = out[[wf.region(a, b) in PUBLIC for a, b in zip(out.lat, out.lon)]]  # same ids in both lists
+    public.to_csv(ST_JOHNS_WORT.counties_file, index=False)
+    print(f"{len(public)} of them published")
     geo = outlines(us, ca)
     xy = {r.geoid: [round((x - geo["x0"]) * geo["k"], 1), round((geo["y1"] - y) * geo["k"], 1)]
           for r in out.itertuples() for x, y in [PROJ.transform(r.lon, r.lat)]}

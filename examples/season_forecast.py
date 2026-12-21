@@ -203,7 +203,7 @@ def live(season: int | None = None, out_dir: Path | None = None, today: pd.Times
     results = {}
     for i, sp in enumerate(species):
         out, note = _forecast_species(sp, weather, season, today)
-        results[sp.key] = out
+        results[sp.slug] = out
         run_name, names = ("forecast", ("latest", "index")) if i == 0 else (sp.slug, (sp.slug,))
         out.to_csv(run_dir / f"{run_name}.csv", index=False)
         (run_dir / f"{run_name}.html").write_text(render_page(sp, out, season, today, note, site_root="../", species=species))
