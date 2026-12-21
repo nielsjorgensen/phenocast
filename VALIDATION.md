@@ -698,6 +698,35 @@ Maynard-Bean et al. (2020, *Biological Invasions*). The comparison with wildflow
 - Elevation does not explain the long southern head start: keeping only trees within 100 m of the
   honeysuckle's elevation leaves it unchanged (48, 31 and 15 days).
 
+## Stages for action, and two western species, that did not pass (2026-12-22)
+
+Pass marks, set before scoring and the same as for earlier species: an error on unseen years and
+regions below both the site's usual date and a latitude line, at least 30 site-years over 5 or more
+seasons, and 10–90 % ranges that can be set to hold about 80 %; in the West also an error of 10 days or
+less. Nothing below passed, so nothing was added to the forecast. `examples/stage_checks.py` reruns these.
+
+- **Garlic mustard seed set.** Nature's Notebook, 2009–2025 (iNaturalist fruit tags are too rare: 9
+  photos around Madison in nine years). First pods: 38 site-years, misses by 18.6 days on unseen years
+  against 23.2 for the usual date, but only 18.7 against 20.3 for a latitude line on unseen regions.
+  Ripe fruit: 35 site-years, 22.0 days against 20.4 for the usual date, so it fails. On the same plants
+  ripe fruit follows first flower by a median 56 days with an SD of 24, too loose to add to the
+  flowering forecast. The flowering forecast already gives the date that matters for control: cut or
+  pull before the earliest plants flower, and bag plants pulled after that.
+- **Shrub fruit.** Ripe-fruit records are too few for Morrow's (21 plant-years), Tatarian (8) and autumn
+  olive (2). Amur honeysuckle has 35, ripening in late September, when warmth explains little.
+- **Leaf-out as a control window.** The honeysuckle model failed in the wildflower study (no better than
+  a latitude line); common buckthorn has 2 site-years of photos.
+- **Scotch broom and yellow star-thistle with chill and rain.** Within a site, onsets swing by an SD of
+  17 days (broom, 146 site-years) and 27 days (star-thistle, 70). Spring warmth, winter chill and rain
+  explain 9 % and 15 % of that, fitted on the same data, so no model built on them could approach the
+  10-day mark. The signs are sensible (broom earlier after warm February–Aprils, star-thistle later
+  after wet springs), but most of the swing is in the photos, not the weather. Nature's Notebook has 24
+  and 5 well-dated flowering records, too few to help.
+- **Cheatgrass**, for fire season: drying as its seed ripens is the stage that matters. Nature's
+  Notebook has 48 well-dated ripe-fruit records at 13 sites; iNaturalist has about 30 photos a year
+  around Boise, Salt Lake City and Reno, almost none tagged with a stage. Its colour stages (green,
+  purple, straw) are plain in photos, so labelling photos is the likely way forward.
+
 ## Caveats
 
 - Sample sizes are small (10–58 site-years); several stages span few seasons.

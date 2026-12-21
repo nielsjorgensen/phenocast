@@ -48,8 +48,8 @@ def _fetch(params: dict, timeout: float) -> str:
     return response.text
 
 
-def parse(text: str) -> pd.DataFrame:
-    """Parse a single-pixel CSV response into columns date, tmin, tmax (°C)."""
+def parse(text: str, columns: tuple[str, ...] = ("tmin", "tmax")) -> pd.DataFrame:
+    """Parse a single-pixel CSV response into a date column and ``columns`` (temperatures in °C, rain in mm/day)."""
     lines = text.splitlines()
     try:
         start = next(i for i, line in enumerate(lines) if line.startswith("year,yday"))
@@ -58,7 +58,7 @@ def parse(text: str) -> pd.DataFrame:
     df = pd.read_csv(io.StringIO("\n".join(lines[start:])))
     df.columns = [c.split(" (")[0].strip() for c in df.columns]
     df["date"] = pd.to_datetime(df["year"].astype(str) + "-01-01") + pd.to_timedelta(df["yday"] - 1, unit="D")
-    return df[["date", "tmin", "tmax"]]
+    return df[["date", *columns]]
 
 
 def fetch_point(
@@ -100,3 +100,25 @@ def fetch_point(
     ds.attrs.update(source="Daymet V4 R1 single-pixel", citation=CITATION, latitude=lat, longitude=lon,
                     request_url=API_URL, request_params=params, cache_file=None if file is None else str(file))
     return ds
+
+
+def fetch_precip(lat: float, lon: float, start_year: int, end_year: int, *, cache_dir=None, timeout: float = 120.0) -> pd.Series:
+    """Daily precipitation (mm) for whole years at a point, indexed by date."""
+    params = {"lat": round(lat, 4), "lon": round(lon, 4), "vars": "prcp",
+              "start": f"{start_year}-01-01", "end": f"{end_year}-12-31"}
+    file = None
+    if cache_dir is not None:
+        key = hashlib.sha1(repr(sorted(params.items())).encode()).hexdigest()[:16]
+        file = Path(cache_dir) / f"daymet_{key}.csv"
+    if file is not None and file.exists():
+        text = file.read_text()
+    else:
+        text = _fetch(params, timeout)
+        if file is not None:
+            file.parent.mkdir(parents=True, exist_ok=True)
+            file.write_text(text)
+    df = parse(text, ("prcp",))
+    missing = sorted(set(range(start_year, end_year + 1)) - set(df["date"].dt.year))
+    if missing:
+        raise ValueError(f"Daymet has no data for {missing}")
+    return df.set_index("date")["prcp"].rename("prcp_mm")

@@ -48,3 +48,13 @@ def test_unreleased_year_is_an_error_not_a_silent_substitute(monkeypatch):
     monkeypatch.setattr(daymet, "_fetch", lambda params, timeout: response([2025]))
     with pytest.raises(ValueError, match="no data for \\[2026\\]"):
         daymet.fetch_point(43.07, -89.40, 2026, 2026)
+
+
+def test_fetch_precip_caches(monkeypatch, tmp_path):
+    body = "year,yday,prcp (mm/day)\n2024,1,2.5\n2024,2,0.0\n"
+    calls = []
+    monkeypatch.setattr(daymet, "_fetch", lambda params, timeout: calls.append(params) or body)
+    for _ in range(2):
+        p = daymet.fetch_precip(43.07, -89.40, 2024, 2024, cache_dir=tmp_path)
+    assert len(calls) == 1 and calls[0]["vars"] == "prcp" and p.tolist() == [2.5, 0.0]
+
