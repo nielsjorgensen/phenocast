@@ -13,9 +13,9 @@ For each county (Census interior point; examples/data/counties_<species>.csv):
    "8 years in 10" ranges hold about 8 in 10 outcomes (range_fit.forecast_skill).
 Before a species' count starts, its page is an outlook from past years.
 
-Writes, for the first species, <out>/<date>/forecast.csv and forecast.html, copied to
-<out>/latest.csv, latest.html and index.html; for the others <out>/<date>/<slug>.csv and
-.html, copied to <out>/. The season's weather is <out>/<date>/season_weather.csv.gz.
+Writes <out>/index.html, the front page: every species for one county (county_page.py). Each
+species gets <out>/<slug>.html and .csv, with dated copies in <out>/<date>/ (the first species is
+forecast.* there, and also latest.* in <out>). The season's weather is <out>/<date>/season_weather.csv.gz.
 
 Run:  cd examples && ../.venv/bin/python season_forecast.py live [--season YYYY] [--out DIR] [--drafts]
 --drafts adds the species not yet published (forecast_species.py), for a local look.
@@ -204,19 +204,23 @@ def live(season: int | None = None, out_dir: Path | None = None, today: pd.Times
     for i, sp in enumerate(species):
         out, note = _forecast_species(sp, weather, season, today)
         results[sp.slug] = out
-        run_name, names = ("forecast", ("latest", "index")) if i == 0 else (sp.slug, (sp.slug,))
+        run_name, names = ("forecast", (sp.slug, "latest")) if i == 0 else (sp.slug, (sp.slug,))
         out.to_csv(run_dir / f"{run_name}.csv", index=False)
         (run_dir / f"{run_name}.html").write_text(render_page(sp, out, season, today, note, site_root="../", species=species))
         page = render_page(sp, out, season, today, note, species=species)
         for name in names:
             (out_dir / f"{name}.html").write_text(page)
-        out.to_csv(out_dir / f"{names[0]}.csv", index=False)
+        for name in names:  # latest.*: the first species under its older name
+            out.to_csv(out_dir / f"{name}.csv", index=False)
         print(f"\n{sp.key}, season {season}: {note}; {len(out)} counties")
         print(f"  median date {out['median'].min():%d %b} to {out['median'].max():%d %b}; status: "
               + ", ".join(f"{k} {v}" for k, v in out.status.value_counts().items()))
         for k in [k for k in _DAYMET if k[0] == sp.key]:
             del _DAYMET[k]  # free memory before the next species
-    print(f"  wrote {run_dir} and {out_dir / 'latest.html'}")
+    from county_page import FILE, render_county_page
+
+    (out_dir / FILE).write_text(render_county_page(results, season=season, today=today, repo_url=_repo_url(), species=species))
+    print(f"  wrote {run_dir}, {out_dir / 'latest.html'} and {FILE}")
     return results
 
 

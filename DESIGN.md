@@ -131,6 +131,7 @@ examples/
   archive_forecast.py       # adds each day's published dates to the forecast-archive branch, for scoring later
   season_forecast.py        # live daily county forecasts, one weather fetch shared by all species
   forecast_species.py       # species in the public forecast: model, tested area, page text
+  county_page.py            # the front page: every species for one county, in flowering order
   forecast_page.py          # the public page (map, county card, timeline, method), self-contained HTML
   build_map_shapes.py       # one-off: Census county outlines -> data/map_shapes.json (needs [maps] extra)
   build_counties.py         # one-off: counties in the fitted span + registry records -> data/
@@ -182,6 +183,7 @@ thresholds against real observations):
 - [x] Morrow's honeysuckle in the live forecast (2026-12-21)
 - [x] Tatarian and Amur honeysuckle, autumn olive and yellow flag iris in the live forecast, after a test on spring 2026 (2026-12-21)
 - [x] St. John's wort on the Northwest coast, the first western forecast (2026-12-21)
+- [x] County page as the site's front page (2026-12-21)
 - [ ] Score the 2027 season from the daily record (forecast-archive branch, from 2026-12-21)
 - [ ] The rest of the West: California and the inland Northwest are a local draft, to be tested again on spring 2027
 - [ ] Soil-temperature model for Japanese beetle; "first reported" thresholds

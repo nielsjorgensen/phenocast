@@ -180,7 +180,7 @@ def render_page(
     payload = json.dumps({
         "c": data, "o": outside, "tl": tl, "y0": f"{season}-01-01", "today": doy(today),
         "ax": [doy(ax0), doy(ax1)], "cax": [int(df["p10"].map(doy).min()) - 6, int(df["p90"].map(doy).max()) + 6],
-        "status": STATUS_TEXT, "def": default, "name": sp.name, "kd": key_labels, "mg": sp.manage, "u": units, "lab": dict(zip(df["label"].str.lower(), df["geoid"])),
+        "status": STATUS_TEXT, "def": default, "name": sp.name, "kd": key_labels, "mg": sp.manage, "u": units, "root": site_root, "lab": dict(zip(df["label"].str.lower(), df["geoid"])),
     }, separators=(",", ":"))
     repo = (f' Code and validation: <a href="{html.escape(repo_url)}">{html.escape(repo_url.split("//")[-1])}</a>.'
             if repo_url else "")
@@ -192,10 +192,10 @@ def render_page(
  from GBIF and USGS county records and misses plenty of real populations; there are no county records for Canada yet.
  Ontario and Quebec are shown by Statistics Canada census division."""
     how_warmth = sp.how_warmth.format(threshold=threshold, start=count_from_txt)
-    # the front page is index.html; every other species has its own page
-    nav = "".join(f'<a href="{site_root}{"index" if i == 0 else o.slug}.html"'
-                  f'{" aria-current=page" if o.slug == sp.slug else ""}>{html.escape(o.event.common_name)}{"" if o.published else " (draft)"}</a>'
-                  for i, o in enumerate(species))
+    # index.html is the county page (county_page.py); every species has its own page
+    nav = f'<a href="{site_root}index.html">Your county</a>' + "".join(
+        f'<a href="{site_root}{o.slug}.html"{" aria-current=page" if o.slug == sp.slug else ""}>{html.escape(o.event.common_name)}'
+        f'{"" if o.published else " (draft)"}</a>' for o in species)
 
     return f"""<!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
@@ -227,7 +227,7 @@ h1{{font-size:30px;line-height:1.15;margin:0 0 10px;letter-spacing:-.01em}}
 .theme button{{font:inherit;font-size:12.5px;border:0;background:transparent;color:var(--ink2);padding:3px 10px;border-radius:999px;cursor:pointer}}
 .theme button[aria-pressed=true]{{background:var(--surface);color:var(--ink);box-shadow:0 1px 2px rgba(0,0,0,.12)}}
 .theme button:focus-visible{{outline:2px solid var(--accent);outline-offset:1px}}
-nav.species{{display:flex;flex-wrap:wrap;gap:4px 22px;border-bottom:1px solid var(--line);margin:10px 0 18px}}
+nav.species{{display:flex;flex-wrap:wrap;gap:4px 18px;font-size:14.5px;border-bottom:1px solid var(--line);margin:10px 0 18px}}
 nav.species a{{color:var(--ink2);text-decoration:none;padding:6px 0 8px;margin-bottom:-1px;border-bottom:2px solid transparent}}
 nav.species a:hover{{color:var(--ink)}} nav.species a[aria-current]{{color:var(--ink);font-weight:600;border-color:var(--accent)}}
 nav.species a:focus-visible{{outline:2px solid var(--accent);outline-offset:2px}}
@@ -252,7 +252,7 @@ border-radius:8px;padding:7px 10px;font-size:13px;box-shadow:0 4px 14px rgba(0,0
 .chances div{{background:var(--surface);border-radius:8px;padding:7px 9px;font-size:13px;color:var(--ink2)}}
 .chances b{{display:block;font-size:18px;color:var(--ink)}}
 details{{margin-top:12px}} summary{{cursor:pointer;font-weight:600}}
-.mgmt p{{margin:8px 0 0;font-size:14px}}
+.all{{margin:14px 0 0;font-size:14px}} .mgmt p{{margin:8px 0 0;font-size:14px}}
 .axis text{{font-size:11px;fill:var(--ink2)}} .axis line{{stroke:var(--line)}}
 .band1{{fill:var(--band1)}} .band2{{fill:var(--band2)}} .med{{stroke:var(--accent);stroke-width:3}}
 .today{{stroke:var(--ink2);stroke-width:1.5;stroke-dasharray:3 3}} .todayl{{font-size:11px;fill:var(--ink2)}}
@@ -351,7 +351,7 @@ function card(g){{
     '<p class="big">around '+fmt(m)+'</p><p class="range">8 years in 10 between '+fmt(a)+' and '+fmt(e)+'</p>'+chart+
     '<div class="chances"><div>by '+D.kd[0]+'<b>'+pct(c.p[0])+'</b></div><div>by '+D.kd[1]+'<b>'+pct(c.p[1])+'</b></div><div>by '+D.kd[2]+'<b>'+pct(c.p[2])+'</b></div></div>'+
     '<details class="mgmt"><summary>For land managers</summary>'+
-    D.mg.replaceAll('{{county}}',cn).replaceAll('{{p10}}',fmt(a)).replaceAll('{{median}}',fmt(m))+'</details>';
+    D.mg.replaceAll('{{county}}',cn).replaceAll('{{p10}}',fmt(a)).replaceAll('{{median}}',fmt(m))+'</details><p class="all"><a href="'+D.root+'index.html#'+g+'">All species forecast here</a></p>';
 }}
 const svg=document.querySelector('svg.map');
 svg.addEventListener('mousemove',e=>{{const g=e.target.dataset&&e.target.dataset.g;if(!g){{tip.style.display='none';return}}
@@ -361,7 +361,7 @@ svg.addEventListener('mouseleave',()=>tip.style.display='none');
 svg.addEventListener('click',e=>{{const g=e.target.dataset&&e.target.dataset.g;if(g)card(g)}});
 const idx=D.lab;
 document.getElementById('q').addEventListener('change',e=>{{const g=idx[e.target.value.trim().toLowerCase()];if(g)card(g)}});
-card(D.def);
+const at=location.hash.slice(1);card(D.c[at]?at:D.def);
 // timeline
 (function(){{const s=document.getElementById('tl'),W=1080,H=220,L=44,R=16,T=14,B=30,x0=D.ax[0],x1=D.ax[1];
   const X=v=>L+(v-x0)/(x1-x0)*(W-L-R),Y=p=>T+(1-p)*(H-T-B);let g='<g class="tlgrid">';

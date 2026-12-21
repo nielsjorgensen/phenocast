@@ -1,6 +1,6 @@
 #!/bin/sh
 # Daily first-flowering forecasts for every published species (examples/forecast_species.py).
-# Writes examples/output/live/<date>/, and index.html plus one page per further species beside it.
+# Writes examples/output/live/<date>/, index.html (the county page) and one page per species.
 # usage: scripts/daily_forecast.sh [output dir]
 set -eu
 cd "$(dirname "$0")/.."

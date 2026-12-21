@@ -7,6 +7,7 @@ temperatures, and keeps every threshold's method, base temperature and citation 
 the number.
 
 **Live example:** a daily forecast of when seven invasive plants open their first flowers.
+Pick your county to see them in the order they will flower, with what to do about each.
 Garlic mustard, autumn olive, yellow flag iris and three bush honeysuckles (Amur, Morrow's and
 Tatarian) are mapped across eastern North America, and common St. John's wort on the Northwest
 coast: **https://nielsjorgensen.github.io/phenocast/**
@@ -114,7 +115,7 @@ scripts/daily_forecast.sh
 ```
 
 This writes `examples/output/live/<date>/` (tables, pages and the season's weather) and, in
-`examples/output/live/`, `index.html` plus one self-contained page for each further species.
+`examples/output/live/`, `index.html` (the county page) plus one self-contained page per species.
 
 The first run downloads Daymet history for every place, which takes about 30 minutes.
 Later runs use the cache and request only new days plus the forecast: about 35 batched

@@ -182,6 +182,6 @@ ST_JOHNS_WORT_WEST = replace(
  too few places in the inland Northwest to judge.""")
 
 ALL_SPECIES = (GARLIC_MUSTARD, AUTUMN_OLIVE, AMUR_HONEYSUCKLE, MORROWS_HONEYSUCKLE, TATARIAN_HONEYSUCKLE,
-               YELLOW_FLAG_IRIS, ST_JOHNS_WORT, ST_JOHNS_WORT_WEST)  # the first one is the site's front page
+               YELLOW_FLAG_IRIS, ST_JOHNS_WORT, ST_JOHNS_WORT_WEST)  # the first one is also published as latest.*
 SPECIES = tuple(s for s in ALL_SPECIES if s.published)
 BY_KEY = {s.key: s for s in SPECIES}
