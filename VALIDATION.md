@@ -599,6 +599,28 @@ One place, Humboldt County, California (10 sightings), is 33 days out and domina
 rows. With few sightings the first one is also often later than the true start. The forecast should
 not be published until the untagged 2026 photos (about 3,200) have been labelled and this repeated.
 
+**Repeated with labelled photos.** All 3,278 openly licensed 2026 photos were labelled by a classifier
+trained on 2017–2025 only (precision 0.99, recall 0.92 on 2026's own tags), giving 2,174 usable
+flowering sightings. The pass mark was set before scoring: over at least 15 separate places with 10 or
+more sightings, the 15 April forecast must miss by less than the usual date (the model's median over
+past springs) and its 10–90 % range must hold at least 70 % of dates.
+
+| Region | Places | 15 April forecast, RMSE | In range | 10 June forecast, RMSE | In range | Usual date, RMSE |
+|---|---|---|---|---|---|---|
+| All | 37 | **9.7 d** | **73 %** | 10.8 d | 65 % | **11.8 d** |
+| Northwest coast | 21 | 7.4 d | 86 % | 8.1 d | 81 % | 10.2 d |
+| California | 13 | 12.8 d | 54 % | 13.5 d | 38 % | 14.8 d |
+| Inland Northwest | 3 | 8.2 d | 67 % | 13.5 d | 67 % | 5.4 d |
+
+- **It passes, but only the Northwest coast is convincing.** Resampling places, the gain over the usual
+  date there is 2.8 days (90 % interval 1.6 to 3.8); in California it is 2.0 (−2.7 to 6.2).
+- **California's ranges were too narrow in 2026**, though they held 82 % of dates in 2018–2025. A model
+  error of about ±12–14 days would have been needed. The inland Northwest has too few places to judge.
+- **This reverses the earlier regional picture**, where the gain was largest in California. One warm
+  spring cannot settle which is typical.
+- The replay used the actual next 15 days as its weather forecast, so a real one would do slightly worse.
+
+
 ## Caveats
 
 - Sample sizes are small (10–58 site-years); several stages span few seasons.

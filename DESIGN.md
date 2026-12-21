@@ -179,7 +179,7 @@ thresholds against real observations):
 - [x] Ontario and Quebec: 104 Statistics Canada census divisions added (2026-12-19)
 - [x] Ontario and Quebec county dates for every range-wide threshold (2026-12-20)
 - [x] Morrow's honeysuckle in the live forecast (2026-12-21)
-- [ ] The West: St. John's wort passes (2026-12-21) and has a draft page; test it on 2026 before publishing
+- [ ] The West: St. John's wort passes (2026-12-21) and has a draft page; on unseen 2026 it held up on the Northwest coast but not clearly in California
 - [ ] Soil-temperature model for Japanese beetle; "first reported" thresholds
 - [x] Calibrate ensemble spread: ±4-day model error added to the analogue ensemble
       (10–90 % ranges then hold 78–92 % of observed dates at 10–40 days' lead)
