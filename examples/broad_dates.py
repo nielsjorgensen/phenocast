@@ -10,7 +10,7 @@ error: each past year's date is a normal distribution with that error as standar
 the range is the 10th-90th percentile of the mixture. They are typical dates, not a forecast.
 
 Run:  cd examples && ../.venv/bin/python broad_dates.py            # which species qualify
-      RUN_DATE=YYYY-MM-DD ../.venv/bin/python broad_dates.py export <2024_Gaz_counties_national.txt> <lcd_000b21a_e.zip>
+      RUN_DATE=YYYY-MM-DD ../.venv/bin/python broad_dates.py export <2024_Gaz_counties_national.txt> <lcd_000b21a_e.zip> [key ...]
 The second writes registry bundles (run tags "broad-<key>" and, for Ontario and Quebec,
 "broad-<key>-canada"). These thresholds are deliberately not in phenocast's catalogue.
 """
@@ -89,7 +89,7 @@ def candidates() -> pd.DataFrame:
     return pd.DataFrame(rows)
 
 
-def export(gazetteer: Path, boundaries: Path):
+def export(gazetteer: Path, boundaries: Path, keys: list[str] | None = None):
     import export_canada_county_dates as ca
     import export_species_bundles as us
     from phenocast.sources import daymet
@@ -103,7 +103,7 @@ def export(gazetteer: Path, boundaries: Path):
     for suffix, (_, wx, *_) in areas.items():
         weather |= {g: d.set_index("date")[["tmin_f", "tmax_f"]] for g, d in
                     pd.read_csv(wx, dtype={"geoid": str, "tmin_f": "float32", "tmax_f": "float32"}, parse_dates=["date"]).groupby("geoid")}
-    for s in table[table.qualifies].itertuples():
+    for s in table[table.qualifies & (table.key.isin(keys) if keys else True)].itertuples():
         e = SimpleNamespace(stage=STAGE, threshold=s.threshold, base=s.base_F, method="simple", start=s.start)
         tag = f"broad-{s.key}"
         rule = (f"typical dates, not a forecast: held back from forecasting; at least {MIN_SITE_YEARS} site-years over {MIN_SEASONS} "
@@ -150,8 +150,8 @@ def export(gazetteer: Path, boundaries: Path):
 
 
 if __name__ == "__main__":
-    if sys.argv[1:2] == ["export"] and len(sys.argv) == 4:
-        export(Path(sys.argv[2]), Path(sys.argv[3]))
+    if sys.argv[1:2] == ["export"] and len(sys.argv) >= 4:
+        export(Path(sys.argv[2]), Path(sys.argv[3]), sys.argv[4:])
     else:
         out = candidates()
         out.to_csv(cp.OUT / "broad_dates_species.csv", index=False)

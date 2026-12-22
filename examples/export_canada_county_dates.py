@@ -84,7 +84,7 @@ def bundle(e, pts: pd.DataFrame, wx: Path, boundaries: Path) -> Path:
                      "doy_p50": float(np.percentile(doy, 50)), "doy_p90": float(np.percentile(doy, 90)),
                      "doy_min": int(doy.min()), "year_min": int(doy.idxmin()), "doy_max": int(doy.max()),
                      "year_max": int(doy.idxmax())})
-    tag = ("range" if e.species == "garlic_mustard" else f"species-{e.species}") + "-canada"
+    tag = ("range" if e.species == "garlic_mustard" else f"species-{e.species}{os.environ.get('TAG_SUFFIX', '')}") + "-canada"
     start = pd.Timestamp(f"2001-{e.start}").strftime("%-d %B")
     out = {
         "format": "phenocast-county-dates/1", "generated": RUN_DATE, "run_tag": tag,

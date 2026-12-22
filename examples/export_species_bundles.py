@@ -4,7 +4,7 @@ For each species key (default: every calibrated flowering_onset_range entry exce
 mustard, which export_range_bundles.py covers), writes
 - registry_bundle_species-<key>_<date>.json  (phenocast-threshold-bundle/1), and
 - county_bundle_species-<key>_<date>.json    (phenocast-county-dates/1),
-both tagged run_tag "species-<key>" (they load after the garlic mustard "range" run). All county bundles cite one shared Daymet input
+both tagged run_tag "species-<key>" plus $TAG_SUFFIX, if set (they load after the garlic mustard "range" run). All county bundles cite one shared Daymet input
 (January-August 2001-2024 at every US county interior point in the forecast domain).
 
 Run:  cd examples && ../.venv/bin/python export_species_bundles.py <2024_Gaz_counties_national.txt> [key ...]
@@ -32,6 +32,7 @@ from phenocast.sources import daymet, inaturalist
 RUN_DATE = os.environ.get("RUN_DATE", "2026-12-19")  # date stamped on the bundles
 SHARED_WX = cp.OUT / "county_daymet_jan-aug_2001-2024.csv.gz"
 SPECS = {s[0]: s for s in spf.SPECIES + spf.BATCH2 + spf.BATCH3}
+TAG_SUFFIX = os.environ.get("TAG_SUFFIX", "")  # e.g. "-refit": a re-fit gets new registry files, so the old claims stay as history
 LABELS = False  # set by --labels: fits from photos labelled by examples/label_flowers
 
 
@@ -71,7 +72,7 @@ def onsets_file(key: str) -> Path:
 def threshold_bundle(key: str, summary: pd.Series, e=None, tag: str | None = None, acceptance: str | None = None) -> Path:
     """e, tag and acceptance: for a threshold that is not in the catalogue (broad_dates.py)."""
     e = e or pc.catalog.get(key, "flowering_onset_range")
-    tag = tag or f"species-{key}"
+    tag = tag or f"species-{key}{TAG_SUFFIX}"
     _, common, sci, inat_id, _, window = SPECS[key]
     on = pd.read_csv(onsets_file(key), parse_dates=["onset"])
     inputs = []
@@ -161,7 +162,7 @@ def county_bundle(key: str, gazetteer: Path, pts: pd.DataFrame, wx: Path) -> Pat
                      "doy_min": int(doy.min()), "year_min": int(doy.idxmin()), "doy_max": int(doy.max()),
                      "year_max": int(doy.idxmax())})
     bundle = {
-        "format": "phenocast-county-dates/1", "generated": RUN_DATE, "run_tag": f"species-{key}",
+        "format": "phenocast-county-dates/1", "generated": RUN_DATE, "run_tag": f"species-{key}{TAG_SUFFIX}",
         "phenocast_version": pc.__version__, "scientific_name": sci, "inaturalist_taxon_id": int(inat_id),
         "period": [2001, 2024],
         "method": {
@@ -184,7 +185,7 @@ def county_bundle(key: str, gazetteer: Path, pts: pd.DataFrame, wx: Path) -> Pat
         ],
         "counties": rows,
     }
-    out = cp.OUT / f"county_bundle_species-{key}_{RUN_DATE}.json"
+    out = cp.OUT / f"county_bundle_species-{key}{TAG_SUFFIX}_{RUN_DATE}.json"
     out.write_text(json.dumps(bundle, indent=1))
     return out
 
