@@ -238,14 +238,14 @@ of outcomes for forecasts made on 15 March, 1 April and 15 April (for summer flo
 
 | Species | Site-years (seasons) | Count from, base | Threshold (°F-days) | LOYO (d) | LORO (d) | Local calendar (d) | Latitude r | Nature's Notebook LOYO vs calendar (d) | Forecast RMSE (spread) | Use |
 |---|---|---|---|---|---|---|---|---|---|---|
-| Amur honeysuckle | 41 (9) | 1 Jan, 35 °F | 1,155 | 4.9 | 5.0 | 7.7 | -0.13 | 18 vs 17 | 5.8 d (±5) | **in catalogue** |
+| Amur honeysuckle | 41 (9) | 1 Jan, 35 °F | 1,155 | 4.9 | 5.0 | 7.7 | -0.13 | 18 vs 17 | 5.8 d (±5) | **in catalogue**, re-fitted 2026-12-22 |
 | Autumn olive | 30 (8) | 1 Feb, 35 °F | 835 | 4.8 | 4.7 | 7.7 | -0.05 | — | 6.2 d (±5) | **in catalogue** |
-| Dame's rocket | 109 (8) | 1 Mar, 32 °F | 1,108 | 6.5 | 6.6 | 8.9 | +0.01 | — | 6.7 d (±4) | **in catalogue** |
+| Dame's rocket | 109 (8) | 1 Mar, 32 °F | 1,108 | 6.5 | 6.6 | 8.9 | +0.01 | — | 6.7 d (±4) | **in catalogue**, re-fitted 2026-12-22 |
 | Multiflora rose | 77 (8) | 1 Feb, 47 °F | 521 | 12.2 | 12.2 | 14.8 | -0.07 | 21 vs 10 | 5.9 d (±3) | too imprecise (>10 d) |
 | Yellow flag iris | 20 (7) | 1 Mar, 32 °F | 1,336 | 3.6 | 3.7 | 5.2 | +0.02 | — | — | needs more data (<30 site-years) |
 | Japanese honeysuckle | 23 (8) | 1 Feb, 41 °F | 1,062 | 9.2 | 11.0 | 10.5 | +0.24 | 36 vs 30 | — | needs more data (<30 site-years) |
-| Canada thistle | 40 (8) | 1 Apr, 38 °F | 1,370 | 6.6 | 6.5 | 9.5 | +0.06 | 25 vs 11 | 7.6 d (±7) | **in catalogue** |
-| Crown vetch | 79 (9) | 1 Apr, 38 °F | 1,144 | 7.3 | 7.2 | 10.0 | +0.16 | — | 8.1 d (±6) | **in catalogue** |
+| Canada thistle | 40 (8) | 1 Apr, 38 °F | 1,370 | 6.6 | 6.5 | 9.5 | +0.06 | 25 vs 11 | 7.6 d (±7) | **in catalogue**, re-fitted 2026-12-22 |
+| Crown vetch | 79 (9) | 1 Apr, 38 °F | 1,144 | 7.3 | 7.2 | 10.0 | +0.16 | — | 8.1 d (±6) | **in catalogue**, re-fitted 2026-12-22 |
 | Spotted knapweed | 33 (8) | 1 Apr, 38 °F | 1,968 | 13.4 | 13.0 | 16.8 | -0.04 | — | 13.9 d (±7) | too imprecise (>10 d) |
 | Purple loosestrife | 105 (9) | 1 Apr, 32 °F | 2,747 | 12.1 | 13.3 | 10.5 | -0.33 | — | — | no better than the calendar |
 | Common tansy | 25 (7) | 1 Apr, 50 °F | 1,121 | 10.4 | 11.9 | 9.7 | -0.01 | — | — | needs more data (<30 site-years) |
@@ -294,8 +294,8 @@ Carolinas) and dropped.
 | Wild carrot | 147 (9) | 1 Apr, 32 °F | 2,472 | 12.9 | 13.0 | 12.2 | -0.09 | — | — | no better than the calendar |
 | Butter-and-eggs | 51 (9) | 1 Jan, 44 °F | 1,341 | 14.7 | 14.5 | 19.0 | -0.07 | — | 14.9 d (±7) | too imprecise (~10 d or more) |
 | Bull thistle | 39 (8) | 1 Mar, 32 °F | 3,010 | 20.4 | 21.2 | 23.8 | -0.27 | — | 21.4 d (±7) | too imprecise (~10 d or more) |
-| Horsenettle | 55 (9) | 1 Mar, 35 °F | 2,102 | 7.6 | 7.6 | 8.5 | -0.03 | — | 8.4 d (±7) | **in catalogue** |
-| Field bindweed | 58 (8) | 1 Apr, 38 °F | 1,045 | 6.8 | 6.8 | 9.9 | +0.03 | — | 7.8 d (±6) | **in catalogue** |
+| Horsenettle | 55 (9) | 1 Mar, 35 °F | 2,102 | 7.6 | 7.6 | 8.5 | -0.03 | — | 8.4 d (±7) | in catalogue until 2026-12-22, then removed (fails once strays are dropped) |
+| Field bindweed | 58 (8) | 1 Apr, 38 °F | 1,045 | 6.8 | 6.8 | 9.9 | +0.03 | — | 7.8 d (±6) | **in catalogue**, re-fitted 2026-12-22 |
 | Japanese knotweed | 19 (8) | 1 Jan, 38 °F | 4,027 | 16.5 | 32.2 | 9.3 | -0.01 | 20 vs 22 | — | needs more data; regions disagree (LORO 32 d) |
 | Yellow flag iris | 22 (7) | 1 Mar, 32 °F | 1,349 | 3.8 | 4.2 | 5.1 | +0.06 | — | — | needs more data (<30 site-years) |
 | Wild parsnip | 15 (6) | 1 Feb, 35 °F | 1,786 | 10.1 | 10.6 | 8.3 | +0.35 | 15 vs 24 | — | needs more data (<30 site-years) |
@@ -831,8 +831,13 @@ Catalogue species whose onsets moved, re-fitted:
 | Horsenettle | 54 | 7.59 → 8.74 | 8.05 | **now worse than the usual date** |
 | Wild parsnip (labels) | 77 | 18.5 → 10.5 | 11.08 | still too imprecise (> 10 d) |
 
-The catalogue still holds the earlier fits; whether to update it (two of these species are in the live
-forecast, and horsenettle would come out) is a separate decision.
+**Catalogue updated the same day** with the user's go-ahead: all six re-fitted entries take the new
+values, and horsenettle comes out. The two live species keep the model errors chosen on spring 2026
+(Amur honeysuckle ±6 d, yellow flag iris ±5 d). Amur honeysuckle's base changed, so its spring 2026
+result was re-checked with the 2026 weather in full (not the forecasts made four weeks ahead): at the same
+36 cities the new threshold misses by 6.2 d (bias +0.6 d) against 6.4 d (+2.5 d) for the earlier one, with
+81 % of dates within ±6 d for both. Its weather ratios (Open-Meteo to Daymet) were recomputed for the new
+base; they moved by at most 0.02. Yellow flag iris moves by about a day and was not re-tested.
 
 ## Caveats
 

@@ -179,9 +179,9 @@ species:
     invasive_us: true
     events:
       - stage: flowering_onset_range
-        threshold: 1155
+        threshold: 906
         units: F
-        base: 35
+        base: 38
         upper: null
         method: simple
         start: "01-01"
@@ -194,13 +194,14 @@ species:
           Eastern North America, sites 35.0-42.3 N (DC, IN, KY, MI, MO, NY, OH, PA, TN, VA); not the West
         weather: Daymet V4 R1
         skill: >-
-          leave-one-year-out RMSE 4.9 d and leave-one-region-out 5.0 d vs
-          7.7 d for each site's own mean date; forecasts made 15 Mar-15 Apr 5.8 d
+          leave-one-year-out RMSE 4.8 d and leave-one-region-out 5.1 d vs
+          7.8 d for each site's own mean date; forecasts made 15 Mar-15 Apr 5.5 d
         forecast_model_sd_days: 6
         notes: >-
           First flowers in a local population, counting from 1 January; other starts within half a day:
-          01-01,02-01; bases within half a day: 32-41 F. Nature's Notebook (47 site-years) did not confirm it: its onsets vary so much year to year that even the local calendar misses by 17 d (model 18 d).
-          Tested 2026-12-21 on spring 2026, a year not used in the fit, with photos labelled by an image classifier: 36 cities, forecasts made 1 April missed by 6.2 d vs 16.6 d for the usual date, including Lansing MI and Windsor ON north of the fitted sites. Model error raised from 5 to 6 d.
+          01-01,02-01; bases within half a day: 32-41 F. Nature's Notebook (47 site-years) did not confirm it: its onsets vary so much year to year that even the local calendar misses by 17 d (model 17 d).
+          Tested 2026-12-21 on spring 2026, a year not used in the fit, with photos labelled by an image classifier: 36 cities, forecasts made 1 April missed by 6.2 d vs 16.6 d for the usual date, including Lansing MI and Windsor ON north of the fitted sites. Model error raised from 5 to 6 d. That test used the earlier fit; with the 2026 weather in full, the new threshold misses those cities by 6.2 d (bias +0.6 d) against 6.4 d (+2.5 d) for the earlier one.
+          Re-fitted 2026-12-22 with early strays dropped (records more than 21 days ahead of the rest of the season); before: 1155 F-days at base 35 F, LOYO 4.9 d.
 
   autumn_olive:
     common_name: Autumn olive
@@ -237,7 +238,7 @@ species:
     invasive_us: true
     events:
       - stage: flowering_onset_range
-        threshold: 1108
+        threshold: 1124
         units: F
         base: 32
         upper: null
@@ -252,66 +253,69 @@ species:
           Eastern North America, sites 38.0-46.8 N (CT, DC, IL, KY, MA, MI, MN, NE, NY, OH, ON, PA, QC, VT, WI); not the West
         weather: Daymet V4 R1
         skill: >-
-          leave-one-year-out RMSE 6.5 d and leave-one-region-out 6.6 d vs
-          8.9 d for each site's own mean date; forecasts made 15 Mar-15 Apr 6.7 d
+          leave-one-year-out RMSE 4.8 d and leave-one-region-out 4.9 d vs
+          6.6 d for each site's own mean date; forecasts made 15 Mar-15 Apr 5.5 d
         forecast_model_sd_days: 4
         notes: >-
           First flowers in a local population, counting from 1 March; other starts within half a day:
           03-01; bases within half a day: 32-38 F. Too few Nature's Notebook onsets to check (6 site-years).
+          Re-fitted 2026-12-22 with early strays dropped (records more than 21 days ahead of the rest of the season); before: 1108 F-days, LOYO 6.5 d vs 8.9 d.
   canada_thistle:
     common_name: Canada thistle
     scientific_name: Cirsium arvense
     invasive_us: true
     events:
       - stage: flowering_onset_range
-        threshold: 1370
+        threshold: 1808
         units: F
-        base: 38
+        base: 32
         upper: null
         method: simple
         start: "04-01"
         source: >-
           phenocast range-wide calibration 2026-12-19 from iNaturalist "flowers" annotations
-          (research + needs-ID), 40 site-years at 15 sites, 2017-2025; onset = 5th
+          (research + needs-ID), 39 site-years at 15 sites, 2017-2025; onset = 5th
           percentile of the year's flowering photos within 50 km. See VALIDATION.md.
         confidence: calibrated
         region: >-
           Eastern North America, sites 38.9-45.4 N (DC, IL, MA, MI, MN, NY, OH, ON, PA); not the West
         weather: Daymet V4 R1
         skill: >-
-          leave-one-year-out RMSE 6.6 d and leave-one-region-out 6.5 d vs
-          9.5 d for each site's own mean date; forecasts made 15 Mar-15 Apr 7.6 d
+          leave-one-year-out RMSE 8.6 d and leave-one-region-out 8.4 d vs
+          10.8 d for each site's own mean date; forecasts made 15 Mar-15 Apr 8.5 d
         forecast_model_sd_days: 7
         notes: >-
           First flowers in a local population, counting from 1 April; other starts within half a day:
-          03-01,04-01; bases within half a day: 32-47 F. Nature's Notebook (12 site-years) did not confirm it: its onsets vary so much year to year that even the local calendar misses by 11 d (model 25 d).
+          03-01,04-01; bases within half a day: 32-41 F. Nature's Notebook (12 site-years) did not confirm it: its onsets vary so much year to year that even the local calendar misses by 11 d (model 25 d).
+          Re-fitted 2026-12-22 with early strays dropped (records more than 21 days ahead of the rest of the season); before: 1370 F-days at base 38 F, LOYO 6.6 d vs 9.5 d; one early stray dropped and another moved made it less accurate.
   crown_vetch:
     common_name: Crown vetch
     scientific_name: Securigera varia
     invasive_us: true
     events:
       - stage: flowering_onset_range
-        threshold: 1144
+        threshold: 985
         units: F
-        base: 38
+        base: 41
         upper: null
         method: simple
         start: "04-01"
         source: >-
           phenocast range-wide calibration 2026-12-19 from iNaturalist "flowers" annotations
-          (research + needs-ID), 79 site-years at 22 sites, 2017-2025; onset = 5th
+          (research + needs-ID), 78 site-years at 22 sites, 2017-2025; onset = 5th
           percentile of the year's flowering photos within 50 km. See VALIDATION.md.
         confidence: calibrated
         region: >-
           Eastern North America, sites 38.0-45.4 N (DC, IA, IL, KY, MA, ME, MI, MN, NY, OH, ON, PA, VT, WI); not the West
         weather: Daymet V4 R1
         skill: >-
-          leave-one-year-out RMSE 7.3 d and leave-one-region-out 7.2 d vs
-          10.0 d for each site's own mean date; forecasts made 15 Mar-15 Apr 8.1 d
+          leave-one-year-out RMSE 5.6 d and leave-one-region-out 5.5 d vs
+          9.0 d for each site's own mean date; forecasts made 15 Mar-15 Apr 7.0 d
         forecast_model_sd_days: 6
         notes: >-
           First flowers in a local population, counting from 1 April; other starts within half a day:
           03-01,04-01; bases within half a day: 32-47 F. Not in Nature's Notebook.
+          Re-fitted 2026-12-22 with early strays dropped (records more than 21 days ahead of the rest of the season); before: 1144 F-days at base 38 F, LOYO 7.3 d vs 10.0 d.
 
   poison_hemlock:
     common_name: Poison hemlock
@@ -426,43 +430,15 @@ species:
           First flowers in a local population, counting from 1 April; other starts within half a day:
           04-01; bases within half a day: 32-44 F. Not in Nature's Notebook. Error grows to 6.4 d when a whole region is left out.
 
-  horsenettle:
-    common_name: Horsenettle
-    scientific_name: Solanum carolinense
-    invasive_us: true
-    events:
-      - stage: flowering_onset_range
-        threshold: 2102
-        units: F
-        base: 35
-        upper: null
-        method: simple
-        start: "03-01"
-        source: >-
-          phenocast range-wide calibration 2026-12-19 from iNaturalist "flowers" annotations
-          (research + needs-ID), 55 site-years at 24 sites, 2017-2025; onset = 5th
-          percentile of the year's flowering photos within 50 km. See VALIDATION.md.
-        confidence: calibrated
-        region: >-
-          Eastern North America, sites 35.0-42.4 N (AR, DC, IA, IL, IN, KY, MA, MD, MI, NC, NY, OH, PA, TN, VA); not the West
-        weather: Daymet V4 R1
-        skill: >-
-          leave-one-year-out RMSE 7.6 d and leave-one-region-out 7.6 d vs
-          8.5 d for each site's own mean date; forecasts made 15 Mar-15 Apr 8.4 d
-        forecast_model_sd_days: 7
-        notes: >-
-          First flowers in a local population, counting from 1 March; other starts within half a day:
-          02-01,03-01,04-01; bases within half a day: 32-50 F. Nature's Notebook: 3 site-years, too few to check. Native to the southeastern US; regulated as a noxious weed in many states.
-
   field_bindweed:
     common_name: Field bindweed
     scientific_name: Convolvulus arvensis
     invasive_us: true
     events:
       - stage: flowering_onset_range
-        threshold: 1045
+        threshold: 1423
         units: F
-        base: 38
+        base: 32
         upper: null
         method: simple
         start: "04-01"
@@ -475,13 +451,14 @@ species:
           Eastern North America, sites 38.6-45.5 N (DC, IL, IN, KS, MA, MN, MO, NE, NY, OH, ON, PA, QC, WI); not the West
         weather: Daymet V4 R1
         skill: >-
-          leave-one-year-out RMSE 6.8 d and leave-one-region-out 6.8 d vs
-          9.9 d for each site's own mean date; forecasts made 15 Mar-15 Apr 7.8 d
-        forecast_model_sd_days: 6
+          leave-one-year-out RMSE 6.1 d and leave-one-region-out 6.0 d vs
+          8.7 d for each site's own mean date; forecasts made 15 Mar-15 Apr 6.9 d
+        forecast_model_sd_days: 5
         notes: >-
           First flowers in a local population, counting from 1 April; other starts within half a day:
-          04-01; bases within half a day: 32-47 F. Not in Nature's Notebook.
-          Tested 2026-12-21 on spring 2026, a year not used in the fit, with photos labelled by an image classifier: 42 cities, forecasts missed by 10.7 d vs 11.2 d for the usual date and ranges held only 62 %. Not used in the live forecast.
+          04-01; bases within half a day: 32-41 F. Not in Nature's Notebook.
+          Tested 2026-12-21 on spring 2026, a year not used in the fit, with photos labelled by an image classifier: 42 cities, forecasts missed by 10.7 d vs 11.2 d for the usual date and ranges held only 62 %. Not used in the live forecast. That test used the earlier fit.
+          Re-fitted 2026-12-22 with early strays dropped (records more than 21 days ahead of the rest of the season); before: 1045 F-days at base 38 F, LOYO 6.8 d vs 9.9 d.
 
   morrows_honeysuckle:
     common_name: Morrow's honeysuckle
@@ -550,7 +527,7 @@ species:
     invasive_us: true
     events:
       - stage: flowering_onset_range
-        threshold: 842
+        threshold: 851
         units: F
         base: 38
         upper: null
@@ -568,12 +545,13 @@ species:
           Eastern North America, sites 35.0-46.4 N (CT, DC, IL, IN, MA, MI, MN, NC, NY, OH, ON, PA, QC, TN, VA, VT, WI); not the West
         weather: Daymet V4 R1
         skill: >-
-          leave-one-year-out RMSE 6.7 d and leave-one-region-out 6.8 d vs
-          7.6 d for each site's own mean date; forecasts made 15 Mar-15 Apr 6.4 d
+          leave-one-year-out RMSE 4.2 d and leave-one-region-out 4.3 d vs
+          6.1 d for each site's own mean date; forecasts made 15 Mar-15 Apr 5.4 d
         forecast_model_sd_days: 5
         notes: >-
-          First flowers in a local population, counting from 1 March; other starts within half a day: 02-01; bases within half a day: 32-47 F. Beats the calendar by under a day. Not in Nature's Notebook. Labels: classifier precision 0.99, recall 0.97 out of region; classifier-only onsets within 1.1 d (RMSE 3.3 d) of tags-only onsets over 19 site-years.
-          Tested 2026-12-21 on spring 2026, a year not used in the fit, with photos labelled by an image classifier: 39 cities, forecasts made 15 April missed by 4.9 d vs 6.9 d for the usual date. Model error raised from 3 to 5 d.
+          First flowers in a local population, counting from 1 March; other starts within half a day: 03-01; bases within half a day: 32-47 F. Beats the calendar by about 2 days. Not in Nature's Notebook. Labels: classifier precision 0.99, recall 0.97 out of region; classifier-only onsets within 1.1 d (RMSE 3.3 d) of tags-only onsets over 19 site-years.
+          Tested 2026-12-21 on spring 2026, a year not used in the fit, with photos labelled by an image classifier: 39 cities, forecasts made 15 April missed by 4.9 d vs 6.9 d for the usual date. Model error raised from 3 to 5 d. That test used the earlier threshold (842 F-days), about a day different.
+          Re-fitted 2026-12-22 with early strays dropped (records more than 21 days ahead of the rest of the season); before: 842 F-days, LOYO 6.7 d vs 7.6 d.
 
   st_johns_wort:
     common_name: Common St. John's wort

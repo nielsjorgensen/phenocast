@@ -132,8 +132,9 @@ AMUR_HONEYSUCKLE = ForecastSpecies(
  {threshold:,.0f}&nbsp;°F-days counted from {start}. It flowers later than Tatarian and Morrow's honeysuckles in the same place.""",
     how_good="""Tested on spring 2026, which the model had not seen: at 36 cities, forecasts made on 1&nbsp;April missed the
  first-flowering date by 6.2 days, against 16.6 for each place's usual date. That was a warm, early spring,
- when a forecast has the most to offer. In 2017–2025, at 16 places (41 place-years), forecasts missed by
- about 6 days against 8. On a separate set of records from marked plants (Nature's Notebook) it did no better than the usual date. Many of the photos were marked as flowering by an image
+ when a forecast has the most to offer. Those forecasts used an earlier threshold; with all of 2026's weather, the current one
+ missed the same cities by 6.2 days against 6.4 for the earlier one. In 2017–2025, at 16 places (41 place-years), forecasts missed by
+ about 5.5 days against 7.8. On a separate set of records from marked plants (Nature's Notebook) it did no better than the usual date. Many of the photos were marked as flowering by an image
  classifier, not by a person. The "8 years in 10" ranges held the actual date about 8 times in 10 or better.""",
     limits="""The model was tested from about 35° to 42.8°N, as far west as Omaha and Topeka; counties outside that are left grey,
  including most of Wisconsin, where Amur honeysuckle does grow but there were too few flowering photos to test. North of Ann Arbor
@@ -165,8 +166,8 @@ YELLOW_FLAG_IRIS = ForecastSpecies(
  {threshold:,.0f}&nbsp;°F-days counted from {start}.""",
     how_good="""Tested on spring 2026, which the model had not seen: at 39 cities, forecasts made on 15&nbsp;April missed the
  first-flowering date by 4.9 days, against 6.9 for each place's usual date. That was a warm, early spring,
- when a forecast has the most to offer. In 2017–2025, at 42 places (181 place-years), forecasts missed by
- about 6 days against 7.6. It runs about a week early in the Southeast. Many of the photos were marked as flowering by an image
+ when a forecast has the most to offer. Those forecasts used a threshold about a day different from the current one.
+ In 2017–2025, at 42 places (181 place-years), forecasts missed by about 5.4 days against 6.1. It runs about a week early in the Southeast. Many of the photos were marked as flowering by an image
  classifier, not by a person. The "8 years in 10" ranges held the actual date about 8 times in 10 or better.""",
     limits="""The threshold was fitted between about 35° and 46.5°N, from Minneapolis to the Atlantic; counties outside that are
  left grey. Garden plants are photographed too, and they may flower at slightly different times from wild ones.""",
