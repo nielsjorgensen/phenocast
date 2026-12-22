@@ -806,7 +806,33 @@ random sample's flowering rate, which is stricter.
   better than both, but still above the 10-day limit used for spotted knapweed. Not added to the
   catalogue either way.
 - **The eastern labelled fits do not drop strays** the way the western fit does. Any species with few
-  photos per site-year is exposed to one misread photo; this is worth fixing before the next species.
+  photos per site-year is exposed to one misread photo. Fixed the same day (next section).
+
+## Dropping early strays in the eastern fits (2026-12-22)
+
+The western fit already ignored an early sighting cut off from the season by a long gap; the eastern
+fits did not, and one misread February photo sank wild parsnip (above). `observed_onsets` now takes
+`max_gap_days`: within the first 20 % of a season's photos, anything before a gap of more than that many
+days is left out, and the season still needs 10 photos after that. `species_fit.py`, `range_fit.py` and
+`calibrate_plants.py` use 21 days, as the West does. The change was agreed before re-scoring.
+
+Few onsets move: none for garlic mustard (122 range-wide and 38 Upper Midwest site-years), autumn olive,
+Morrow's or Tatarian honeysuckle, poison hemlock, border privet, sulphur cinquefoil or pale swallow-wort.
+Catalogue species whose onsets moved, re-fitted:
+
+| Species | Site-years | Unseen years, before → after (d) | Usual date after (d) | Best fit after |
+|---|---|---|---|---|
+| Yellow flag iris (labels) | 181 | 6.65 → **4.17** | 6.11 | 1 Mar, 38 °F, 851 °F-days (was 842) |
+| Dame's rocket | 109 | 6.48 → **4.80** | 6.61 | 1 Mar, 32 °F, 1,124 (was 1,109) |
+| Crown vetch | 78 | 7.29 → **5.56** | 8.98 | 1 Apr, 41 °F, 985 (was 38 °F, 1,144) |
+| Field bindweed | 58 | 6.75 → **6.12** | 8.66 | 1 Apr, 32 °F, 1,423 (was 38 °F, 1,045) |
+| Amur honeysuckle | 41 | 4.90 → 4.78 | 7.76 | 1 Jan, 38 °F, 906 (was 35 °F, 1,155) |
+| Canada thistle | 39 | 6.57 → **8.57** | 10.82 | 1 Apr, 32 °F, 1,808 (was 38 °F, 1,370) |
+| Horsenettle | 54 | 7.59 → 8.74 | 8.05 | **now worse than the usual date** |
+| Wild parsnip (labels) | 77 | 18.5 → 10.5 | 11.08 | still too imprecise (> 10 d) |
+
+The catalogue still holds the earlier fits; whether to update it (two of these species are in the live
+forecast, and horsenettle would come out) is a separate decision.
 
 ## Caveats
 

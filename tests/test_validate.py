@@ -130,3 +130,24 @@ def test_fit_names_sites_without_weather():
                              "onset": pd.to_datetime(["2019-05-01", "2020-05-03", "2021-05-02"])})
     with pytest.raises(ValueError, match="no weather for sites"):
         fit_thermal_time({"a": _synthetic_site(1, 0.0)}, observed, bases=[41])
+
+
+def test_observed_onsets_drops_early_strays():
+    days = [pd.Timestamp("2024-02-17")] + list(pd.date_range("2024-06-01", periods=11))  # 12 photos, as at Montreal 2019
+    counts = pd.Series(1, index=pd.DatetimeIndex(days))
+    assert observed_onsets(counts, q=0.05, window_end="09-30").loc[2024, "onset"] == pd.Timestamp("2024-02-17")
+    out = observed_onsets(counts, q=0.05, window_end="09-30", max_gap_days=21)
+    assert out.loc[2024, "onset"] == pd.Timestamp("2024-06-01") and out.loc[2024, "n_obs"] == 11
+
+
+def test_observed_onsets_keeps_a_steady_start():
+    counts = pd.Series(1, index=pd.date_range("2024-05-01", periods=30, freq="3D"))
+    a = observed_onsets(counts, window_end="09-30")
+    b = observed_onsets(counts, window_end="09-30", max_gap_days=21)
+    assert a.equals(b)
+
+
+def test_observed_onsets_stray_needs_min_obs_after_removal():
+    days = [pd.Timestamp("2024-02-17")] + list(pd.date_range("2024-06-01", periods=9))
+    counts = pd.Series(1, index=pd.DatetimeIndex(days))
+    assert 2024 not in observed_onsets(counts, window_end="09-30", max_gap_days=21).index

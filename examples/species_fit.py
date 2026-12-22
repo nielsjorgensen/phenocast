@@ -136,6 +136,8 @@ for k, *_ in BATCH2:
 BATCH3 = [("bells_honeysuckle", "Bell's honeysuckle", "Lonicera x bella", 170851, None, "07-15")]
 SETTINGS["bells_honeysuckle"] = dict(DEFAULT, network="dense")
 LABELS_DIR = cp.OUT / "label_flowers" / "scale" / "labelled"
+# drop early strays: records more than this many days ahead of the rest (as in west_fit.py)
+STRAY_GAP_DAYS = 21
 for k in ("norway_maple_leafout", "common_buckthorn_leafout"):
     SETTINGS[k].update(annotation="breaking_leaf_buds", stage="leafout_onset_range", npn_phenophase="Breaking leaf buds")
 OUT = cp.OUT / "species_fit"
@@ -152,7 +154,7 @@ def inat_onsets(inat_id: int, window_end: str, annotation: str = "flowers", netw
         counts = inaturalist.daily_counts(inat_id, lat=lat, lng=lon, radius_km=rf.RADIUS_KM, start=f"{rf.YEARS[0]}-01-01",
                                           end="2026-12-10", annotation=annotation, quality_grade="research,needs_id",
                                           cache_dir=cp.CACHE)
-        for season, r in observed_onsets(counts, q=0.05, window_end=window_end, min_obs=10).iterrows():
+        for season, r in observed_onsets(counts, q=0.05, window_end=window_end, min_obs=10, max_gap_days=STRAY_GAP_DAYS).iterrows():
             # An onset in the window's first week is censored (plants already in flower on 1 January,
             # as lesser celandine sometimes is in the Carolinas): it is not a first-flowering date.
             if rf.YEARS[0] <= season <= rf.YEARS[1] and r.onset.day_of_year > 7:
@@ -171,7 +173,7 @@ def labelled_onsets(key: str, window_end: str, col: str = "label") -> pd.DataFra
         if g.empty:
             continue
         counts = g.observed_on.value_counts().sort_index()
-        for season, r in observed_onsets(counts, q=0.05, window_end=window_end, min_obs=10).iterrows():
+        for season, r in observed_onsets(counts, q=0.05, window_end=window_end, min_obs=10, max_gap_days=STRAY_GAP_DAYS).iterrows():
             if rf.YEARS[0] <= season <= rf.YEARS[1] and r.onset.day_of_year > 7:
                 rows.append({"site": name, "lat": lat, "lon": lon, "region": region, "season": int(season),
                              "onset": r.onset, "n_obs": int(r.n_obs)})

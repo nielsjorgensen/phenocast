@@ -35,6 +35,8 @@ from phenocast.validate import observed_onsets
 YEARS = (2017, 2025)
 BASE = 32.0
 RADIUS_KM = 50
+# drop early strays: records more than this many days ahead of the rest (as in west_fit.py)
+STRAY_GAP_DAYS = 21
 
 # name: (lat, lon, region)
 SITES = {
@@ -119,7 +121,7 @@ def gather() -> pd.DataFrame:
         counts = inaturalist.daily_counts(56061, lat=lat, lng=lon, radius_km=RADIUS_KM, start=f"{YEARS[0]}-01-01",
                                           end="2026-12-10", annotation="flowers", quality_grade="research,needs_id",
                                           cache_dir=cp.CACHE)
-        for season, r in observed_onsets(counts, q=0.05, window_end="07-15", min_obs=10).iterrows():
+        for season, r in observed_onsets(counts, q=0.05, window_end="07-15", min_obs=10, max_gap_days=STRAY_GAP_DAYS).iterrows():
             if YEARS[0] <= season <= YEARS[1]:
                 rows.append({"source": "iNaturalist", "site": name, "lat": lat, "lon": lon, "region": region,
                              "season": int(season), "onset": r.onset})

@@ -30,6 +30,8 @@ OUT = HERE / "output"
 CACHE = OUT / "cache"
 START, END = "2017-01-01", "2026-12-10"
 RADIUS_KM = 50
+# drop early strays: records more than this many days ahead of the rest (as in west_fit.py)
+STRAY_GAP_DAYS = 21
 GRADES = "research,needs_id"
 STATES = ["WI", "MN", "IL", "MI", "IA", "IN", "OH"]
 BASES = range(20, 53, 2)
@@ -77,7 +79,7 @@ def inat_onsets(taxon, annotation, window_end) -> pd.DataFrame:
     for city, (lat, lon) in CITIES.items():
         counts = inaturalist.daily_counts(taxon, lat=lat, lng=lon, radius_km=RADIUS_KM, start=START, end=END,
                                           annotation=annotation, quality_grade=GRADES, cache_dir=CACHE)
-        for season, r in observed_onsets(counts, q=0.05, window_end=window_end, min_obs=10).iterrows():
+        for season, r in observed_onsets(counts, q=0.05, window_end=window_end, min_obs=10, max_gap_days=STRAY_GAP_DAYS).iterrows():
             rows.append({"site": city, "season": int(season), "onset": r.onset, "source": "iNaturalist",
                          "lat": lat, "lon": lon, "wisconsin": city.endswith(" WI")})
     return pd.DataFrame(rows)

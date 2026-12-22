@@ -41,6 +41,7 @@ def observed_onsets(
     start: str = "01-01",
     window_end: str | None = "07-31",
     min_obs: int = 10,
+    max_gap_days: int | None = None,
 ) -> pd.DataFrame:
     """Onset date per season from daily observation counts.
 
@@ -53,6 +54,11 @@ def observed_onsets(
         stage (old seed heads, late adults) don't stretch the season. ``None`` keeps all.
     min_obs
         Seasons with fewer observations in the window are skipped.
+    max_gap_days
+        Drop early strays: if, within the first 20 % of a season's observations,
+        consecutive observations are more than this many days apart, everything
+        before the last such gap is left out (a misidentified or misdated record
+        weeks ahead of the rest would otherwise set the onset). ``None`` keeps all.
 
     Returns
     -------
@@ -70,6 +76,9 @@ def observed_onsets(
             if end < first:
                 end = pd.Timestamp(first.year + 1, month, day)
             part = part[part.index <= end]
+        part = part[part > 0]
+        if max_gap_days is not None and len(part) > 1:
+            part = _without_strays(part, max_gap_days)
         total = int(part.sum())
         if total < min_obs:
             continue
@@ -79,6 +88,16 @@ def observed_onsets(
     out = pd.DataFrame.from_dict(rows, orient="index", columns=["onset", "n_obs"])
     out.index.name = "season"
     return out
+
+
+def _without_strays(part: pd.Series, max_gap_days: int) -> pd.Series:
+    """Daily counts without early observations cut off from the rest by a gap of more than ``max_gap_days``,
+    looking only within the first 20 % of observations."""
+    days = np.repeat(part.index.to_numpy(), part.to_numpy().astype(int))
+    head = max(1, int(np.ceil(len(days) * 0.2)))
+    gaps = (days[1:head + 1] - days[:head]) / np.timedelta64(1, "D") if len(days) > 1 else np.array([])
+    cuts = np.nonzero(gaps > max_gap_days)[0]
+    return part[part.index >= days[cuts[-1] + 1]] if len(cuts) else part
 
 
 # --------------------------------------------------------------------------- skill
