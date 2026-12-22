@@ -751,6 +751,37 @@ model's embeddings then labelled all 7,073 western photos from 2017–2025 (`lab
 - **Published as typical dates** (`cheatgrass_page.py`), only for the 13 places with two or more years;
   the 12 one-year places are left out.
 
+## When garlic mustard sets pods, from photos (2026-12-22): does not pass
+
+Pulling garlic mustard is best done before its seed pods ripen. Nature's Notebook pod records had already
+failed (above), so the same photo method as for cheatgrass was tried with far more photos.
+
+- **Pass marks, set before scoring:** the same as for flowering. Out-of-sample error below both each
+  place's usual date and a latitude line, with at least 30 place-years over at least 5 seasons.
+- **Photos and labels:** 18,415 openly licensed eastern photos from 15 May to 31 August, 2017–2025. 495
+  were labelled by eye as in flower without pods, green pods, brown pods, rosette only (first-year
+  plants) or can't tell. **The labels were assigned by Claude, not by a person,** from numbered contact
+  sheets that showed no dates. 300 were a random sample; 200 more came from 15 June on, because the first
+  sample held few pods. They are in `examples/data/garlic_hand_labels.csv`.
+- **Classifier, scored on regions it never saw** (`label_flowers/garlic_label.py`): 88 % right overall;
+  flowers precision 0.96 and recall 0.86, rosettes 0.94 and 0.95, green pods 0.67 and 0.70, brown pods
+  only 0.48 and 0.73 (15 examples).
+- **Pod date:** the day plants with pods outnumber plants in flower without pods, in each place and year
+  (`garlic_dates.py`). 136 place-years at 40 places over 9 seasons; median 31 May. Photo sampling alone
+  moves a date by about 8 days.
+- **No forecast:** degree-days from 1 March (base 32 °F) miss by 12.6 days on unseen years and 13.3 on
+  unseen regions. Each place's usual date misses by 12.1 and a latitude line by 11.4. Within a place,
+  dates vary by about 10 days from year to year, and most of that is photo noise.
+- **Typical dates agree with field records at most sites:** at 13 of 16 Nature's Notebook sites within
+  100 km, the photo date is within 28 days of the first-pod date, and 8 of them within two weeks. The
+  other 3 report first pods in July–August, likely because watching started late.
+- **Brown pods are not usable:** 44 place-years, error 21.8 days against 21.7 for the usual date, and
+  regional medians out of order (brown pods earlier in the Upper Midwest than green ones elsewhere).
+  Last year's dead stalks and too few training examples are the likely reasons.
+- **What this says about the approach:** for cheatgrass and garlic mustard, photo noise (8–12 days per
+  place and year) is as large as the real year-to-year swing. A forecast from photo-labelled later stages
+  needs either many more photos per place and year, or an event whose timing swings much more than this.
+
 ## Caveats
 
 - Sample sizes are small (10–58 site-years); several stages span few seasons.
@@ -765,8 +796,8 @@ model's embeddings then labelled all 7,073 western photos from 2017–2025 (`lab
    (864 °F-days), `calibrated`, base 32 °F; loaded into the invasive-plant-registry as draft
    `computed` claims. Note the iNaturalist fit's best bases are 20–30 °F; at 32 °F its
    leave-one-year-out error is 7.3 d (vs 6.4 d at the best base, 8.4 d for a fixed date).
-2. Garlic mustard fruiting from Nature's Notebook "Ripe fruits"; iNaturalist fruit window
-   restricted to after flowering.
+2. ~~Garlic mustard fruiting~~ — tried 2026-12-22 from Nature's Notebook and from labelled photos;
+   neither passes (see the two sections above).
 3. More data for parsnip, thistle, knapweed: whole-state iNaturalist queries binned to a
    grid, and Nature's Notebook nationwide with a latitude term.
 4. Insects: soil temperature for Japanese beetle; "first reported" thresholds.
