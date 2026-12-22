@@ -1,4 +1,4 @@
-"""Garlic mustard pod dates from labelled photos: the hand labels and the regions used to hold places out."""
+"""Labels assigned by eye: garlic mustard pod dates, and tree of heaven and wild parsnip flowering."""
 
 import sys
 from pathlib import Path
@@ -27,3 +27,10 @@ def test_events_compare_flowers_with_pods():
                                             (40.0, -75.2, "Mid-Atlantic"), (42.4, -71.1, "Northeast")])
 def test_regions(lat, lon, name):
     assert gd.region(lat, lon) == name
+
+
+@pytest.mark.parametrize("name, n, batches", [("tree_of_heaven", 642, {"random", "tagged_flowering", "june"}),
+                                              ("wild_parsnip", 400, {"random"})])
+def test_flowering_hand_labels(name, n, batches):
+    d = pd.read_csv(EX / "data" / f"{name}_hand_labels.csv")
+    assert set(d.stage) <= {"F", "S", "N", "X"} and d.id.is_unique and len(d) == n and set(d.batch) == batches

@@ -782,6 +782,32 @@ failed (above), so the same photo method as for cheatgrass was tried with far mo
   place and year) is as large as the real year-to-year swing. A forecast from photo-labelled later stages
   needs either many more photos per place and year, or an event whose timing swings much more than this.
 
+## Tree of heaven and wild parsnip flowering, from labels assigned by eye (2026-12-22): neither passes
+
+Both had too few or too uneven flowering tags for `scale_label.py`, whose classifiers trained on people's
+tags were not precise enough. The photos were already embedded, so nothing new was downloaded except the
+samples viewed. **The labels were assigned by Claude, not by a person,** from numbered contact sheets
+that showed no dates (`examples/data/tree_of_heaven_hand_labels.csv`, `wild_parsnip_hand_labels.csv`).
+`label_flowers/hand_label.py` trains on them with `scale_label.py`'s rules, fixed beforehand. One rule
+change, stated before scoring: when flowering photos are added on purpose, precision is estimated at the
+random sample's flowering rate, which is stricter.
+
+- **Tree of heaven: classifier not precise enough.** Only 13 of 400 random photos (about 4 %) show
+  flowers; most show leaves. 142 photos people tagged as flowering and 100 June photos were added, and
+  only 68 % of the tagged ones showed flowers. AUC rose from 0.894 (tags) to 0.977, but at a 4 %
+  flowering rate the best precision with recall of at least 0.6 is about 0.62, far below 0.95.
+- **Wild parsnip: classifier passes, forecast does not.** 400 random photos, 57 % in flower. Precision
+  0.951 and recall 0.63 out of region (the 0.95 fallback bar); first-flowering dates agree with tag-only
+  dates (13 site-years, +0.9 d, RMSE 6.9 against a 6.4 d subsampling baseline). That gives 78 site-years
+  at 26 sites over 7 seasons, against 15 from tags. Degree-days miss by 18.5 days on unseen years against
+  19.9 for each site's usual date. Most of that comes from one February photo misread as flowering, which
+  set a 17 February onset at Montreal in 2019. As a check after the fact, dropping early strays as the
+  western fit does (`west_fit.without_strays`) gives 10.5 days against 11.1 and a latitude line's 12.0:
+  better than both, but still above the 10-day limit used for spotted knapweed. Not added to the
+  catalogue either way.
+- **The eastern labelled fits do not drop strays** the way the western fit does. Any species with few
+  photos per site-year is exposed to one misread photo; this is worth fixing before the next species.
+
 ## Caveats
 
 - Sample sizes are small (10–58 site-years); several stages span few seasons.
