@@ -485,6 +485,7 @@ since 2026-12-23, so `broad_dates.py` no longer lists it.
 | Multiflora rose | 76 (8) | 5.2 | 6.4 | 7.0 | 87% |
 | Yellow rocket | 49 (8) | 5.7 | 7.7 | 5.0 | 86% |
 | Common St. John's wort | 45 (8) | 7.3 | 8.2 | 9.8 | 84% |
+| Flowering rush (from labelled photos) | 58 (9) | 8.5 | 12.4 | 7.5 | 86% |
 | Musk thistle (exception, see below) | 112 (9) | 8.8 | 8.9 | 9.7 | 85% |
 | Oxeye daisy | 59 (8) | 9.9 | 13.7 | 8.7 | 85% |
 | Japanese honeysuckle | 23 (8) | 10.3 | 20.3 | 10.5 | 87% |
@@ -1006,6 +1007,7 @@ not inflate the precision estimate.
 - **It does carry over to new places** much better than latitude does, which is what typical dates are for: 86 % of
   observed dates fall in their site's range. The sites run from 41.7° to 46.4° N, and 34 of the 58 site-years are in
   Ontario and Quebec.
+- Its typical dates were added to the table above the same day.
 
 ## Caveats
 

@@ -31,7 +31,7 @@ from phenocast.sources import daymet, inaturalist
 
 RUN_DATE = os.environ.get("RUN_DATE", "2026-12-19")  # date stamped on the bundles
 SHARED_WX = cp.OUT / "county_daymet_jan-aug_2001-2024.csv.gz"
-SPECS = {s[0]: s for s in spf.SPECIES + spf.BATCH2 + spf.BATCH3}
+SPECS = {s[0]: s for s in spf.SPECIES + spf.BATCH2 + spf.BATCH3 + spf.BATCH4}
 TAG_SUFFIX = os.environ.get("TAG_SUFFIX", "")  # e.g. "-refit": a re-fit gets new registry files, so the old claims stay as history
 LABELS = False  # set by --labels: fits from photos labelled by examples/label_flowers
 
@@ -70,8 +70,8 @@ def onsets_file(key: str) -> Path:
 
 
 def threshold_bundle(key: str, summary: pd.Series, e=None, tag: str | None = None, acceptance: str | None = None,
-                     caveat: str | None = None) -> Path:
-    """e, tag, acceptance and caveat: for a threshold that is not in the catalogue (broad_dates.py)."""
+                     caveat: str | None = None, note: str | None = None) -> Path:
+    """e, tag, acceptance, caveat and note: for a threshold that is not in the catalogue (broad_dates.py)."""
     e = e or pc.catalog.get(key, "flowering_onset_range")
     tag = tag or f"species-{key}{TAG_SUFFIX}"
     _, common, sci, inat_id, _, window = SPECS[key]
@@ -116,6 +116,8 @@ def threshold_bundle(key: str, summary: pd.Series, e=None, tag: str | None = Non
     }
     if caveat:
         entry["caveat"] = caveat
+    if note:
+        entry["note"] = note
     bundle = {
         "format": "phenocast-threshold-bundle/1", "generated": RUN_DATE, "run_tag": tag,
         "phenocast_version": pc.__version__,

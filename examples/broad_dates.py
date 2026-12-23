@@ -32,16 +32,21 @@ import range_fit as rf
 MIN_SITE_YEARS, MIN_SEASONS, MAX_LORO, SLACK = 20, 5, 15.0, 0.5
 STAGE = "flowering_onset_broad"
 # Species whose photo labels failed the onset check are not considered, with these exceptions, made by hand.
-# They use labelled photos (species_fit.py --labels), must still pass the rule above, and carry the caveat.
+# They must still pass the rule above, and carry the caveat.
 EXCEPTIONS = {
     "musk_thistle": "Exception made by hand on 2026-12-23: its photo labels failed the onset check. First-flowering dates from the "
                     "classifier ran 7.2 d late against people's tags in 2017-2025 (6 site-years) and 10.8 d early in 2026 "
                     "(5 cities), against a limit of 3 d",
 }
+# Fits from labelled photos (species_fit.py --labels) rather than tags alone: the folder under output/label_flowers.
+LABELLED = {"musk_thistle": "scale", "flowering_rush": "batch4"}
+NOTES = {
+    "flowering_rush": "The photo classifier was trained on 381 photos labelled by eye by an AI model (Claude) and 228 tagged by people",
+}
 
 
 def onsets(key: str) -> pd.DataFrame:
-    name = f"{key}_labelled" if key in EXCEPTIONS else key
+    name = f"{key}_labelled" if key in LABELLED else key
     d = pd.read_csv(cp.OUT / "species_fit" / f"{name}_onsets.csv", parse_dates=["onset"])
     return d.drop(columns=["dd_at_onset"], errors="ignore").reset_index(drop=True)
 
@@ -80,11 +85,11 @@ def coverage(d: pd.DataFrame, s, sd: float) -> float:
 
 
 def fits() -> pd.DataFrame:
-    """Fit summaries by species: from people's tags, or from labelled photos for the exceptions."""
+    """Fit summaries by species: from people's tags, or from labelled photos where LABELLED says so."""
     s = pd.read_csv(cp.OUT / "species_fit_summary.csv").set_index("key")
     labelled = pd.read_csv(cp.OUT / "species_fit_labelled_summary.csv").set_index("key")
-    extra = labelled.loc[[f"{k}_labelled" for k in EXCEPTIONS]].rename(index=lambda k: k.removesuffix("_labelled"))
-    return pd.concat([s.drop(index=[k for k in EXCEPTIONS if k in s.index]), extra])
+    extra = labelled.loc[[f"{k}_labelled" for k in LABELLED]].rename(index=lambda k: k.removesuffix("_labelled"))
+    return pd.concat([s.drop(index=[k for k in LABELLED if k in s.index]), extra])
 
 
 def candidates() -> pd.DataFrame:
@@ -126,8 +131,10 @@ def export(gazetteer: Path, boundaries: Path, keys: list[str] | None = None):
                 f"seasons, leave-one-region-out error {s.loro} d (at most {MAX_LORO:g}, and within {SLACK} d of a date-by-latitude "
                 f"rule's {s.latitude_rule} d); {s.coverage:.0%} of observed onsets fall in their site's range")
         caveat = EXCEPTIONS.get(s.key)
-        us.LABELS = caveat is not None  # the exceptions' onsets come from labelled photos
-        us.threshold_bundle(s.key, summary.loc[s.key], e=e, tag=tag, acceptance=rule, caveat=caveat)
+        us.LABELS = s.key in LABELLED
+        if us.LABELS:
+            us.spf.LABELS_DIR = cp.OUT / "label_flowers" / LABELLED[s.key] / "labelled"
+        us.threshold_bundle(s.key, summary.loc[s.key], e=e, tag=tag, acceptance=rule, caveat=caveat, note=NOTES.get(s.key))
         for suffix, (pts, wx, kind, points_file, where) in areas.items():
             rows = []
             for c in pts[pts.lat.between(s.lat0, s.lat1)].itertuples():
