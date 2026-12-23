@@ -983,7 +983,29 @@ photo was fetched. None of the four qualifies.
 - **Kudzu:** the classifier is good (precision 0.99, recall 0.89), but few photos show flowers: 16 site-years
   at 6 cities, short of the 20 needed even for typical dates.
 - **Flowering rush and plumeless thistle** could not be labelled. Nearly every tagged photo shows flowers,
-  leaving 25 non-flowering examples each where the rule needs 40.
+  leaving 25 non-flowering examples each where the rule needs 40. (Flowering rush was then labelled by eye; see below.)
+
+### Flowering rush, from labels assigned by eye (2026-12-23): no forecast, typical dates qualify
+
+400 random photos of flowering rush (strict rules in 15 states) were labelled by eye by Claude, an AI model,
+from numbered sheets without dates or places (`examples/data/flowering_rush_hand_labels.csv`): 345 with an
+open flower, 36 without (seed heads, buds or leaves only), 19 that could not be judged and were left out. They agree with
+people's tags on 47 of 48 photos. 36 is short of the 40 non-flowering examples the rule needs, so photos tagged by
+people were added before anything was scored (214 in flower, 14 not), marked as a separate batch so that they do
+not inflate the precision estimate.
+
+| Step | Mark | Result | |
+|---|---|---|---|
+| Classifier, other regions | precision at least 0.985, recall at least 0.6 | 0.991 / 0.94 | pass |
+| Onset check, classifier vs tags | mean error within 3 d; RMSE at most 1.5x the baseline (11.5 d) | -1.2 d; 6.4 d (5 site-years) | pass |
+| Data | at least 30 site-years over 5 seasons | 58 over 9 (14 sites) | pass |
+| Forecast | LOYO below the calendar's 7.54 d | 7.58 d | **fail** |
+| Typical dates | unseen regions at most 15 d, and at most 0.5 d worse than a latitude line's 12.4 d | 8.5 d | pass |
+
+- **Not a forecast.** The threshold (1,671 °F-days, base 32 °F from 1 April) only ties with each site's usual date.
+- **It does carry over to new places** much better than latitude does, which is what typical dates are for: 86 % of
+  observed dates fall in their site's range. The sites run from 41.7° to 46.4° N, and 34 of the 58 site-years are in
+  Ontario and Quebec.
 
 ## Caveats
 
