@@ -883,7 +883,29 @@ within ±5 d): 40 cities, 3.9 d with 82 % within ±5 d, against 4.6 d and 75 % f
 threshold. Its weather ratios were recomputed for base 35 °F (moved by at most 0.02); Amur
 honeysuckle's are back to their original values. **Multiflora rose (5.3 d vs 7.0) and common St.
 John's wort (6.9 vs 9.8) now pass the acceptance rule** but are not added to the catalogue without a
-decision; they keep typical dates.
+decision; they keep typical dates (tested on spring 2026 in the next section).
+
+## Multiflora rose and St. John's wort on spring 2026 (2026-12-23)
+
+Both pass the acceptance rule since the stray-rule revision, so both were tested on spring 2026 before
+any decision (`examples/spring_2026_test.py`). The method and pass marks are those of the six-species
+test above, set in the script before scoring, with one difference: onsets come from people's tags only,
+as no 2026 photos of these species have been labelled by a classifier. The original test script was not
+kept; the rebuilt one was checked on yellow flag iris at its earlier threshold and gives 4.9 d against
+6.8 with 88 % in range (published: 4.9, 6.9 and 87 %).
+
+| Species | Cities | Forecast made | RMSE (d) | Three weeks later (d) | Usual date (d) | In range | Cities' own mean date (d) | Result |
+|---|---|---|---|---|---|---|---|---|
+| Multiflora rose | 9 | 15 Apr | 3.5 | 3.5 | 12.2 | ±4 d: 89% | 8.0 (forecast 3.7, 8 cities) | promising, **too few cities** (needs 10) |
+| Common St. John's wort | 10 | 15 May | 7.6 | 6.9 | 7.0 | ±7 d: 60% | 5.8 (forecast 7.5, 8 cities) | **fails** (usual date, range) |
+
+- **Multiflora rose** beats the usual date clearly, in a warm, early spring that flatters forecasts. Nature's
+  Notebook still disagrees: over 41 site-years the model misses by 21 d against 10 for the usual date, a
+  gap like the one that kept Canada thistle out of the live forecast. It is unexplained.
+- **St. John's wort** (the eastern fit) runs 10-14 days late at Burlington, Ottawa, Barrie and
+  Peterborough. It is under strict rules in five states, below the nine the live forecast asks for. The
+  northwestern model on the forecast page is a separate fit and is not affected.
+- Neither is added to the catalogue or the live forecast by this test.
 
 ## Caveats
 
