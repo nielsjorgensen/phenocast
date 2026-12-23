@@ -85,3 +85,15 @@ def test_every_range_wide_entry_documents_its_fit():
         assert e.confidence == "calibrated"
         assert {"region", "skill", "weather", "forecast_model_sd_days"} <= set(e.extra), e.key
         assert e.extra["weather"].startswith("Daymet")
+
+
+@pytest.mark.parametrize("key, threshold, base, start", [
+    ("leafy_spurge_virgata", 808, 35, "01-01"),
+    ("plumeless_thistle", 1781, 35, "04-01"),
+    ("cypress_spurge", 310, 35, "04-01"),
+    ("perennial_sowthistle", 2449, 32, "04-01"),
+])
+def test_entries_added_2026_12_23_say_they_are_not_forecast(key, threshold, base, start):
+    e = catalog.get(key, "flowering_onset_range")
+    assert (e.threshold, e.base, e.start) == (threshold, base, start)
+    assert "ot used in the live forecast" in e.notes

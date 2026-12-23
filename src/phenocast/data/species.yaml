@@ -613,6 +613,138 @@ species:
           Tested 2026-12-21 on spring 2026, a year not used in the fit, with photos labelled by an image classifier: 39 cities, forecasts made 15 April missed by 4.9 d vs 6.9 d for the usual date. Model error raised from 3 to 5 d. That test used the earlier threshold; with the 2026 weather in full, the new threshold misses 40 cities by 3.9 d (82 % within 5 d) against 4.6 d (75 %) for 851 F-days at base 38 F.
           Re-fitted 2026-12-22 with early strays dropped (at most two records, more than 21 days ahead of both the rest of that season and the site's other seasons); before: 842 F-days at base 38 F, LOYO 6.7 d vs 7.6 d.
 
+  leafy_spurge_virgata:
+    common_name: Leafy spurge
+    scientific_name: Euphorbia virgata
+    invasive_us: true
+    events:
+      - stage: flowering_onset_range
+        threshold: 808
+        units: F
+        base: 35
+        upper: null
+        method: simple
+        start: "01-01"
+        source: >-
+          phenocast range-wide calibration 2026-12-23 from iNaturalist photos labelled in flower:
+          people's "flowers" annotations where present, elsewhere a per-species image classifier
+          (OpenCLIP ViT-B/32 linear probe, each region labelled by a model trained without it;
+          openly licensed photos only), trained on photos labelled by eye by an AI model (Claude) as well as people's tags, 43 site-years at 11 sites, 2019-2025; onset = 5th
+          percentile of the year's flowering photos within 50 km. See VALIDATION.md and
+          examples/label_flowers.
+        confidence: calibrated
+        region: >-
+          Eastern North America, sites 40.7-45.0 N (MA, MI, MN, NY, ON, SD, WI); not the West
+        weather: Daymet V4 R1
+        skill: >-
+          leave-one-year-out RMSE 6.8 d and leave-one-region-out 6.7 d vs
+          11.0 d for each site's own mean date; forecasts made 15 Mar-15 Apr 8.0 d
+        forecast_model_sd_days: 6
+        notes: >-
+          First flowers in a local population, counting from 1 January; no other start within half a day; bases within half a day: 35-38 F.
+          iNaturalist files most North American leafy spurge under Euphorbia virgata; USDA and state weed lists use Euphorbia esula.
+          Labels: classifier precision 0.99, recall 0.91. Checked by eye on 8 random site-years: first-flowering dates within 0.5 d on average (RMSE 1.1 d). This was a second attempt: a classifier trained on people's tags alone ran 7 d late and failed. The same AI reader labelled the training and check photos.
+          Not used in the live forecast. Tested 2026-12-23 on spring 2026, a year not used in the fit: forecasts made 15 April missed by 6.9 d vs 10.0 d for the usual date, but at 8 cities, short of the 10 required.
+
+  plumeless_thistle:
+    common_name: Plumeless thistle
+    scientific_name: Carduus acanthoides
+    invasive_us: true
+    events:
+      - stage: flowering_onset_range
+        threshold: 1781
+        units: F
+        base: 35
+        upper: null
+        method: simple
+        start: "04-01"
+        source: >-
+          phenocast range-wide calibration 2026-12-23 from iNaturalist photos labelled in flower:
+          people's "flowers" annotations where present, elsewhere a per-species image classifier
+          (OpenCLIP ViT-B/32 linear probe, each region labelled by a model trained without it;
+          openly licensed photos only), trained on photos labelled by eye by an AI model (Claude) as well as people's tags, 59 site-years at 13 sites, 2019-2025; onset = 5th
+          percentile of the year's flowering photos within 50 km. See VALIDATION.md and
+          examples/label_flowers.
+        confidence: calibrated
+        region: >-
+          Eastern North America, sites 38.0-46.9 N (MD, MI, MN, ND, ON, PA, VA, WI); not the West
+        weather: Daymet V4 R1
+        skill: >-
+          leave-one-year-out RMSE 9.5 d and leave-one-region-out 9.7 d vs
+          9.7 d for each site's own mean date; forecasts made 15 Mar-15 Apr 10.0 d
+        forecast_model_sd_days: 7
+        notes: >-
+          Barely better than the usual date: where a site's own past dates are known, they do about as well.
+          First flowers in a local population, counting from 1 April; no other start within half a day; bases within half a day: 32-44 F.
+          Labels: classifier precision 0.99, recall 0.95. Checked by eye on 8 site-years (drawn in two rounds, as the first gave only 5 to compare): first-flowering dates agreed exactly. The same AI reader labelled the training and check photos.
+          Not used in the live forecast. Tested 2026-12-23 on spring 2026, a year not used in the fit: 12 cities, forecasts made 21 May missed by 8.6 d vs 10.3 d for the usual date, but were 4.6 d late on average and ranges held only 58 %, so the 7 d model error was too narrow that year.
+
+  cypress_spurge:
+    common_name: Cypress spurge
+    scientific_name: Euphorbia cyparissias
+    invasive_us: true
+    events:
+      - stage: flowering_onset_range
+        threshold: 310
+        units: F
+        base: 35
+        upper: null
+        method: simple
+        start: "04-01"
+        source: >-
+          phenocast range-wide calibration 2026-12-23 from iNaturalist photos labelled in flower:
+          people's "flowers" annotations where present, elsewhere a per-species image classifier
+          (OpenCLIP ViT-B/32 linear probe, each region labelled by a model trained without it;
+          openly licensed photos only), 40 site-years at 13 sites, 2019-2025; onset = 5th
+          percentile of the year's flowering photos within 50 km. See VALIDATION.md and
+          examples/label_flowers.
+        confidence: calibrated
+        region: >-
+          Eastern North America, sites 40.4-45.4 N (CT, MA, ME, NY, ON, PA, WI); not the West
+        weather: Daymet V4 R1
+        skill: >-
+          leave-one-year-out RMSE 5.6 d and leave-one-region-out 5.9 d vs
+          6.1 d for each site's own mean date; forecasts made 15 Mar-15 Apr 5.7 d
+        forecast_model_sd_days: 5
+        notes: >-
+          Beats the usual date by only half a day.
+          First flowers in a local population, counting from 1 April; no other start within half a day; bases within half a day: 32-38 F.
+          Labels: classifier precision 0.99, recall 0.75. Checked by eye by an AI model (Claude) on 6 site-years: first-flowering dates 0.8 d early on average (RMSE 2.2 d).
+          Not tested on spring 2026 and not used in the live forecast.
+
+  perennial_sowthistle:
+    common_name: Perennial sow-thistle
+    scientific_name: Sonchus arvensis
+    invasive_us: true
+    events:
+      - stage: flowering_onset_range
+        threshold: 2449
+        units: F
+        base: 32
+        upper: null
+        method: simple
+        start: "04-01"
+        source: >-
+          phenocast range-wide calibration 2026-12-23 from iNaturalist photos labelled in flower:
+          people's "flowers" annotations where present, elsewhere a per-species image classifier
+          (OpenCLIP ViT-B/32 linear probe, each region labelled by a model trained without it;
+          openly licensed photos only), 113 site-years at 23 sites, 2017-2025; onset = 5th
+          percentile of the year's flowering photos within 50 km. See VALIDATION.md and
+          examples/label_flowers.
+        confidence: calibrated
+        region: >-
+          Eastern North America, sites 41.5-46.8 N (IL, MA, ME, MI, MN, NY, OH, ON, QC, VT, WI); not the West
+        weather: Daymet V4 R1
+        skill: >-
+          leave-one-year-out RMSE 8.1 d and leave-one-region-out 9.3 d vs
+          8.7 d for each site's own mean date; forecasts made 15 Mar-15 Apr 8.6 d
+        forecast_model_sd_days: 7
+        notes: >-
+          Slightly worse than a simple rule in places without records: in regions left out of the fit it misses by 9.3 d, against 8.5 d for a straight line of date on latitude.
+          First flowers in a local population, counting from 1 April; no other start within half a day; bases within half a day: 32-41 F.
+          Labels: classifier precision 0.99, recall 0.84; classifier-only onsets 2.6 d early on average (RMSE 8.7 d) against tags-only onsets over 10 site-years, where the tags' own sampling noise is 7.9 d.
+          Not tested on spring 2026 and not used in the live forecast.
+
   st_johns_wort:
     common_name: Common St. John's wort
     scientific_name: Hypericum perforatum

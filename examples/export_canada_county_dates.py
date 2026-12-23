@@ -30,7 +30,7 @@ import pandas as pd
 import calibrate_plants as cp
 import phenocast as pc
 import season_forecast as sf
-from export_species_bundles import raw_daymet, sha256
+from export_species_bundles import SPECS, county_extras, raw_daymet, sha256
 from phenocast.sources import daymet
 
 RUN_DATE = os.environ.get("RUN_DATE", "2026-12-20")
@@ -64,9 +64,7 @@ def fitted_latitudes(e) -> tuple[float, float] | None:
 
 
 def bundle(e, pts: pd.DataFrame, wx: Path, boundaries: Path) -> Path:
-    import species_fit as spf
-    specs = {s[0]: s for s in spf.SPECIES + spf.BATCH2 + spf.BATCH3}
-    sci, inat_id = GARLIC_MUSTARD if e.species == "garlic_mustard" else specs[e.species][2:4]
+    sci, inat_id = GARLIC_MUSTARD if e.species == "garlic_mustard" else SPECS[e.species][2:4]
     span = fitted_latitudes(e)
     use = pts if span is None else pts[pts.lat.between(*span)]
     rows = []
@@ -87,6 +85,7 @@ def bundle(e, pts: pd.DataFrame, wx: Path, boundaries: Path) -> Path:
     tag = ("range" if e.species == "garlic_mustard" else f"species-{e.species}{os.environ.get('TAG_SUFFIX', '')}") + "-canada"
     start = pd.Timestamp(f"2001-{e.start}").strftime("%-d %B")
     out = {
+        **county_extras(e.species),
         "format": "phenocast-county-dates/1", "generated": RUN_DATE, "run_tag": tag,
         "phenocast_version": pc.__version__, "scientific_name": sci, "inaturalist_taxon_id": int(inat_id),
         "period": [2001, 2024],

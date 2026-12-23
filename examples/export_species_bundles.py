@@ -33,6 +33,20 @@ RUN_DATE = os.environ.get("RUN_DATE", "2026-12-19")  # date stamped on the bundl
 SHARED_WX = cp.OUT / "county_daymet_jan-aug_2001-2024.csv.gz"
 SPECS = {s[0]: s for s in spf.SPECIES + spf.BATCH2 + spf.BATCH3 + spf.BATCH4 + spf.BATCH5}
 TAG_SUFFIX = os.environ.get("TAG_SUFFIX", "")  # e.g. "-refit": a re-fit gets new registry files, so the old claims stay as history
+# Carried by both bundles of a species; the registry then marks its claims low confidence.
+CAVEATS = {
+    "plumeless_thistle": "Barely better than each site's own usual date (9.5 d vs 9.7 d), and on spring 2026 forecasts ran 4.6 d late on average",
+    "perennial_sowthistle": "In regions left out of the fit it misses by 9.3 d, slightly worse than a date-by-latitude line (8.5 d)",
+}
+BY_EYE = ("The photo classifier was trained on photos labelled by eye by an AI model (Claude) as well as people's tags; the same reader "
+          "checked its first-flowering dates")
+NOTES = {
+    "leafy_spurge_virgata": "Fitted on photos iNaturalist files under Euphorbia virgata, its name for most North American leafy spurge. " + BY_EYE,
+    "plumeless_thistle": BY_EYE,
+    "cypress_spurge": "First-flowering dates from the classifier were checked by eye by an AI model (Claude)",
+}
+REGISTRY_NAMES = {"leafy_spurge_virgata": "Euphorbia esula"}  # the name in the registry and on state lists, where iNaturalist's differs
+CHECKS = Path(__file__).parent / "data"  # labels by eye: eye_check/<key>.csv and <key>_hand_labels.csv
 LABELS = False  # set by --labels: fits from photos labelled by examples/label_flowers
 
 
@@ -79,9 +93,15 @@ def threshold_bundle(key: str, summary: pd.Series, e=None, tag: str | None = Non
     inputs = []
     if LABELS:
         lab = spf.LABELS_DIR / f"{key}.csv"
-        for label, f in ((f"photos labelled in flower ({common}): people's tags and classifier labels", lab),
-                         ("per-species classifier summary (out-of-region precision and recall)", lab.parent.parent / "classifier_summary.csv"),
-                         ("classifier-only vs tags-only onset agreement", lab.parent.parent / "onset_agreement.csv")):
+        files = [(f"photos labelled in flower ({common}): people's tags and classifier labels", lab)]
+        hand, eye = CHECKS / f"{key}_hand_labels.csv", CHECKS / "eye_check" / f"{key}.csv"
+        if hand.exists():
+            files.append((f"photos labelled by eye for training ({common})", hand))
+        if not (hand.exists() and eye.exists()):  # the shared summary describes classifiers trained on tags
+            files.append(("per-species classifier summary (out-of-region precision and recall)", lab.parent.parent / "classifier_summary.csv"))
+        files.append((f"photos labelled by eye to check first-flowering dates ({common})", eye) if eye.exists() else
+                     ("classifier-only vs tags-only onset agreement", lab.parent.parent / "onset_agreement.csv"))
+        for label, f in files:
             inputs.append({"kind": "derived", "label": label, "file": str(f.resolve()), "sha256": sha256(f),
                            "note": "built by examples/label_flowers from iNaturalist observations and photos"})
     for site, g in on.groupby("site"):
@@ -114,6 +134,8 @@ def threshold_bundle(key: str, summary: pd.Series, e=None, tag: str | None = Non
         "r": None, "bias_days": float(summary.bias), "plausible_base_range": [lo, hi],
         "loro_rmse_days": float(summary.loro_rmse), "inputs": inputs,
     }
+    if key in REGISTRY_NAMES:
+        entry["registry_name"] = REGISTRY_NAMES[key]
     if caveat:
         entry["caveat"] = caveat
     if note:
@@ -146,6 +168,12 @@ def threshold_bundle(key: str, summary: pd.Series, e=None, tag: str | None = Non
     return out
 
 
+def county_extras(key: str) -> dict:
+    """Optional county-bundle fields: a caveat, and the registry's name where iNaturalist's differs."""
+    out = {"caveat": CAVEATS[key]} if key in CAVEATS else {}
+    return {**out, "registry_name": REGISTRY_NAMES[key]} if key in REGISTRY_NAMES else out
+
+
 def county_bundle(key: str, gazetteer: Path, pts: pd.DataFrame, wx: Path) -> Path:
     e = pc.catalog.get(key, "flowering_onset_range")
     _, common, sci, inat_id, _, _ = SPECS[key]
@@ -167,6 +195,7 @@ def county_bundle(key: str, gazetteer: Path, pts: pd.DataFrame, wx: Path) -> Pat
                      "doy_min": int(doy.min()), "year_min": int(doy.idxmin()), "doy_max": int(doy.max()),
                      "year_max": int(doy.idxmax())})
     bundle = {
+        **county_extras(key),
         "format": "phenocast-county-dates/1", "generated": RUN_DATE, "run_tag": f"species-{key}{TAG_SUFFIX}",
         "phenocast_version": pc.__version__, "scientific_name": sci, "inaturalist_taxon_id": int(inat_id),
         "period": [2001, 2024],
@@ -204,7 +233,8 @@ def main(gazetteer: Path, keys: list[str]):
     wx = shared_weather(pts)
     print(f"shared Daymet input: {wx.stat().st_size / 1e6:.1f} MB")
     for key in keys:
-        t = threshold_bundle(key, summary.loc[f"{key}_labelled" if LABELS else key])
+        t = threshold_bundle(key, summary.loc[f"{key}_labelled" if LABELS else key],
+                             caveat=CAVEATS.get(key), note=NOTES.get(key))
         c = county_bundle(key, gazetteer, pts, wx)
         n = len(json.loads(c.read_text())["counties"])
         print(f"{key}: {t.name}, {c.name} ({n} counties)")

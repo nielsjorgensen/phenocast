@@ -1013,8 +1013,8 @@ not inflate the precision estimate.
 
 The next most regulated species with visible flowers, plus plumeless thistle again and spotted knapweed from
 labelled photos. 34,881 openly licensed photos were streamed through the image model (1.35 GB, none kept). The
-rules for classifiers, fits and typical dates are unchanged; one check is new (below). Nothing here has entered
-the catalogue, the live forecast or the typical dates yet.
+rules for classifiers, fits and typical dates are unchanged; one check is new (below). The four that pass joined the
+catalogue the same day (decision below); none is in the live forecast.
 
 | Species | Labels for training | Classifier: precision / recall | First-flowering check | Site-years (sites) | LOYO / LORO vs calendar (d) | Result |
 |---|---|---|---|---|---|---|
@@ -1080,6 +1080,11 @@ earlier species, forecast dates set before any 2026 photo was processed). 1,792 
 - Neither qualifies for the live forecast. Leafy spurge misses only on the number of cities, which another season may supply.
 - Plumeless thistle is forecast 4.6 days late on average, and its ±7 d model error is too narrow for 2026.
 - Cypress spurge (strict rules in 6 states) and perennial sow-thistle (7) were not tested.
+
+**Decision, the same day:** all four join the catalogue, since they pass the acceptance rule. Two entries open with a caveat:
+plumeless thistle barely beats each site's usual date, and perennial sow-thistle does slightly worse than a date-by-latitude line in
+regions it has not seen. Leafy spurge is listed as `leafy_spurge_virgata`, because `leafy_spurge` is the earlier attempt under *E. esula*,
+which had too few photos to fit.
 
 ## Caveats
 
