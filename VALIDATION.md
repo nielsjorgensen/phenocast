@@ -871,7 +871,8 @@ rule, within 0.3 d (butter-and-eggs, Canada thistle, wild carrot, horsenettle).
 
 Leave-one-year-out errors. Three of the four stray marks fail, by 0.2–0.3 days: the revised rule lets
 through some early records the first rule caught. It was adopted anyway, with the user's go-ahead,
-because it is never worse than no rule for any of the 25 species re-fitted, while the first rule
+because no species re-fitted is more than 0.1 d worse than with no rule (Japanese honeysuckle, 9.3 d
+against 9.2; an earlier version of this page said none was worse), while the first rule
 discards real dates.
 
 **Catalogue revised:** Amur honeysuckle and Canada thistle return to their original fits (1,155 °F-days
