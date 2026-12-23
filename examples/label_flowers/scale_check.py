@@ -16,7 +16,7 @@ sys.path.insert(0, os.path.join(HERE, ".."))
 import species_fit as spf  # noqa: E402
 from phenocast.validate import observed_onsets  # noqa: E402
 
-SPEC = {s[0]: s for s in spf.SPECIES + spf.BATCH2 + spf.BATCH3}
+SPEC = {s[0]: s for s in spf.SPECIES + spf.BATCH2 + spf.BATCH3 + spf.BATCH4}
 summ = pd.read_csv(spf.LABELS_DIR.parent / "classifier_summary.csv")
 rows, all_err, all_sq = [], [], []
 rng = np.random.default_rng(0)

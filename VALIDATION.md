@@ -956,6 +956,32 @@ rule. This is a second look at species that failed once.
   outside the fit is the fair test.
 - **Common teasel's 81-day miss** is a tagged photo from mid-April in Toronto, months before any other.
 
+### Labelled photos for four of them (2026-12-23)
+
+11,428 openly licensed photos were streamed through the image model (0.5 GB, none kept): musk thistle's
+from 2026, and 2017-2025 for flowering rush, plumeless thistle and kudzu. Pass marks were set before any
+photo was fetched. None of the four qualifies.
+
+**Musk thistle had to pass two tests on 2026, a year its fit has not used. It passed one.**
+
+| Test | Mark | Result | |
+|---|---|---|---|
+| Onset check, 2026 only: classifier vs tags | mean error within 3 d | -10.8 d | **fail** |
+| | RMSE at most 1.5x the baseline (9.6 d) | 15.5 d | **fail** |
+| Forecast on 1 May | at least 10 cities | 26 | pass |
+| | RMSE below the usual date's 12.7 d | 8.6 d (8.5 d on 22 May) | pass |
+| | at least 70 % in the 10-90 % range (±7 d) | 77 % | pass |
+
+- No city had 10 tagged flowers in 2026, so the onset check used the five with 5 to 9, as set beforehand.
+  The classifier runs early here (17 days at Cincinnati, 29 at Knoxville) where it ran 7 days late in
+  2017-2025. With so few tags the check is noisy, but it was the mark, so musk thistle stays out.
+- On 2026's own 481 tags the classifier's precision is 0.99 and recall 0.82. Fayetteville again misses
+  most, by 24 days.
+- **Kudzu:** the classifier is good (precision 0.99, recall 0.89), but few photos show flowers: 16 site-years
+  at 6 cities, short of the 20 needed even for typical dates.
+- **Flowering rush and plumeless thistle** could not be labelled. Nearly every tagged photo shows flowers,
+  leaving 25 non-flowering examples each where the rule needs 40.
+
 ## Caveats
 
 - Sample sizes are small (10–58 site-years); several stages span few seasons.

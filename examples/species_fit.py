@@ -22,7 +22,9 @@ Writes examples/output/species_fit_summary.csv and species_fit/<key>_scan.csv.
 
 from __future__ import annotations
 
+import os
 import sys
+from pathlib import Path
 
 import numpy as np
 import pandas as pd
@@ -144,7 +146,7 @@ BATCH4 = [
 ]
 for k, *_ in BATCH4:
     SETTINGS[k] = dict(DEFAULT, network="dense")
-LABELS_DIR = cp.OUT / "label_flowers" / "scale" / "labelled"
+LABELS_DIR = Path(os.environ.get("LABEL_DIR", cp.OUT / "label_flowers" / "scale")) / "labelled"
 # drop early strays: records more than this many days ahead of the rest (as in west_fit.py)
 STRAY_GAP_DAYS = 21
 for k in ("norway_maple_leafout", "common_buckthorn_leafout"):

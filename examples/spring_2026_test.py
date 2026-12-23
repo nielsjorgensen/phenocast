@@ -16,11 +16,16 @@ on 2017-2025, holds >= 70 % of dates.
 Reported beside them, not a pass mark: each city's mean observed onset in 2017-2025, where it has
 two or more seasons (a harder rival than the model's median).
 
-Run:  cd examples && ../.venv/bin/python spring_2026_test.py
+Musk thistle (added later the same day) uses labelled photos in every year, as in its fit; its 2026 photos
+come from label_flowers/label_2026.py. Its forecast dates were set before those photos were fetched.
+
+Run:  cd examples && ../.venv/bin/python spring_2026_test.py [key ...]
 Writes output/spring_2026_<key>.csv.
 """
 
 from __future__ import annotations
+
+import sys
 
 import numpy as np
 import pandas as pd
@@ -33,10 +38,22 @@ from phenocast.sources import inaturalist, openmeteo
 from phenocast.validate import observed_onsets
 from season_forecast import harmonize
 
-AS_OF = {"multiflora_rose": ("04-15", "05-06"), "st_johns_wort": ("05-15", "06-05")}  # four weeks ahead, three later
+AS_OF = {"multiflora_rose": ("04-15", "05-06"), "st_johns_wort": ("05-15", "06-05"),
+         "musk_thistle": ("05-01", "05-22")}  # four weeks ahead, three later
+LABELLED = {"musk_thistle": cp.OUT / "label_flowers" / "batch4" / "musk_thistle_2026_labelled.csv"}
 MIN_CITIES, MIN_COVERAGE, FORECAST_DAYS = 10, 0.70, 15
 WEATHER = {"2025": ("2025-03-01", "2025-06-30"), "2026": ("2026-01-01", "2026-07-15")}
 SPECS = {s[0]: s for s in spf.SPECIES + spf.BATCH2 + spf.BATCH3}
+
+
+def labelled_counts(key: str, city: str, lat: float, lon: float) -> pd.Series:
+    """Photos in flower per day near a city: 2017-2025 as in the fit, plus the labelled 2026 photos."""
+    from label_flowers.label_2026 import near
+
+    old = pd.read_csv(spf.LABELS_DIR / f"{key}.csv", parse_dates=["observed_on"])
+    new = near(pd.read_csv(LABELLED[key], parse_dates=["observed_on"]), lat, lon)
+    both = pd.concat([old[old.site == city], new])
+    return both[both.label == 1].drop_duplicates("id").observed_on.value_counts().sort_index()
 
 
 def onsets(key: str) -> pd.DataFrame:
@@ -44,9 +61,14 @@ def onsets(key: str) -> pd.DataFrame:
     _, _, _, inat_id, _, window_end = SPECS[key]
     rows = []
     for city, (lat, lon, region) in spf.sites("dense").items():
-        counts = inaturalist.daily_counts(inat_id, lat=lat, lng=lon, radius_km=rf.RADIUS_KM, start=f"{rf.YEARS[0]}-01-01",
-                                          end="2026-12-10", annotation="flowers", quality_grade="research,needs_id",
-                                          cache_dir=cp.CACHE)
+        if key in LABELLED:
+            counts = labelled_counts(key, city, lat, lon)
+        else:
+            counts = inaturalist.daily_counts(inat_id, lat=lat, lng=lon, radius_km=rf.RADIUS_KM, start=f"{rf.YEARS[0]}-01-01",
+                                              end="2026-12-10", annotation="flowers", quality_grade="research,needs_id",
+                                              cache_dir=cp.CACHE)
+        if counts.empty:
+            continue
         o = observed_onsets(counts, q=0.05, window_end=window_end, min_obs=10, max_gap_days=spf.STRAY_GAP_DAYS)
         rows += [{"city": city, "lat": lat, "lon": lon, "region": region, "season": int(s), "onset": r.onset, "n": int(r.n_obs)}
                  for s, r in o.iterrows() if r.onset.day_of_year > 7]
@@ -68,8 +90,9 @@ def weather(cities: pd.DataFrame) -> dict[tuple[str, str], pd.DataFrame]:
 
 
 def run(key: str) -> pd.DataFrame:
-    fit = pd.read_csv(cp.OUT / "species_fit_summary.csv").set_index("key").loc[key]
-    fitted = pd.read_csv(spf.OUT / f"{key}_onsets.csv")
+    name, summary = (f"{key}_labelled", "species_fit_labelled_summary.csv") if key in LABELLED else (key, "species_fit_summary.csv")
+    fit = pd.read_csv(cp.OUT / summary).set_index("key").loc[name]
+    fitted = pd.read_csv(spf.OUT / f"{name}_onsets.csv")
     base, threshold, start, sd = float(fit.base_F), float(fit.threshold), fit.start, float(fit.model_sd_days)
     every = onsets(key)
     now = every[every.season == 2026].reset_index(drop=True)
@@ -118,5 +141,5 @@ def run(key: str) -> pd.DataFrame:
 
 
 if __name__ == "__main__":
-    for species in AS_OF:
+    for species in sys.argv[1:] or AS_OF:
         run(species)
