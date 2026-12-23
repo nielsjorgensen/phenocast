@@ -241,7 +241,7 @@ of outcomes for forecasts made on 15 March, 1 April and 15 April (for summer flo
 | Amur honeysuckle | 41 (9) | 1 Jan, 35 °F | 1,155 | 4.9 | 5.0 | 7.7 | -0.13 | 18 vs 17 | 5.8 d (±5) | **in catalogue**; unchanged by the stray rule (2026-12-22) |
 | Autumn olive | 30 (8) | 1 Feb, 35 °F | 835 | 4.8 | 4.7 | 7.7 | -0.05 | — | 6.2 d (±5) | **in catalogue** |
 | Dame's rocket | 109 (8) | 1 Mar, 32 °F | 1,108 | 6.5 | 6.6 | 8.9 | +0.01 | — | 6.7 d (±4) | **in catalogue**, re-fitted 2026-12-22 |
-| Multiflora rose | 77 (8) | 1 Feb, 47 °F | 521 | 12.2 | 12.2 | 14.8 | -0.07 | 21 vs 10 | 5.9 d (±3) | too imprecise (>10 d) |
+| Multiflora rose | 77 (8) | 1 Feb, 47 °F | 521 | 12.2 | 12.2 | 14.8 | -0.07 | 21 vs 10 | 5.9 d (±3) | too imprecise (>10 d); **in catalogue** since 2026-12-23, re-fitted with strays dropped |
 | Yellow flag iris | 20 (7) | 1 Mar, 32 °F | 1,336 | 3.6 | 3.7 | 5.2 | +0.02 | — | — | needs more data (<30 site-years) |
 | Japanese honeysuckle | 23 (8) | 1 Feb, 41 °F | 1,062 | 9.2 | 11.0 | 10.5 | +0.24 | 36 vs 30 | — | needs more data (<30 site-years) |
 | Canada thistle | 40 (8) | 1 Apr, 38 °F | 1,370 | 6.6 | 6.5 | 9.5 | +0.06 | 25 vs 11 | 7.6 d (±7) | **in catalogue**; unchanged by the stray rule (2026-12-22) |
@@ -475,7 +475,8 @@ reference table the fair rival is something that also carries over to unobserved
 on latitude, both tested leave-one-region-out. A species gets *typical dates* if it has at least
 20 site-years over 5 seasons, misses by at most 15 days, and is no more than half a day worse
 than the latitude line. Figures as re-fitted on 2026-12-22 with early strays dropped (revised rule,
-below); multiflora rose and St. John's wort improved most.
+below); multiflora rose and St. John's wort improved most. Multiflora rose has been in the catalogue
+since 2026-12-23, so `broad_dates.py` no longer lists it.
 
 | Species | Site-years (seasons) | Threshold, unseen regions (d) | Latitude line, unseen regions (d) | Site's own usual date (d) | Observed onsets inside the range |
 |---|---|---|---|---|---|
@@ -900,12 +901,16 @@ kept; the rebuilt one was checked on yellow flag iris at its earlier threshold a
 | Common St. John's wort | 10 | 15 May | 7.6 | 6.9 | 7.0 | ±7 d: 60% | 5.8 (forecast 7.5, 8 cities) | **fails** (usual date, range) |
 
 - **Multiflora rose** beats the usual date clearly, in a warm, early spring that flatters forecasts. Nature's
-  Notebook still disagrees: over 41 site-years the model misses by 21 d against 10 for the usual date, a
-  gap like the one that kept Canada thistle out of the live forecast. It is unexplained.
+  Notebook does not confirm it: over 41 site-years the model misses by 21 d against 10 for the usual
+  date. Looked at afterwards, two records from one site in western Massachusetts cause most of the gap:
+  open flowers on 6 March 2020 and 8 April 2019, where nearby photo sites start between 11 May and 3 June.
+  Without that site the model misses by about 8 d against 6. That is a diagnostic, not a new score.
 - **St. John's wort** (the eastern fit) runs 10-14 days late at Burlington, Ottawa, Barrie and
   Peterborough. It is under strict rules in five states, below the nine the live forecast asks for. The
   northwestern model on the forecast page is a separate fit and is not affected.
-- Neither is added to the catalogue or the live forecast by this test.
+- **Decision, the same day:** multiflora rose joins the catalogue (867 °F-days, base 41 °F from 1 March),
+  since it passes the acceptance rule, with both caveats in its entry. It is not in the live forecast.
+  The eastern St. John's wort fit stays out and keeps typical dates.
 
 ## Caveats
 
