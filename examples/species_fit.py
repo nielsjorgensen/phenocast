@@ -135,6 +135,15 @@ for k, *_ in BATCH2:
 # Batch 3 (2026-12-20): only with labelled photos (see examples/label_flowers).
 BATCH3 = [("bells_honeysuckle", "Bell's honeysuckle", "Lonicera x bella", 170851, None, "07-15")]
 SETTINGS["bells_honeysuckle"] = dict(DEFAULT, network="dense")
+# Batch 4 (2026-12-23): heavily regulated species not tried before; too few tagged photos so far.
+BATCH4 = [
+    ("flowering_rush", "Flowering rush", "Butomus umbellatus", 60462, None, "09-30"),
+    ("plumeless_thistle", "Plumeless thistle", "Carduus acanthoides", 76006, None, "10-15"),
+    ("kudzu", "Kudzu", "Pueraria montana", 62671, None, "10-31"),
+    ("common_reed", "Common reed", "Phragmites australis", 64237, None, "10-31"),
+]
+for k, *_ in BATCH4:
+    SETTINGS[k] = dict(DEFAULT, network="dense")
 LABELS_DIR = cp.OUT / "label_flowers" / "scale" / "labelled"
 # drop early strays: records more than this many days ahead of the rest (as in west_fit.py)
 STRAY_GAP_DAYS = 21
@@ -269,7 +278,7 @@ def fit_species(spec) -> dict:
 
 def main(keys, labels=False):
     OUT.mkdir(parents=True, exist_ok=True)
-    todo = [s for s in SPECIES + BATCH2 + BATCH3 if not keys or s[0] in keys]
+    todo = [s for s in SPECIES + BATCH2 + BATCH3 + BATCH4 if not keys or s[0] in keys]
     if labels:
         todo = [s for s in todo if (LABELS_DIR / f"{s[0]}.csv").exists()]
         for s in todo:

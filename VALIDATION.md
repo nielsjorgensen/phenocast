@@ -428,8 +428,9 @@ buds. Callery pear fails under either version.
   maple and glossy buckthorn have no cutoff with usable precision. A larger image model or more than the first
   photo of each observation might help.
 - **Good classifiers can still shift onsets.** Musk thistle and common teasel score 0.95–0.99 precision, yet their
-  classifier-only first-flowering dates fall 7–14 days after the tagged ones. Their earliest flowers are small and
-  easily missed. A threshold fitted to those dates would describe later flowering, not first flowering. Wild chervil and
+  classifier-only first-flowering dates fall 7–14 days after the tagged ones, on average over 5–6 site-years. (Corrected
+  2026-12-23: this page used to blame small early flowers. The gaps come from a few single photos; see "Next species
+  from the registry" below.) Wild chervil and
   orange hawkweed are too noisy. Callery pear runs 3 days early, and a fit on its labels misses badly on Nature's Notebook
   (15.9 days against a 6.0-day calendar).
 
@@ -912,6 +913,48 @@ kept; the rebuilt one was checked on yellow flag iris at its earlier threshold a
 - **Decision, the same day:** multiflora rose joins the catalogue (867 °F-days, base 41 °F from 1 March),
   since it passes the acceptance rule, with both caveats in its entry. It is not in the live forecast.
   The eastern St. John's wort fit stays out and keeps typical dates.
+
+## Next species from the registry (2026-12-23)
+
+The rules are the existing ones, unchanged. Nothing here enters the catalogue, the live forecast or the
+typical dates.
+
+**From people's tags, dense network.** Four species under strict rules in 12-15 states that had not been
+tried, and four that had only been tried on the smaller network:
+
+| Species | Site-years (seasons) | LOYO / LORO vs calendar (d) | Result |
+|---|---|---|---|
+| Common reed | 15 (6) | — | too few site-years |
+| Flowering rush | 6 (6) | — | too few site-years |
+| Kudzu | 2 (2) | — | too few site-years |
+| Plumeless thistle | 1 (1) | — | too few site-years |
+| Common tansy | 25 (7) | — | no gain from the dense network |
+| Spotted knapweed | 38 (8) | 13.0 / 13.4 vs 16.7 | beats the calendar, too imprecise (>10 d) |
+| Japanese honeysuckle | 27 (8) | 8.8 / 10.8 vs 10.0 | too few site-years; fails across regions |
+| Purple loosestrife | 135 (9) | 12.1 / 13.3 vs 10.9 | worse than the calendar |
+
+The last three keep their typical dates: on the larger network they still qualify, with errors within
+half a day of those listed above.
+
+**Already labelled photos, with early strays dropped.** These were scored on 2026-12-20, before the stray
+rule. This is a second look at species that failed once.
+
+| Species | Site-years | LOYO / LORO vs calendar (d) | Onset check | Result |
+|---|---|---|---|---|
+| Musk thistle | 112 | 8.3 / 8.8 vs 9.7 | fail (6, +7.2, 13.2 against 2.5) | still held back |
+| Common teasel | 95 | 8.0 / 8.2 vs 7.9 | fail | no better than the calendar |
+| Callery pear | 178 | 7.2 / 7.3 vs 10.3 | fail | still held back |
+| Orange hawkweed | 144 | 5.1 / 5.4 vs 5.4 | fail | still held back |
+| Wild chervil | 51 | 5.8 / 6.3 vs 4.6 | fail | worse than the calendar |
+| Morrow's honeysuckle | 126 | 4.8 / 4.8 vs 7.0 | pass | threshold unchanged |
+| Tatarian honeysuckle | 77 | 3.8 / 4.0 vs 7.4 | pooled pass | threshold unchanged |
+
+- **Musk thistle fails on very little evidence.** The classifier catches 78 % of tagged flowers in May
+  against 82-87 % in June and July, so it is not blind to early ones. The two large misses, 18 and 25
+  days, are both at Fayetteville, where one early tagged photo sets the date; in 2025 that photo was not
+  available to the classifier at all. The rule was not changed after seeing this. A year
+  outside the fit is the fair test.
+- **Common teasel's 81-day miss** is a tagged photo from mid-April in Toronto, months before any other.
 
 ## Caveats
 
