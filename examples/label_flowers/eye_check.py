@@ -20,7 +20,7 @@ sys.path.insert(0, str(HERE.parent))
 import species_fit as spf  # noqa: E402
 from phenocast.validate import observed_onsets  # noqa: E402
 
-SPEC = {s[0]: s for s in spf.SPECIES + spf.BATCH2 + spf.BATCH3 + spf.BATCH4 + spf.BATCH5}
+SPEC = {s[0]: s for s in spf.SPECIES + spf.BATCH2 + spf.BATCH3 + spf.BATCH4 + spf.BATCH5 + spf.BATCH6}
 SEED, PER_SHEET, CELL = 20261223, 20, 300
 
 

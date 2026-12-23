@@ -46,7 +46,7 @@ LABELLED = {k: cp.OUT / "label_flowers" / folder / f"{k}_2026_labelled.csv" for 
             {"musk_thistle": "batch4", "leafy_spurge_virgata": "hand2026", "plumeless_thistle": "hand2026"}.items()}
 MIN_CITIES, MIN_COVERAGE, FORECAST_DAYS = 10, 0.70, 15
 WEATHER = {"2025": ("2025-03-01", "2025-06-30"), "2026": ("2026-01-01", "2026-07-15")}
-SPECS = {s[0]: s for s in spf.SPECIES + spf.BATCH2 + spf.BATCH3 + spf.BATCH4 + spf.BATCH5}
+SPECS = {s[0]: s for s in spf.SPECIES + spf.BATCH2 + spf.BATCH3 + spf.BATCH4 + spf.BATCH5 + spf.BATCH6}
 
 
 def labelled_counts(key: str, city: str, lat: float, lon: float) -> pd.Series:

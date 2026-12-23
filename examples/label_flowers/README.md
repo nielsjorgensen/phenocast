@@ -61,6 +61,9 @@ Each step is resumable and writes to `examples/output/label_flowers/scale/` (or 
 5. `python examples/species_fit.py --labels <key ...>` refits from the labelled photos. Then
    `RUN_DATE=<date> python examples/export_species_bundles.py <gazetteer> <key ...> --labels` writes the registry bundles.
 
+To save downloads, screen new species first: `scale_lists.py --train-only <key ...>`, `scale_embed.py`, then `screen.py <key ...>`. It scores each
+classifier on tagged photos at the species' real share of flowering photos, so only those that pass need their full photo set.
+
 `eye_check.py` checks first-flowering dates directly for species too thinly tagged for step 4: it draws site-years at random and makes
 numbered photo sheets to label by eye, then compares the dates with the classifier's.
 

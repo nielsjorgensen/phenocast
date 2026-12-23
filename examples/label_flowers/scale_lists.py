@@ -3,7 +3,8 @@
 #                      1 January to the species' window end (research + needs-ID)
 #   train/<key>.csv  - tagged observations (term 12) across the eastern domain, ~60 per class and year,
 #                      to add to the tagged ones already in lists/
-# Resumable: a species whose file exists is skipped. usage: scale_lists.py [key ...]
+# Resumable: a species whose file exists is skipped. usage: scale_lists.py [--train-only] [key ...]
+#   --train-only: just the training photos, to screen classifiers (screen.py) before listing everything
 import csv, json, os, sys, time, urllib.parse, urllib.request
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -20,7 +21,7 @@ YEARS = range(2017, 2026)
 KEYS = ["callery_pear", "tatarian_honeysuckle", "japanese_barberry", "oriental_bittersweet", "leafy_spurge",
         "tree_of_heaven", "musk_thistle", "common_teasel", "wild_chervil", "morrows_honeysuckle", "orange_hawkweed",
         "norway_maple", "glossy_buckthorn", "yellow_flag_iris", "wild_parsnip", "japanese_knotweed", "bells_honeysuckle"]
-SPEC = {s[0]: s for s in spf.SPECIES + spf.BATCH2 + spf.BATCH4 + spf.BATCH5}
+SPEC = {s[0]: s for s in spf.SPECIES + spf.BATCH2 + spf.BATCH4 + spf.BATCH5 + spf.BATCH6}
 SPEC["bells_honeysuckle"] = ("bells_honeysuckle", "Bell's honeysuckle", "Lonicera x bella", 170851, None, "07-15")
 FIELDS = ["id", "observed_on", "lat", "lng", "site", "region", "photo", "tagged", "flowering", "values"]
 
@@ -99,8 +100,9 @@ def train(key):
 if __name__ == "__main__":
     for sub in ("lists", "train"):
         os.makedirs(os.path.join(WORK, sub), exist_ok=True)
-    for key in sys.argv[1:] or KEYS:
-        for sub, fn in (("train", train), ("lists", lists)):
+    only = "--train-only" in sys.argv
+    for key in [a for a in sys.argv[1:] if a != "--train-only"] or KEYS:
+        for sub, fn in (("train", train),) if only else (("train", train), ("lists", lists)):
             path = os.path.join(WORK, sub, f"{key}.csv")
             if not os.path.exists(path):
                 t = time.time()

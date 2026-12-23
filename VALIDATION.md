@@ -1086,6 +1086,41 @@ plumeless thistle barely beats each site's usual date, and perennial sow-thistle
 regions it has not seen. Leafy spurge is listed as `leafy_spurge_virgata`, because `leafy_spurge` is the earlier attempt under *E. esula*,
 which had too few photos to fit.
 
+### Eleven more species, screened first (2026-12-23)
+
+The next most regulated species with visible flowers and at least 40 flowering and 40 other tags in the East, plus giant hogweed (strict
+rules in 18 states, 28 other tags) and hoary alyssum in reserve. Classifiers were screened on tagged photos before any full photo set was
+fetched (`examples/label_flowers/screen.py`). 40,104 openly licensed photos went through the image model (1.55 GB, none kept). The rules for
+fits and typical dates are unchanged. Nothing here has entered the catalogue, the live forecast or the typical dates.
+
+| Species (strict states) | Classifier: precision / recall | First-flowering check against tags | Site-years (sites) | LOYO / LORO vs calendar (d) | Latitude line (d) | Result |
+|---|---|---|---|---|---|---|
+| Viper's bugloss (5) | 0.989 / 0.99, labels by eye | pass: +0.8 d, 3.1 vs 15.8 | 134 (27) | 7.1 / 7.7 vs 7.2 | 8.1 | passes, but only ties with the calendar (7.13 vs 7.17) |
+| Hoary alyssum (4) | 0.994 / 0.94 | pass: +0.3 d, 6.6 vs 7.2 | 122 (27) | 12.3 / 13.2 vs 13.8 | 14.5 | over 10 d; meets the typical-dates rule |
+| Burning bush (8) | 0.951 / 0.73 | pass: -0.6 d, 5.2 vs 3.7 | 34 (11) | 3.7 / 4.0 vs 3.6 | 7.1 | no better than the calendar; held back from typical dates by the check below |
+| Common tansy (6) | 0.950 / 0.91 | pass: -1.5 d, 9.6 vs 7.3 | 112 (22) | 10.2 / 10.7 vs 8.5 | 10.1 | worse than the calendar; just misses the typical-dates rule |
+| Sericea lespedeza (5) | 0.987 / 0.69 | **fail**: +8.2 d, 16.0 | 34 (12) | 19.5 / 20.9 vs 34.0 | 27.4 | out |
+| Common barberry (6) | 0.988 / 0.60 | none possible | 7 (3) | — | — | too few site-years |
+| Garden loosestrife (5) | — | — | at most 8 | — | — | too few photos, not labelled |
+| Giant hogweed (18) | — | — | at most 16 (3) | — | — | too few photos, not labelled |
+| Common buckthorn (10) | 0.93 at best | — | — | — | — | fails the screen |
+| Narrowleaf bittercress (5) | 0.70 at best | — | — | — | — | fails the screen |
+| Wine raspberry (5) | 0.54 at best | — | — | — | — | fails the screen |
+
+- **The screen was tightened after its first run.** Training photos are about half flowering by design, and the first version computed precision
+  on that mix. The second uses the share of flowering among all tagged photos in the East. That dropped common buckthorn (10 % flowering) and let
+  common tansy (78 %) and burning bush (54 %) through.
+- **Burning bush was checked for the same problem.** 57 % of its tagged photos near the cities are flowering, but the classifier calls only 20 % of all
+  photos flowering, so its precision on untagged photos could be lower than on tagged ones. 100 untagged photos it called flowering, from the fitted site-years,
+  were labelled by eye by Claude, an AI model, and held to the classifier rule's own minimum of 95 % (this extra check was added after the fit was seen). Of the 96 that could be judged, 88 were in flower (92 %), 5 showed only
+  leaves and 3 only buds: **fail**. The other classifiers' precision is also measured on tagged photos; for them the first-flowering check is the safeguard.
+- **Common tansy already has typical dates** (25 site-years from people's tags: 11.9 d in unseen regions, against 23.4 d for a latitude line). On
+  these 112 labelled site-years those dates miss by 11.6 d, about as stated, and run 3.1 days late. But a latitude line fitted to the
+  larger set misses by only 10.1 d, so the advantage over latitude does not hold up.
+- **Viper's bugloss** was labelled by Claude, an AI model, from 400 random photos (363 in flower, 34 not, 3 unclear); all 47 that people had tagged agreed.
+- None was tested on spring 2026: only viper's bugloss passes, and the live forecast needs strict rules in at least 9 states.
+- **Thresholds:** viper's bugloss 1,541 °F-days (38.0-46.8° N) and hoary alyssum 1,458 (41.7-46.9° N), both base 32 °F from 1 April.
+
 ## Caveats
 
 - Sample sizes are small (10–58 site-years); several stages span few seasons.

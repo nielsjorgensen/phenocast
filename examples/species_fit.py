@@ -156,7 +156,21 @@ BATCH5 = [
     ("cypress_spurge", "Cypress spurge", "Euphorbia cyparissias", 55766, None, "07-31"),
     ("himalayan_balsam", "Himalayan balsam", "Impatiens glandulifera", 47892, None, "10-15"),
 ]
-for k, *_ in BATCH4 + BATCH5:
+# Batch 6 (2026-12-23): the next most regulated species with visible flowers and at least 40 flowering and 40 other
+# tags in the East (common tansy, in SPECIES above, is run again from labelled photos). Giant hogweed has 28 other tags; hoary alyssum was the reserve.
+BATCH6 = [
+    ("common_buckthorn", "Common buckthorn", "Rhamnus cathartica", 54811, 89, "07-15"),
+    ("burning_bush", "Burning bush", "Euonymus alatus", 117433, None, "07-15"),
+    ("common_barberry", "Common barberry", "Berberis vulgaris", 75758, None, "07-15"),
+    ("vipers_bugloss", "Viper's bugloss", "Echium vulgare", 56174, None, "09-30"),
+    ("sericea_lespedeza", "Sericea lespedeza", "Lespedeza cuneata", 164566, None, "10-31"),
+    ("garden_loosestrife", "Garden loosestrife", "Lysimachia vulgaris", 62338, None, "08-31"),
+    ("narrowleaf_bittercress", "Narrowleaf bittercress", "Cardamine impatiens", 159836, None, "07-15"),
+    ("wine_raspberry", "Wine raspberry", "Rubus phoenicolasius", 84227, None, "07-31"),
+    ("giant_hogweed", "Giant hogweed", "Heracleum mantegazzianum", 130228, None, "08-31"),
+    ("hoary_alyssum", "Hoary alyssum", "Berteroa incana", 75762, None, "10-15"),
+]
+for k, *_ in BATCH4 + BATCH5 + BATCH6:
     SETTINGS[k] = dict(DEFAULT, network="dense")
 LABELS_DIR = Path(os.environ.get("LABEL_DIR", cp.OUT / "label_flowers" / "scale")) / "labelled"
 # drop early strays: records more than this many days ahead of the rest (as in west_fit.py)
@@ -292,7 +306,7 @@ def fit_species(spec) -> dict:
 
 def main(keys, labels=False):
     OUT.mkdir(parents=True, exist_ok=True)
-    todo = [s for s in SPECIES + BATCH2 + BATCH3 + BATCH4 + BATCH5 if not keys or s[0] in keys]
+    todo = [s for s in SPECIES + BATCH2 + BATCH3 + BATCH4 + BATCH5 + BATCH6 if not keys or s[0] in keys]
     if labels:
         todo = [s for s in todo if (LABELS_DIR / f"{s[0]}.csv").exists()]
         for s in todo:
