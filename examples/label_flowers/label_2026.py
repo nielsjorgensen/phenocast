@@ -2,6 +2,7 @@
 # for 2017-2025 (classifier_summary.csv), then check first-flowering dates on 2026 alone.
 #   label_2026.py label <key>   (labelling environment)  -> <key>_2026_labelled.csv
 #   label_2026.py check <key>   (phenocast's environment)
+# Species in HAND were labelled by eye (hand_label.py): the classifier is trained on those labels instead.
 # Onset check, set before the photos were fetched: scale_check.py's limits (RMSE at most 1.5x the subsampling
 # baseline, mean error within 3 days, >= 5 cities) at cities with >= 10 tagged flowering photos; if there are
 # fewer than 5 such cities, at cities with >= 5 (the baseline is subsampled to the same sizes).
@@ -15,6 +16,7 @@ sys.path.insert(0, os.path.join(HERE, ".."))
 BASE = os.path.join(HERE, "..", "output", "label_flowers")
 WORK = os.environ.get("LABEL_DIR", os.path.join(BASE, "batch4"))
 SCALE = os.path.join(BASE, "scale")
+HAND = {"plumeless_thistle": ("batch4", 0.5), "leafy_spurge_virgata": ("batch5", 0.5)}  # embeddings' folder, 2017-2025 cutoff
 
 
 def embeddings(folder, ids):
@@ -28,12 +30,17 @@ def embeddings(folder, ids):
 def label(key):
     from sklearn.linear_model import LogisticRegression
 
-    old = pd.concat([pd.read_csv(os.path.join(SCALE, s, f"{key}.csv")) for s in ("lists", "train")])
-    old = old[old.tagged == 1].drop_duplicates("id")
-    emb = embeddings(SCALE, old.id)
+    if key in HAND:
+        old = pd.read_csv(os.path.join(HERE, "..", "data", f"{key}_hand_labels.csv"))
+        old = old[old.stage != "X"].assign(flowering=lambda d: (d.stage == "F").astype(int))
+        emb = embeddings(os.path.join(BASE, HAND[key][0]), old.id)
+    else:
+        old = pd.concat([pd.read_csv(os.path.join(SCALE, s, f"{key}.csv")) for s in ("lists", "train")])
+        old = old[old.tagged == 1].drop_duplicates("id")
+        emb = embeddings(SCALE, old.id)
     old = old[old.id.isin(emb)]
     m = LogisticRegression(max_iter=3000, class_weight="balanced").fit(np.stack([emb[i] for i in old.id]), old.flowering)
-    cut = float(pd.read_csv(os.path.join(SCALE, "classifier_summary.csv")).set_index("key").cutoff[key])
+    cut = HAND[key][1] if key in HAND else float(pd.read_csv(os.path.join(SCALE, "classifier_summary.csv")).set_index("key").cutoff[key])
     new = pd.read_csv(os.path.join(WORK, "lists", f"{key}_2026.csv")).drop_duplicates("id")
     emb = embeddings(WORK, new.id)
     has = new.id.isin(emb).to_numpy()
@@ -44,7 +51,7 @@ def label(key):
     new.drop(columns=["photo"]).to_csv(os.path.join(WORK, f"{key}_2026_labelled.csv"), index=False)
     t = new[(new.tagged == 1) & has]
     hit = (t.model_label == 1) & (t.flowering == 1)
-    print(f"{key}: trained on {len(old)} tags, cutoff {cut}; {len(new)} listed, {has.sum()} embedded, {int((new.label == 1).sum())} in flower; "
+    print(f"{key}: trained on {len(old)} labels, cutoff {cut}; {len(new)} listed, {has.sum()} embedded, {int((new.label == 1).sum())} in flower; "
           f"on 2026's {len(t)} tags precision {hit.sum() / max((t.model_label == 1).sum(), 1):.3f}, recall {hit.sum() / max(t.flowering.sum(), 1):.3f}")
 
 
@@ -58,7 +65,7 @@ def check(key):
     import species_fit as spf
     from phenocast.validate import observed_onsets
 
-    wend = {s[0]: s[5] for s in spf.SPECIES + spf.BATCH2 + spf.BATCH4}[key]
+    wend = {s[0]: s[5] for s in spf.SPECIES + spf.BATCH2 + spf.BATCH4 + spf.BATCH5}[key]
     d = pd.read_csv(os.path.join(WORK, f"{key}_2026_labelled.csv"), parse_dates=["observed_on"])
 
     def onset(days, least):

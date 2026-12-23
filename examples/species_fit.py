@@ -144,7 +144,19 @@ BATCH4 = [
     ("kudzu", "Kudzu", "Pueraria montana", 62671, None, "10-31"),
     ("common_reed", "Common reed", "Phragmites australis", 64237, None, "10-31"),
 ]
-for k, *_ in BATCH4:
+# Batch 5 (2026-12-23): the next most regulated species with visible flowers, from labelled photos. iNaturalist
+# files North American leafy spurge under Euphorbia virgata (the registry and USDA use E. esula).
+BATCH5 = [
+    ("leafy_spurge_virgata", "Leafy spurge", "Euphorbia virgata", 77120, None, "08-31"),
+    ("european_frogbit", "European frog-bit", "Hydrocharis morsus-ranae", 81600, None, "09-30"),
+    ("houndstongue", "Hound's-tongue", "Cynoglossum officinale", 48152, None, "08-31"),
+    ("black_swallowwort", "Black swallow-wort", "Vincetoxicum nigrum", 208963, None, "08-31"),
+    ("cutleaf_teasel", "Cutleaf teasel", "Dipsacus laciniatus", 117438, None, "10-15"),
+    ("perennial_sowthistle", "Perennial sow-thistle", "Sonchus arvensis", 79156, None, "10-15"),
+    ("cypress_spurge", "Cypress spurge", "Euphorbia cyparissias", 55766, None, "07-31"),
+    ("himalayan_balsam", "Himalayan balsam", "Impatiens glandulifera", 47892, None, "10-15"),
+]
+for k, *_ in BATCH4 + BATCH5:
     SETTINGS[k] = dict(DEFAULT, network="dense")
 LABELS_DIR = Path(os.environ.get("LABEL_DIR", cp.OUT / "label_flowers" / "scale")) / "labelled"
 # drop early strays: records more than this many days ahead of the rest (as in west_fit.py)
@@ -280,7 +292,7 @@ def fit_species(spec) -> dict:
 
 def main(keys, labels=False):
     OUT.mkdir(parents=True, exist_ok=True)
-    todo = [s for s in SPECIES + BATCH2 + BATCH3 + BATCH4 if not keys or s[0] in keys]
+    todo = [s for s in SPECIES + BATCH2 + BATCH3 + BATCH4 + BATCH5 if not keys or s[0] in keys]
     if labels:
         todo = [s for s in todo if (LABELS_DIR / f"{s[0]}.csv").exists()]
         for s in todo:

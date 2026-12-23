@@ -17,7 +17,8 @@ Reported beside them, not a pass mark: each city's mean observed onset in 2017-2
 two or more seasons (a harder rival than the model's median).
 
 Musk thistle (added later the same day) uses labelled photos in every year, as in its fit; its 2026 photos
-come from label_flowers/label_2026.py. Its forecast dates were set before those photos were fetched.
+come from label_flowers/label_2026.py. Its forecast dates were set before those photos were fetched. Leafy spurge and plumeless thistle (2026-12-23) are done the same way, with classifiers trained on labels
+assigned by eye; set LABEL_DIR to the folder with their 2017-2025 labels (batch5 and batch4).
 
 Run:  cd examples && ../.venv/bin/python spring_2026_test.py [key ...]
 Writes output/spring_2026_<key>.csv.
@@ -39,11 +40,13 @@ from phenocast.validate import observed_onsets
 from season_forecast import harmonize
 
 AS_OF = {"multiflora_rose": ("04-15", "05-06"), "st_johns_wort": ("05-15", "06-05"),
-         "musk_thistle": ("05-01", "05-22")}  # four weeks ahead, three later
-LABELLED = {"musk_thistle": cp.OUT / "label_flowers" / "batch4" / "musk_thistle_2026_labelled.csv"}
+         "musk_thistle": ("05-01", "05-22"),
+         "leafy_spurge_virgata": ("04-15", "05-06"), "plumeless_thistle": ("05-21", "06-11")}  # four weeks ahead, three later
+LABELLED = {k: cp.OUT / "label_flowers" / folder / f"{k}_2026_labelled.csv" for k, folder in
+            {"musk_thistle": "batch4", "leafy_spurge_virgata": "hand2026", "plumeless_thistle": "hand2026"}.items()}
 MIN_CITIES, MIN_COVERAGE, FORECAST_DAYS = 10, 0.70, 15
 WEATHER = {"2025": ("2025-03-01", "2025-06-30"), "2026": ("2026-01-01", "2026-07-15")}
-SPECS = {s[0]: s for s in spf.SPECIES + spf.BATCH2 + spf.BATCH3}
+SPECS = {s[0]: s for s in spf.SPECIES + spf.BATCH2 + spf.BATCH3 + spf.BATCH4 + spf.BATCH5}
 
 
 def labelled_counts(key: str, city: str, lat: float, lon: float) -> pd.Series:

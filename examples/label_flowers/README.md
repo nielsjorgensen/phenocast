@@ -61,6 +61,9 @@ Each step is resumable and writes to `examples/output/label_flowers/scale/` (or 
 5. `python examples/species_fit.py --labels <key ...>` refits from the labelled photos. Then
    `RUN_DATE=<date> python examples/export_species_bundles.py <gazetteer> <key ...> --labels` writes the registry bundles.
 
+`eye_check.py` checks first-flowering dates directly for species too thinly tagged for step 4: it draws site-years at random and makes
+numbered photo sheets to label by eye, then compares the dates with the classifier's.
+
 `label_2026.py` labels a species' 2026 photos with a classifier trained on its 2017–2025 tags and checks the resulting
 dates; `examples/spring_2026_test.py` then tests the forecast.
 

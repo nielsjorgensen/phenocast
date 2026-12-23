@@ -1009,6 +1009,78 @@ not inflate the precision estimate.
   Ontario and Quebec.
 - Its typical dates were added to the table above the same day.
 
+### Ten more species from the registry (2026-12-23)
+
+The next most regulated species with visible flowers, plus plumeless thistle again and spotted knapweed from
+labelled photos. 34,881 openly licensed photos were streamed through the image model (1.35 GB, none kept). The
+rules for classifiers, fits and typical dates are unchanged; one check is new (below). Nothing here has entered
+the catalogue, the live forecast or the typical dates yet.
+
+| Species | Labels for training | Classifier: precision / recall | First-flowering check | Site-years (sites) | LOYO / LORO vs calendar (d) | Result |
+|---|---|---|---|---|---|---|
+| Leafy spurge | by eye | 0.990 / 0.91 | by eye: pass, second attempt | 43 (11) | 6.8 / 6.7 vs 11.0 | **passes** |
+| Plumeless thistle | by eye | 0.990 / 0.95 | by eye: pass, after a wider draw | 59 (13) | 9.5 / 9.7 vs 9.7 | **passes, barely** |
+| Cypress spurge | tags | 0.985 / 0.75 | by eye: pass | 40 (13) | 5.6 / 5.9 vs 6.1 | **passes** |
+| Perennial sow-thistle | tags | 0.986 / 0.84 | against tags: pass | 113 (23) | 8.1 / 9.3 vs 8.7 | **passes** |
+| Spotted knapweed | tags | 0.994 / 0.97 | against tags: fail (13.0 d, limit 11.3) | 246 (54) | 10.1 / 10.1 vs 11.0 | fails the check; over 10 d |
+| Cutleaf teasel | tags | 0.953 / 0.86 | pooled: fail | 50 (14) | 8.7 / 10.8 vs 8.3 | worse than the calendar |
+| Black swallow-wort | tags | 0.953 / 0.68 | against tags: pass | 13 | — | too few site-years |
+| European frog-bit | tags | 1.000 / 0.80 | none possible | 12 | — | too few site-years |
+| Hound's-tongue | tags | 0.956 / 0.80 | none possible | 9 | — | too few site-years |
+| Himalayan balsam | by eye | not testable | — | — | — | every non-flowering example is in Canada, so it cannot be tested on an unseen region |
+
+Precision for labels assigned by eye is at the random sample's flowering rate. Labels "by eye" were assigned by
+Claude, an AI model, from numbered sheets without dates or places: 400 random photos per species, plus photos
+tagged by people as a separate batch (`examples/data/*_hand_labels.csv`).
+
+**The pooled check depends on its company.** A species with fewer than 5 site-years dense enough in people's tags
+is judged on all species in the same run together. With seven species that pooled check passed (RMSE 7.9 d, baseline
+6.6 d); adding spotted knapweed made it fail (11.2 d, limit 10.7 d) without anything changing for the others. Neither
+grouping was used to accept a species. Those that otherwise passed got a direct check instead.
+
+**A direct check, by eye** (`examples/label_flowers/eye_check.py`). Eight site-years are drawn at random, every processed
+photo in them is labelled by eye from shuffled sheets without date, place or classifier score, and first-flowering dates are
+compared. Marks set before any of these photos were viewed: at least 6 site-years where both give a date, mean error
+within 3 days, RMSE at most 5 days.
+
+| Species | Photos judged | Precision / recall | Site-years | Mean error | RMSE | |
+|---|---|---|---|---|---|---|
+| Leafy spurge, classifier from tags | 203 | 1.000 / 0.74 | 7 | +7.0 d | 12.1 d | **fail** |
+| Leafy spurge, classifier from labels by eye | 203 (the same) | 0.989 / 0.94 | 8 | +0.5 d | 1.1 d | pass |
+| Cypress spurge | 182 | 1.000 / 0.72 | 6 | -0.8 d | 2.2 d | pass |
+| Plumeless thistle, first draw | 179 | 0.986 / 0.97 | 5 | 0.0 d | 0.0 d | too few site-years |
+| Plumeless thistle, with 4 more | 241 | 0.980 / 0.97 | 8 | 0.0 d | 0.0 d | pass |
+
+- **Leafy spurge got a second attempt.** Its first classifier missed early flowers, although the fit on its late dates looked
+  better (5.2 d against 8.7 d): a good fit does not show that the dates are right. Its tags are unreliable: six
+  of the 36 tagged photos in the random sample were tagged budding, fruiting or without flowers although they show open
+  flowers. A new classifier was trained on labels by eye, leaving out every photo of the check, and scored on the same check.
+- **Plumeless thistle's draw was widened** by four site-years after the first eight left only five to compare, one short of
+  the mark. The five already agreed exactly, and the marks did not change.
+- **What the check cannot show.** The same reader labelled the training photos and the check photos for leafy spurge and plumeless
+  thistle, so a consistent mistake (counting yellow bracts as open flowers, say) would not appear.
+- iNaturalist files most North American leafy spurge under *Euphorbia virgata* (2,909 photos listed, against 275 under
+  *E. esula*, the name in the registry and USDA lists). The fit uses *E. virgata*.
+- **Thresholds:** leafy spurge 808 °F-days, base 35 °F from 1 January (40.7-45.0° N); plumeless thistle 1,781, base 35 °F from
+  1 April (38.0-46.9° N); cypress spurge 310, base 35 °F from 1 April (40.4-45.4° N); perennial sow-thistle 2,449, base
+  32 °F from 1 April (41.5-46.8° N).
+- Against a date-by-latitude line in unseen regions: leafy spurge 6.7 d vs 16.2, cypress spurge 5.9 vs 6.7, plumeless thistle 9.7 vs
+  10.3, perennial sow-thistle 9.3 vs 8.5 (worse).
+
+**Two of them on spring 2026, a year no fit has used.** The live forecast needs strict rules in at least 9 states, which leafy
+spurge (17) and plumeless thistle (12) have, and a pass here (`examples/spring_2026_test.py`; marks as for the
+earlier species, forecast dates set before any 2026 photo was processed). 1,792 photos from 2026 were labelled with the same classifiers.
+
+| Mark | Leafy spurge, forecast on 15 April | Plumeless thistle, forecast on 21 May |
+|---|---|---|
+| At least 10 cities | 8: **fail** | 12: pass |
+| RMSE below the usual date's | 6.9 d vs 10.0 d: pass | 8.6 d vs 10.3 d: pass |
+| At least 70 % in the 10-90 % range | 75 %: pass | 58 %: **fail** |
+
+- Neither qualifies for the live forecast. Leafy spurge misses only on the number of cities, which another season may supply.
+- Plumeless thistle is forecast 4.6 days late on average, and its ±7 d model error is too narrow for 2026.
+- Cypress spurge (strict rules in 6 states) and perennial sow-thistle (7) were not tested.
+
 ## Caveats
 
 - Sample sizes are small (10–58 site-years); several stages span few seasons.

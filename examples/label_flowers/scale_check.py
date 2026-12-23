@@ -16,7 +16,7 @@ sys.path.insert(0, os.path.join(HERE, ".."))
 import species_fit as spf  # noqa: E402
 from phenocast.validate import observed_onsets  # noqa: E402
 
-SPEC = {s[0]: s for s in spf.SPECIES + spf.BATCH2 + spf.BATCH3 + spf.BATCH4}
+SPEC = {s[0]: s for s in spf.SPECIES + spf.BATCH2 + spf.BATCH3 + spf.BATCH4 + spf.BATCH5}
 summ = pd.read_csv(spf.LABELS_DIR.parent / "classifier_summary.csv")
 rows, all_err, all_sq = [], [], []
 rng = np.random.default_rng(0)
@@ -25,6 +25,8 @@ for r in summ.itertuples():
         rows.append({"key": r.key, "check": r.verdict}); continue
     wend = SPEC[r.key][5]
     on = {c: spf.labelled_onsets(r.key, wend, c) for c in ("flowering", "model_label", "label")}
+    none = pd.DataFrame({"site": [], "season": [], "onset": pd.to_datetime([]), "n_obs": []})
+    on = {c: o if len(o) else none for c, o in on.items()}  # a species may have no site-year from tags alone
     tags, model = (on[c].set_index(["site", "season"]).onset for c in ("flowering", "model_label"))
     j = pd.concat([tags.rename("tags"), model.rename("model")], axis=1, join="inner")
     err = (j.model - j.tags).dt.days
