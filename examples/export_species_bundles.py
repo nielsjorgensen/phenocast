@@ -69,8 +69,9 @@ def onsets_file(key: str) -> Path:
     return cp.OUT / "species_fit" / (f"{key}_labelled_onsets.csv" if LABELS else f"{key}_onsets.csv")
 
 
-def threshold_bundle(key: str, summary: pd.Series, e=None, tag: str | None = None, acceptance: str | None = None) -> Path:
-    """e, tag and acceptance: for a threshold that is not in the catalogue (broad_dates.py)."""
+def threshold_bundle(key: str, summary: pd.Series, e=None, tag: str | None = None, acceptance: str | None = None,
+                     caveat: str | None = None) -> Path:
+    """e, tag, acceptance and caveat: for a threshold that is not in the catalogue (broad_dates.py)."""
     e = e or pc.catalog.get(key, "flowering_onset_range")
     tag = tag or f"species-{key}{TAG_SUFFIX}"
     _, common, sci, inat_id, _, window = SPECS[key]
@@ -113,6 +114,8 @@ def threshold_bundle(key: str, summary: pd.Series, e=None, tag: str | None = Non
         "r": None, "bias_days": float(summary.bias), "plausible_base_range": [lo, hi],
         "loro_rmse_days": float(summary.loro_rmse), "inputs": inputs,
     }
+    if caveat:
+        entry["caveat"] = caveat
     bundle = {
         "format": "phenocast-threshold-bundle/1", "generated": RUN_DATE, "run_tag": tag,
         "phenocast_version": pc.__version__,

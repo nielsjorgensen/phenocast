@@ -485,6 +485,7 @@ since 2026-12-23, so `broad_dates.py` no longer lists it.
 | Multiflora rose | 76 (8) | 5.2 | 6.4 | 7.0 | 87% |
 | Yellow rocket | 49 (8) | 5.7 | 7.7 | 5.0 | 86% |
 | Common St. John's wort | 45 (8) | 7.3 | 8.2 | 9.8 | 84% |
+| Musk thistle (exception, see below) | 112 (9) | 8.8 | 8.9 | 9.7 | 85% |
 | Oxeye daisy | 59 (8) | 9.9 | 13.7 | 8.7 | 85% |
 | Japanese honeysuckle | 23 (8) | 10.3 | 20.3 | 10.5 | 87% |
 | Lesser celandine | 196 (9) | 11.7 | 11.6 | 12.4 | 86% |
@@ -500,8 +501,9 @@ since 2026-12-23, so `broad_dates.py` no longer lists it.
 - **They are not in the catalogue and not on the forecast page.** They say when a plant usually
   starts flowering, not how this year differs.
 - **Not included:** coltsfoot (a latitude line does better) and bull thistle (misses by 17 days).
-  Species whose photo labels gave skewed onsets, such as musk thistle and common teasel, were not
-  considered.
+  Species whose photo labels gave skewed onsets, such as common teasel, are not
+  considered. Musk thistle is the one exception, added by hand on 2026-12-23: it meets the numbers above and is
+  under strict rules in 20 states, but its labels failed the onset check in both 2017–2025 and 2026.
 - **Weak spots:** purple loosestrife and lesser celandine only match the latitude line. On Nature's
   Notebook plants, thresholds for multiflora rose, lesser celandine and Japanese honeysuckle did
   worse than the calendar (batch tables above).
@@ -974,7 +976,8 @@ photo was fetched. None of the four qualifies.
 
 - No city had 10 tagged flowers in 2026, so the onset check used the five with 5 to 9, as set beforehand.
   The classifier runs early here (17 days at Cincinnati, 29 at Knoxville) where it ran 7 days late in
-  2017-2025. With so few tags the check is noisy, but it was the mark, so musk thistle stays out.
+  2017-2025. With so few tags the check is noisy, but it was the mark, so musk thistle stays out of the catalogue
+  and the live forecast. It gets typical dates only, as an exception that carries this caveat.
 - On 2026's own 481 tags the classifier's precision is 0.99 and recall 0.82. Fayetteville again misses
   most, by 24 days.
 - **Kudzu:** the classifier is good (precision 0.99, recall 0.89), but few photos show flowers: 16 site-years

@@ -31,10 +31,18 @@ import range_fit as rf
 
 MIN_SITE_YEARS, MIN_SEASONS, MAX_LORO, SLACK = 20, 5, 15.0, 0.5
 STAGE = "flowering_onset_broad"
+# Species whose photo labels failed the onset check are not considered, with these exceptions, made by hand.
+# They use labelled photos (species_fit.py --labels), must still pass the rule above, and carry the caveat.
+EXCEPTIONS = {
+    "musk_thistle": "Exception made by hand on 2026-12-23: its photo labels failed the onset check. First-flowering dates from the "
+                    "classifier ran 7.2 d late against people's tags in 2017-2025 (6 site-years) and 10.8 d early in 2026 "
+                    "(5 cities), against a limit of 3 d",
+}
 
 
 def onsets(key: str) -> pd.DataFrame:
-    d = pd.read_csv(cp.OUT / "species_fit" / f"{key}_onsets.csv", parse_dates=["onset"])
+    name = f"{key}_labelled" if key in EXCEPTIONS else key
+    d = pd.read_csv(cp.OUT / "species_fit" / f"{name}_onsets.csv", parse_dates=["onset"])
     return d.drop(columns=["dd_at_onset"], errors="ignore").reset_index(drop=True)
 
 
@@ -71,8 +79,16 @@ def coverage(d: pd.DataFrame, s, sd: float) -> float:
     return float(np.mean(hit))
 
 
-def candidates() -> pd.DataFrame:
+def fits() -> pd.DataFrame:
+    """Fit summaries by species: from people's tags, or from labelled photos for the exceptions."""
     s = pd.read_csv(cp.OUT / "species_fit_summary.csv").set_index("key")
+    labelled = pd.read_csv(cp.OUT / "species_fit_labelled_summary.csv").set_index("key")
+    extra = labelled.loc[[f"{k}_labelled" for k in EXCEPTIONS]].rename(index=lambda k: k.removesuffix("_labelled"))
+    return pd.concat([s.drop(index=[k for k in EXCEPTIONS if k in s.index]), extra])
+
+
+def candidates() -> pd.DataFrame:
+    s = fits()
     accepted = {e.species for e in pc.catalog.events() if e.stage == "flowering_onset_range"}
     rows = []
     for key, r in s.iterrows():
@@ -95,7 +111,7 @@ def export(gazetteer: Path, boundaries: Path, keys: list[str] | None = None):
     from phenocast.sources import daymet
 
     table = pd.read_csv(cp.OUT / "broad_dates_species.csv")
-    summary = pd.read_csv(cp.OUT / "species_fit_summary.csv").set_index("key")
+    summary = fits()
     areas = {"": (us.us_points(), us.shared_weather(None), "census_gazetteer", gazetteer, "county's Census interior point"),
              "-canada": (ca.canada_points(), ca.shared_weather(None), "statcan_divisions", boundaries,
                          "census division's representative point")}
@@ -109,7 +125,9 @@ def export(gazetteer: Path, boundaries: Path, keys: list[str] | None = None):
         rule = (f"typical dates, not a forecast: held back from forecasting; at least {MIN_SITE_YEARS} site-years over {MIN_SEASONS} "
                 f"seasons, leave-one-region-out error {s.loro} d (at most {MAX_LORO:g}, and within {SLACK} d of a date-by-latitude "
                 f"rule's {s.latitude_rule} d); {s.coverage:.0%} of observed onsets fall in their site's range")
-        us.threshold_bundle(s.key, summary.loc[s.key], e=e, tag=tag, acceptance=rule)
+        caveat = EXCEPTIONS.get(s.key)
+        us.LABELS = caveat is not None  # the exceptions' onsets come from labelled photos
+        us.threshold_bundle(s.key, summary.loc[s.key], e=e, tag=tag, acceptance=rule, caveat=caveat)
         for suffix, (pts, wx, kind, points_file, where) in areas.items():
             rows = []
             for c in pts[pts.lat.between(s.lat0, s.lat1)].itertuples():
@@ -126,6 +144,7 @@ def export(gazetteer: Path, boundaries: Path, keys: list[str] | None = None):
                              "doy_min": int(first.min()), "year_min": int(first.idxmin()), "doy_max": int(first.max()),
                              "year_max": int(first.idxmax())})
             bundle = {
+                **({"caveat": caveat} if caveat else {}),
                 "format": "phenocast-county-dates/1", "generated": us.RUN_DATE, "run_tag": tag + suffix,
                 "phenocast_version": pc.__version__, "scientific_name": s.scientific_name, "inaturalist_taxon_id": s.inat_id,
                 "period": [2001, 2024],
