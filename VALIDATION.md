@@ -238,13 +238,13 @@ of outcomes for forecasts made on 15 March, 1 April and 15 April (for summer flo
 
 | Species | Site-years (seasons) | Count from, base | Threshold (°F-days) | LOYO (d) | LORO (d) | Local calendar (d) | Latitude r | Nature's Notebook LOYO vs calendar (d) | Forecast RMSE (spread) | Use |
 |---|---|---|---|---|---|---|---|---|---|---|
-| Amur honeysuckle | 41 (9) | 1 Jan, 35 °F | 1,155 | 4.9 | 5.0 | 7.7 | -0.13 | 18 vs 17 | 5.8 d (±5) | **in catalogue**, re-fitted 2026-12-22 |
+| Amur honeysuckle | 41 (9) | 1 Jan, 35 °F | 1,155 | 4.9 | 5.0 | 7.7 | -0.13 | 18 vs 17 | 5.8 d (±5) | **in catalogue**; unchanged by the stray rule (2026-12-22) |
 | Autumn olive | 30 (8) | 1 Feb, 35 °F | 835 | 4.8 | 4.7 | 7.7 | -0.05 | — | 6.2 d (±5) | **in catalogue** |
 | Dame's rocket | 109 (8) | 1 Mar, 32 °F | 1,108 | 6.5 | 6.6 | 8.9 | +0.01 | — | 6.7 d (±4) | **in catalogue**, re-fitted 2026-12-22 |
 | Multiflora rose | 77 (8) | 1 Feb, 47 °F | 521 | 12.2 | 12.2 | 14.8 | -0.07 | 21 vs 10 | 5.9 d (±3) | too imprecise (>10 d) |
 | Yellow flag iris | 20 (7) | 1 Mar, 32 °F | 1,336 | 3.6 | 3.7 | 5.2 | +0.02 | — | — | needs more data (<30 site-years) |
 | Japanese honeysuckle | 23 (8) | 1 Feb, 41 °F | 1,062 | 9.2 | 11.0 | 10.5 | +0.24 | 36 vs 30 | — | needs more data (<30 site-years) |
-| Canada thistle | 40 (8) | 1 Apr, 38 °F | 1,370 | 6.6 | 6.5 | 9.5 | +0.06 | 25 vs 11 | 7.6 d (±7) | **in catalogue**, re-fitted 2026-12-22 |
+| Canada thistle | 40 (8) | 1 Apr, 38 °F | 1,370 | 6.6 | 6.5 | 9.5 | +0.06 | 25 vs 11 | 7.6 d (±7) | **in catalogue**; unchanged by the stray rule (2026-12-22) |
 | Crown vetch | 79 (9) | 1 Apr, 38 °F | 1,144 | 7.3 | 7.2 | 10.0 | +0.16 | — | 8.1 d (±6) | **in catalogue**, re-fitted 2026-12-22 |
 | Spotted knapweed | 33 (8) | 1 Apr, 38 °F | 1,968 | 13.4 | 13.0 | 16.8 | -0.04 | — | 13.9 d (±7) | too imprecise (>10 d) |
 | Purple loosestrife | 105 (9) | 1 Apr, 32 °F | 2,747 | 12.1 | 13.3 | 10.5 | -0.33 | — | — | no better than the calendar |
@@ -294,7 +294,7 @@ Carolinas) and dropped.
 | Wild carrot | 147 (9) | 1 Apr, 32 °F | 2,472 | 12.9 | 13.0 | 12.2 | -0.09 | — | — | no better than the calendar |
 | Butter-and-eggs | 51 (9) | 1 Jan, 44 °F | 1,341 | 14.7 | 14.5 | 19.0 | -0.07 | — | 14.9 d (±7) | too imprecise (~10 d or more) |
 | Bull thistle | 39 (8) | 1 Mar, 32 °F | 3,010 | 20.4 | 21.2 | 23.8 | -0.27 | — | 21.4 d (±7) | too imprecise (~10 d or more) |
-| Horsenettle | 55 (9) | 1 Mar, 35 °F | 2,102 | 7.6 | 7.6 | 8.5 | -0.03 | — | 8.4 d (±7) | in catalogue until 2026-12-22, then removed (fails once strays are dropped) |
+| Horsenettle | 55 (9) | 1 Mar, 35 °F | 2,102 | 7.6 | 7.6 | 8.5 | -0.03 | — | 8.4 d (±7) | **in catalogue**, re-fitted 2026-12-22 |
 | Field bindweed | 58 (8) | 1 Apr, 38 °F | 1,045 | 6.8 | 6.8 | 9.9 | +0.03 | — | 7.8 d (±6) | **in catalogue**, re-fitted 2026-12-22 |
 | Japanese knotweed | 19 (8) | 1 Jan, 38 °F | 4,027 | 16.5 | 32.2 | 9.3 | -0.01 | 20 vs 22 | — | needs more data; regions disagree (LORO 32 d) |
 | Yellow flag iris | 22 (7) | 1 Mar, 32 °F | 1,349 | 3.8 | 4.2 | 5.1 | +0.06 | — | — | needs more data (<30 site-years) |
@@ -474,19 +474,20 @@ reference table the fair rival is something that also carries over to unobserved
 `examples/broad_dates.py` compares each held-back species with a straight line of flowering date
 on latitude, both tested leave-one-region-out. A species gets *typical dates* if it has at least
 20 site-years over 5 seasons, misses by at most 15 days, and is no more than half a day worse
-than the latitude line.
+than the latitude line. Figures as re-fitted on 2026-12-22 with early strays dropped (revised rule,
+below); multiflora rose and St. John's wort improved most.
 
 | Species | Site-years (seasons) | Threshold, unseen regions (d) | Latitude line, unseen regions (d) | Site's own usual date (d) | Observed onsets inside the range |
 |---|---|---|---|---|---|
 | Norway maple | 20 (9) | 2.7 | 10.0 | 5.8 | 90% |
+| Multiflora rose | 76 (8) | 5.2 | 6.4 | 7.0 | 87% |
 | Yellow rocket | 49 (8) | 5.7 | 7.7 | 5.0 | 86% |
-| Common St. John's wort | 45 (8) | 9.9 | 10.8 | 13.7 | 89% |
-| Oxeye daisy | 59 (8) | 10.4 | 13.9 | 10.4 | 83% |
-| Japanese honeysuckle | 23 (8) | 11.0 | 20.5 | 10.5 | 87% |
-| Lesser celandine | 196 (9) | 11.9 | 11.8 | 12.6 | 86% |
+| Common St. John's wort | 45 (8) | 7.3 | 8.2 | 9.8 | 84% |
+| Oxeye daisy | 59 (8) | 9.9 | 13.7 | 8.7 | 85% |
+| Japanese honeysuckle | 23 (8) | 10.3 | 20.3 | 10.5 | 87% |
+| Lesser celandine | 196 (9) | 11.7 | 11.6 | 12.4 | 86% |
 | Common tansy | 25 (7) | 11.9 | 23.4 | 9.7 | 92% |
-| Multiflora rose | 77 (8) | 12.2 | 12.8 | 14.8 | 95% |
-| Wild carrot | 147 (9) | 13.0 | 13.9 | 12.2 | 85% |
+| Wild carrot | 147 (9) | 12.7 | 13.7 | 11.8 | 85% |
 | Spotted knapweed | 33 (8) | 13.0 | 14.7 | 16.8 | 79% |
 | Purple loosestrife | 105 (9) | 13.3 | 13.4 | 10.5 | 87% |
 | Butter-and-eggs | 51 (9) | 14.5 | 17.9 | 19.0 | 84% |
@@ -496,7 +497,7 @@ than the latitude line.
   observed onsets inside their site's range, on the same data the thresholds were fitted to.
 - **They are not in the catalogue and not on the forecast page.** They say when a plant usually
   starts flowering, not how this year differs.
-- **Not included:** coltsfoot (a latitude line does better) and bull thistle (misses by 21 days).
+- **Not included:** coltsfoot (a latitude line does better) and bull thistle (misses by 17 days).
   Species whose photo labels gave skewed onsets, such as musk thistle and common teasel, were not
   considered.
 - **Weak spots:** purple loosestrife and lesser celandine only match the latitude line. On Nature's
@@ -810,6 +811,8 @@ random sample's flowering rate, which is stricter.
 
 ## Dropping early strays in the eastern fits (2026-12-22)
 
+*This first rule was replaced the same day; see "Revised the same day" below.*
+
 The western fit already ignored an early sighting cut off from the season by a long gap; the eastern
 fits did not, and one misread February photo sank wild parsnip (above). `observed_onsets` now takes
 `max_gap_days`: within the first 20 % of a season's photos, anything before a gap of more than that many
@@ -838,6 +841,49 @@ result was re-checked with the 2026 weather in full (not the forecasts made four
 36 cities the new threshold misses by 6.2 d (bias +0.6 d) against 6.4 d (+2.5 d) for the earlier one, with
 81 % of dates within ±6 d for both. Its weather ratios (Open-Meteo to Daymet) were recomputed for the new
 base; they moved by at most 0.02. Yellow flag iris moves by about a day and was not re-tested.
+
+### Revised the same day: strays must also be early against other years
+
+Re-fitting the twelve species with typical dates showed the first rule also cuts real flowering. In
+plants that flower for months with few photos per site-year, a 21-day gap early in the season is common
+by chance: butter-and-eggs lost June onsets at 13 site-years and went from 14.7 to 21.1 days; Canada
+thistle's two cuts (Ann Arbor 30 June, Cincinnati 27 May) were plausible starts, and it went from 6.6 to
+8.6. Capping the cut at two photos changed almost nothing. The rule kept is: at most two photos are left
+out, and only when the first is also more than 21 days ahead of that site's earliest onset in at least
+two other seasons. A February photo of multiflora rose at Richmond qualifies; a June photo of
+butter-and-eggs in New York does not.
+
+Pass marks, set before scoring: (1) the known strays still go (multiflora rose ≤ 5.0 d, dame's rocket
+≤ 5.2, yellow flag iris ≤ 4.5, wild parsnip from labels ≤ 11); (2) summer plants no worse than with no
+rule, within 0.3 d (butter-and-eggs, Canada thistle, wild carrot, horsenettle).
+
+| Species | No rule (d) | First rule (d) | Revised rule (d) | Pass mark | Result |
+|---|---|---|---|---|---|
+| Multiflora rose | 12.2 | 4.6 | 5.3 | ≤ 5.0 | **fail** |
+| Dame's rocket | 6.5 | 4.8 | 5.4 | ≤ 5.2 | **fail** |
+| Yellow flag iris (labels) | 6.7 | 4.2 | 4.7 | ≤ 4.5 | **fail** |
+| Wild parsnip (labels) | 18.5 | 10.5 | 10.8 | ≤ 11 | pass |
+| Butter-and-eggs | 14.7 | 21.1 | 14.7 | ≤ 15.0 | pass |
+| Canada thistle | 6.6 | 8.6 | 6.6 | ≤ 6.9 | pass |
+| Wild carrot | 12.9 | 11.3 | 12.5 | ≤ 13.2 | pass |
+| Horsenettle | 7.6 | 8.7 | 7.6 | ≤ 7.9 | pass |
+
+Leave-one-year-out errors. Three of the four stray marks fail, by 0.2–0.3 days: the revised rule lets
+through some early records the first rule caught. It was adopted anyway, with the user's go-ahead,
+because it is never worse than no rule for any of the 25 species re-fitted, while the first rule
+discards real dates.
+
+**Catalogue revised:** Amur honeysuckle and Canada thistle return to their original fits (1,155 °F-days
+at 35 °F; 1,370 at 38 °F). Dame's rocket 1,112 °F-days at 32 °F (5.4 d vs 7.4); crown vetch 979 at
+41 °F (5.7 vs 9.0); field bindweed unchanged from the first rule (1,423 at 32 °F); yellow flag iris
+1,041 at 35 °F (4.7 vs 6.3); horsenettle back in, at 1,822 °F-days at 38 °F (7.6 vs 8.5; same error as
+its original 2,102 at 35 °F, as the base is weakly determined). Yellow flag iris was re-checked on spring
+2026 with the year's weather in full, pass mark set first (beat the usual date's 6.9 d, at least 70 %
+within ±5 d): 40 cities, 3.9 d with 82 % within ±5 d, against 4.6 d and 75 % for the first rule's
+threshold. Its weather ratios were recomputed for base 35 °F (moved by at most 0.02); Amur
+honeysuckle's are back to their original values. **Multiflora rose (5.3 d vs 7.0) and common St.
+John's wort (6.9 vs 9.8) now pass the acceptance rule** but are not added to the catalogue without a
+decision; they keep typical dates.
 
 ## Caveats
 

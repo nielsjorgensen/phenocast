@@ -105,7 +105,7 @@ def export(gazetteer: Path, boundaries: Path, keys: list[str] | None = None):
                     pd.read_csv(wx, dtype={"geoid": str, "tmin_f": "float32", "tmax_f": "float32"}, parse_dates=["date"]).groupby("geoid")}
     for s in table[table.qualifies & (table.key.isin(keys) if keys else True)].itertuples():
         e = SimpleNamespace(stage=STAGE, threshold=s.threshold, base=s.base_F, method="simple", start=s.start)
-        tag = f"broad-{s.key}"
+        tag = f"broad-{s.key}{us.TAG_SUFFIX}"
         rule = (f"typical dates, not a forecast: held back from forecasting; at least {MIN_SITE_YEARS} site-years over {MIN_SEASONS} "
                 f"seasons, leave-one-region-out error {s.loro} d (at most {MAX_LORO:g}, and within {SLACK} d of a date-by-latitude "
                 f"rule's {s.latitude_rule} d); {s.coverage:.0%} of observed onsets fall in their site's range")

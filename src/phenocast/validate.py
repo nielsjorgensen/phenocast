@@ -42,6 +42,7 @@ def observed_onsets(
     window_end: str | None = "07-31",
     min_obs: int = 10,
     max_gap_days: int | None = None,
+    max_stray_obs: int = 2,
 ) -> pd.DataFrame:
     """Onset date per season from daily observation counts.
 
@@ -55,10 +56,16 @@ def observed_onsets(
     min_obs
         Seasons with fewer observations in the window are skipped.
     max_gap_days
-        Drop early strays: if, within the first 20 % of a season's observations,
-        consecutive observations are more than this many days apart, everything
-        before the last such gap is left out (a misidentified or misdated record
-        weeks ahead of the rest would otherwise set the onset). ``None`` keeps all.
+        Drop early strays: at most ``max_stray_obs`` of the season's first
+        observations (and no more than its first 20 %) are left out when more than
+        this many days separate them from the rest, and the first of them is also
+        more than this many days ahead of the earliest onset (without strays left
+        out) in at least two other seasons in ``counts``. A misidentified or misdated
+        record weeks ahead of the rest would otherwise set the onset; the second
+        test keeps real early starts, as in plants that flower for months with few
+        early photos. ``None`` keeps all.
+    max_stray_obs
+        Most observations that can be dropped as strays (see ``max_gap_days``).
 
     Returns
     -------
@@ -66,7 +73,7 @@ def observed_onsets(
     """
     counts = counts.sort_index()
     labels = season_labels(counts.index, start)
-    rows = {}
+    parts = {}
     for season in np.unique(labels):
         part = counts[labels == season]
         if window_end is not None:
@@ -76,25 +83,37 @@ def observed_onsets(
             if end < first:
                 end = pd.Timestamp(first.year + 1, month, day)
             part = part[part.index <= end]
-        part = part[part > 0]
+        parts[int(season)] = part[part > 0]
+
+    def onset_of(part):
+        cumulative = part.cumsum()
+        return cumulative.index[np.searchsorted(cumulative.to_numpy(), q * int(part.sum()), side="left")]
+
+    def day(season, when):  # days since the season began, comparable across seasons
+        return (when - season_start(season, start)).days
+
+    raw = {s: day(s, onset_of(p)) for s, p in parts.items() if int(p.sum()) >= min_obs}
+    rows = {}
+    for season, part in parts.items():
         if max_gap_days is not None and len(part) > 1:
-            part = _without_strays(part, max_gap_days)
+            kept = _without_strays(part, max_gap_days, max_stray_obs)
+            others = [d for s, d in raw.items() if s != season]
+            if len(kept) < len(part) and len(others) >= 2 and day(season, part.index[0]) < min(others) - max_gap_days:
+                part = kept
         total = int(part.sum())
         if total < min_obs:
             continue
-        cumulative = part.cumsum()
-        onset = cumulative.index[np.searchsorted(cumulative.to_numpy(), q * total, side="left")]
-        rows[int(season)] = {"onset": onset, "n_obs": total}
+        rows[season] = {"onset": onset_of(part), "n_obs": total}
     out = pd.DataFrame.from_dict(rows, orient="index", columns=["onset", "n_obs"])
     out.index.name = "season"
     return out
 
 
-def _without_strays(part: pd.Series, max_gap_days: int) -> pd.Series:
-    """Daily counts without early observations cut off from the rest by a gap of more than ``max_gap_days``,
-    looking only within the first 20 % of observations."""
+def _without_strays(part: pd.Series, max_gap_days: int, max_stray_obs: int = 2) -> pd.Series:
+    """Daily counts without the first few observations (at most ``max_stray_obs``, and within the first
+    20 %) when a gap of more than ``max_gap_days`` cuts them off from the rest."""
     days = np.repeat(part.index.to_numpy(), part.to_numpy().astype(int))
-    head = max(1, int(np.ceil(len(days) * 0.2)))
+    head = min(max_stray_obs, max(1, int(np.ceil(len(days) * 0.2))))
     gaps = (days[1:head + 1] - days[:head]) / np.timedelta64(1, "D") if len(days) > 1 else np.array([])
     cuts = np.nonzero(gaps > max_gap_days)[0]
     return part[part.index >= days[cuts[-1] + 1]] if len(cuts) else part
