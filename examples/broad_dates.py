@@ -3,7 +3,7 @@
 species_fit.py accepts a species for forecasting only if its threshold beats each site's own
 usual date, which needs years of observations at that place. Most counties have none, so for a
 reference the fair comparison is a rule that also transfers: date by latitude. A species
-qualifies here ("broad" dates) if it was not accepted, has at least 20 site-years over 5
+qualifies here ("broad" dates) if it is not in the catalogue, has at least 20 site-years over 5
 seasons, and in leave-one-region-out tests its threshold misses by at most 15 days and by no
 more than half a day above the latitude rule. Its county dates then carry the model's full
 error: each past year's date is a normal distribution with that error as standard deviation, and
@@ -38,10 +38,17 @@ EXCEPTIONS = {
                     "classifier ran 7.2 d late against people's tags in 2017-2025 (6 site-years) and 10.8 d early in 2026 "
                     "(5 cities), against a limit of 3 d",
 }
+# Species that met the rule when added, but whose later evidence is weaker. Like the exceptions, the registry marks them low confidence.
+CAVEATS = {
+    "common_tansy": "On 112 site-years from labelled photos (2026-12-23) these dates miss by 11.6 d, about as stated, but a straight line of "
+                    "date on latitude misses by 10.1 d, so the advantage over latitude seen on the 25 site-years fitted here does not hold up",
+}
 # Fits from labelled photos (species_fit.py --labels) rather than tags alone: the folder under output/label_flowers.
-LABELLED = {"musk_thistle": "scale", "flowering_rush": "batch4"}
+LABELLED = {"musk_thistle": "scale", "flowering_rush": "batch4", "vipers_bugloss": "batch6", "hoary_alyssum": "batch6"}
 NOTES = {
     "flowering_rush": "The photo classifier was trained on 381 photos labelled by eye by an AI model (Claude) and 228 tagged by people",
+    "vipers_bugloss": "Not offered as a forecast by choice: on unseen years it only ties with each site's usual date (7.13 d vs 7.17 d). The photo "
+                      "classifier was trained on 397 photos labelled by eye by an AI model (Claude) and 555 tagged by people",
 }
 
 
@@ -130,7 +137,7 @@ def export(gazetteer: Path, boundaries: Path, keys: list[str] | None = None):
         rule = (f"typical dates, not a forecast: held back from forecasting; at least {MIN_SITE_YEARS} site-years over {MIN_SEASONS} "
                 f"seasons, leave-one-region-out error {s.loro} d (at most {MAX_LORO:g}, and within {SLACK} d of a date-by-latitude "
                 f"rule's {s.latitude_rule} d); {s.coverage:.0%} of observed onsets fall in their site's range")
-        caveat = EXCEPTIONS.get(s.key)
+        caveat = EXCEPTIONS.get(s.key) or CAVEATS.get(s.key)
         us.LABELS = s.key in LABELLED
         if us.LABELS:
             us.spf.LABELS_DIR = cp.OUT / "label_flowers" / LABELLED[s.key] / "labelled"

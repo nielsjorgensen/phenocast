@@ -485,14 +485,16 @@ since 2026-12-23, so `broad_dates.py` no longer lists it.
 | Multiflora rose | 76 (8) | 5.2 | 6.4 | 7.0 | 87% |
 | Yellow rocket | 49 (8) | 5.7 | 7.7 | 5.0 | 86% |
 | Common St. John's wort | 45 (8) | 7.3 | 8.2 | 9.8 | 84% |
+| Viper's bugloss (from labelled photos) | 134 (9) | 7.7 | 8.1 | 7.2 | 89% |
 | Flowering rush (from labelled photos) | 58 (9) | 8.5 | 12.4 | 7.5 | 86% |
 | Musk thistle (exception, see below) | 112 (9) | 8.8 | 8.9 | 9.7 | 85% |
 | Oxeye daisy | 59 (8) | 9.9 | 13.7 | 8.7 | 85% |
 | Japanese honeysuckle | 23 (8) | 10.3 | 20.3 | 10.5 | 87% |
 | Lesser celandine | 196 (9) | 11.7 | 11.6 | 12.4 | 86% |
-| Common tansy | 25 (7) | 11.9 | 23.4 | 9.7 | 92% |
+| Common tansy (caution, see below) | 25 (7) | 11.9 | 23.4 | 9.7 | 92% |
 | Wild carrot | 147 (9) | 12.7 | 13.7 | 11.8 | 85% |
 | Spotted knapweed | 33 (8) | 13.0 | 14.7 | 16.8 | 79% |
+| Hoary alyssum (from labelled photos) | 122 (9) | 13.2 | 14.5 | 13.8 | 83% |
 | Purple loosestrife | 105 (9) | 13.3 | 13.4 | 10.5 | 87% |
 | Butter-and-eggs | 51 (9) | 14.5 | 17.9 | 19.0 | 84% |
 
@@ -508,7 +510,9 @@ since 2026-12-23, so `broad_dates.py` no longer lists it.
 - **Weak spots:** purple loosestrife and lesser celandine only match the latitude line. On Nature's
   Notebook plants, thresholds for multiflora rose, lesser celandine and Japanese honeysuckle did
   worse than the calendar (batch tables above).
-- Japanese honeysuckle, common tansy and Norway maple rest on 20-25 site-years.
+- Japanese honeysuckle, common tansy and Norway maple rest on 20-25 site-years. For common tansy, 112 site-years from
+  labelled photos (2026-12-23) show no advantage over a latitude line, so its dates now carry a caution.
+- Viper's bugloss passes the catalogue rule but only ties with the calendar, so by choice it gets typical dates instead of a forecast entry.
 
 ## The West, first attempt (2026-12-21)
 
@@ -1091,7 +1095,8 @@ which had too few photos to fit.
 The next most regulated species with visible flowers and at least 40 flowering and 40 other tags in the East, plus giant hogweed (strict
 rules in 18 states, 28 other tags) and hoary alyssum in reserve. Classifiers were screened on tagged photos before any full photo set was
 fetched (`examples/label_flowers/screen.py`). 40,104 openly licensed photos went through the image model (1.55 GB, none kept). The rules for
-fits and typical dates are unchanged. Nothing here has entered the catalogue, the live forecast or the typical dates.
+fits and typical dates are unchanged. Nothing here has entered the catalogue or the live
+forecast; viper's bugloss and hoary alyssum were given typical dates afterwards (decision below).
 
 | Species (strict states) | Classifier: precision / recall | First-flowering check against tags | Site-years (sites) | LOYO / LORO vs calendar (d) | Latitude line (d) | Result |
 |---|---|---|---|---|---|---|
@@ -1120,6 +1125,9 @@ fits and typical dates are unchanged. Nothing here has entered the catalogue, th
 - **Viper's bugloss** was labelled by Claude, an AI model, from 400 random photos (363 in flower, 34 not, 3 unclear); all 47 that people had tagged agreed.
 - None was tested on spring 2026: only viper's bugloss passes, and the live forecast needs strict rules in at least 9 states.
 - **Thresholds:** viper's bugloss 1,541 °F-days (38.0-46.8° N) and hoary alyssum 1,458 (41.7-46.9° N), both base 32 °F from 1 April.
+
+**Decision (2026-12-23):** viper's bugloss and hoary alyssum get typical dates (added to the table above). Common tansy keeps its
+dates, with a caution and low confidence. Burning bush is left out.
 
 ## Caveats
 
