@@ -4,7 +4,7 @@ An isolated first photo is the first flowering record of a site-year, more than 
 accepted species, and those with open licences are put on numbered sheets that show no site, date or model error. A record is left out (EXCLUDE in south_fit.py)
 only if its photos show it cannot have been flowering on its date; that comparison is made after the photos have been described.
 
-Run (labelling environment, needs Pillow):  cd examples && python stray_check.py <folder> <tags|labelled|north> <key ...>   (north: the species of north_fit.py, with LABEL_DIR set)
+Run (labelling environment, needs Pillow):  cd examples && python stray_check.py <folder> <tags|labelled|north> <key ...>   (north: the species of north_fit.py, with LABEL_DIR set; SITES=texas: the Texas photos)
 Writes <folder>/strays.csv and <folder>/sheet_*.jpg
 """
 
@@ -26,7 +26,7 @@ UA = {"User-Agent": "phenocast-research/0.1"}
 
 
 def isolated(key: str, labelled: bool) -> pd.DataFrame:
-    files = [sf.cp.OUT / "label_flowers" / "south" / "labelled" / f"{sf.slug(key)}.csv"] if labelled else [sf.OUT / "tags" / f"{key}.csv"]
+    files = [sf.cp.OUT / "label_flowers" / sf.NETWORK / "labelled" / f"{sf.slug(key)}.csv"] if labelled else [sf.OUT / "tags" / f"{key}.csv"]
     d = pd.concat([sf._flowering(f) for f in files]).drop_duplicates("id")
     d = d[~d.id.isin(sf.EXCLUDE)]
     rows = []

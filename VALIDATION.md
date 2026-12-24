@@ -1337,6 +1337,25 @@ The labels were assigned by Claude, not by a botanist (`examples/data/eye_check/
 - **Where the rules are.** These models cover the East. The states that strictly regulate meadow hawkweed, bouncing bet, moth mullein and everlasting pea are all in the West, as are two of the three for false indigo-bush.
 - **Two are native to part of the East:** black locust to the Appalachians and Ozarks, false indigo-bush to much of the eastern and central states.
 
+### Two trees for Texas and the Gulf (2026-12-24): chinaberry fits well but cannot be tested yet, Chinese tallow does not pass
+
+The rules ([docs/WEST_TEXAS_PROTOCOL.md](docs/WEST_TEXAS_PROTOCOL.md)) were written before the photos were listed. The southern network gained the larger cities of Texas and Oklahoma, as one new region. About 15,400 openly
+licensed photos were classified, 2026 included. The 2026 photos were listed and processed too early, before the fits were final; nobody looked at them or ran a classifier on them until chinaberry's fit was final.
+
+| Species | Site-years | Years left out (d) | Regions left out (d) | Site's usual date (d) | Latitude line (d) | First-flowering dates against dates read by eye | Outcome |
+|---|---|---|---|---|---|---|---|
+| Chinaberry | 32 | 5.6 | 5.4 | 10.0 | 10.7 | 7 site-years, +1.3 d on average, RMSE 2.8 d: pass | accepted on past years; 2026 test not possible |
+| Chinese tallow | 22 | 8.2 | 8.9 | 8.9 | 13.5 | 2 site-years, −7.0 d, RMSE 9.9 d: **fail** | rejected |
+
+Chinaberry's model: 1306.5 °F-days above 41 °F from 1 January. Its classifier scored 0.987 precision and 0.84 recall in regions it was not trained on, and tallow's 1.00 and 0.61, on random photos labelled by eye. Eight site-years of each
+species were drawn at random and all 2,071 photos labelled by eye by Claude, from sheets without date, place or score (`examples/data/eye_check/`).
+
+- **Chinaberry on spring 2026.** Only four cities (Dallas, Houston, San Antonio and Austin) had ten or more flowering photos, and the rule asks for ten cities, so the test cannot confirm the species. For the record, the forecast made four weeks
+  ahead missed by 5.1 days and the usual date by 14.5, and all four dates fell in the 10-90 % range. Flowering came about two weeks early that spring. The next chance is spring 2027.
+- **Mostly a Texas model.** 26 of the 32 site-years are in Texas, the other six in Georgia and the Carolinas. No isolated early photos were found.
+- **Chinese tallow's dates rest on wrong tags.** The fit keeps people's tags where they exist, and for this tree they are often wrong: of 693 photos tagged "flowering", the classifier agrees with 184. In five of the eight site-years read by eye there
+  were fewer than ten photos with open flowers. Without the tags only six site-years are left, too few to fit. The fit's figures in the table should not be used.
+
 ## Caveats
 
 - Sample sizes are small (10–58 site-years); several stages span few seasons.
