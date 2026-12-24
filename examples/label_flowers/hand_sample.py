@@ -1,5 +1,6 @@
 # Draw photos at random for labelling by eye (hand_label.py), and merge the labels with people's tags.
-#   hand_sample.py sheets <key> <folder> [n, default 200]   numbered sheets of 20, in random order, showing no date, place, tag or score
+#   hand_sample.py sheets <key> <folder> [n, default 200]   numbered sheets of 20, in random order, showing no date, place, tag or score;
+#                                                            run again with a larger n to add to the same sample
 #   hand_sample.py merge <key> <folder> <labels.json>       writes ../data/<key>_hand_labels.csv
 # labels.json gives the sample numbers for each stage, e.g. {"N": [3, 17], "X": [8]}; numbers not listed count as F.
 #   F = open flower, N = none (leaves, buds, fruit, dead stems), X = can't tell or not this plant, left out
@@ -37,7 +38,13 @@ def sheets(key, folder, n=200):
     d = d[d.photo.str.contains("inaturalist-open-data")].sort_values("id")
     rows = d.to_dict("records")
     random.seed(zlib.crc32(key.encode()))
-    pick = random.sample(rows, min(int(n), len(rows)))
+    had = pd.read_csv(f"{folder}/sample.csv").id.tolist() if os.path.exists(f"{folder}/sample.csv") else []
+    if had:  # a larger n keeps the photos already drawn and adds more at random from the rest
+        first, rows_by_id = set(had), {r["id"]: r for r in rows}
+        rest = [r for r in rows if r["id"] not in first]
+        pick = [rows_by_id[i] for i in had] + random.sample(rest, max(0, min(int(n) - len(had), len(rest))))
+    else:
+        pick = random.sample(rows, min(int(n), len(rows)))
     pd.DataFrame(pick).rename_axis("n").reset_index().to_csv(f"{folder}/sample.csv", index=False)
     with ThreadPoolExecutor(6) as ex:
         list(ex.map(lambda r: fetch(r, folder), pick))

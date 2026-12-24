@@ -1214,6 +1214,19 @@ date, place or score (`label_flowers/hand_sample.py`). The labels were assigned 
   (`examples/data/cogongrass_head_labels.csv`). In peninsular Florida they show in every month from January to May (9 of 11 photos in January, 11 of 13 in March), along the Gulf mainly
   from March (6 of 9) and April (38 of 55). A first-flowering date would mean little for the first group, and there are too few photos for the second.
 
+**Two northern species, labelled the same way (2026-12-23).** Water forget-me-not and brown knapweed also had too few tagged photos without flowers. Again the labels are Claude's.
+
+| Species | Site-years with 10 photos of any kind | Labelled by eye | Photos without flowers, with people's tags |
+|---|---|---|---|
+| Water forget-me-not | 180 | 200 (182 in flower, 15 not, 3 unclear) | 52 |
+| Brown knapweed | 78 | 500 (469 in flower, 23 not, 8 unclear) | 42 |
+
+- **Agreement:** where people had tagged the same photo, the labels match for all 18 forget-me-not photos and all 74 knapweed photos. All of them show
+  open flowers, so this does not test the labels for plants without flowers. Three knapweed photos that people tagged as not in flower were too unclear to call by eye, and were left out.
+- **Brown knapweed took three draws** (200, 200 and 100) to reach the 40 photos without flowers that the rule asks for. Every photo in each draw was labelled and kept, and the rule was not changed.
+- **Knapweed heads just showing colour** were left out as unclear.
+- Neither classifier has been trained yet, so nothing is known about their accuracy or about the dates.
+
 ## Caveats
 
 - Sample sizes are small (10–58 site-years); several stages span few seasons.
