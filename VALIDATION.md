@@ -1180,7 +1180,7 @@ regions and uses people's flowering tags only, with the usual first-flowering an
 |---|---|---|---|---|---|---|---|
 | Chinese privet | 106 (62) | 29.8-38.9 | 2032 °F-days, base 32 °F, from 1 Feb | 4.9 | 4.7 | 7.5 | accepted |
 | Star-of-Bethlehem | 127 (3) | 32.8-43.7 | 1045 °F-days, base 32 °F, from 1 Feb | 6.6 | 6.7 | 7.8 | accepted |
-| Sweet autumn clematis | 25 (2) | 32.8-42.4 | 5168 °F-days, base 32 °F, from 1 Apr | 12.2 | 11.5 | 11.8 | meets the typical-dates rule only |
+| Sweet autumn clematis | 25 (2) | 32.8-42.4 | 5168 °F-days, base 32 °F, from 1 Apr | 12.2 | 11.5 | 11.8 | typical dates only; rejected once refitted on classified photos, see below |
 | Princess tree, Chinese tallow, spreading hedge parsley, nandina, chinaberry | 13, 10, 3, 2, 0 | | | | | | too few tags |
 
 - **One record left out by hand.** Chinese privet first failed (8.5 d against 7.5 d), almost entirely through one 71-day miss. All nine first photos lying more than 21 days
@@ -1226,6 +1226,45 @@ date, place or score (`label_flowers/hand_sample.py`). The labels were assigned 
 - **Brown knapweed took three draws** (200, 200 and 100) to reach the 40 photos without flowers that the rule asks for. Every photo in each draw was labelled and kept, and the rule was not changed.
 - **Knapweed heads just showing colour** were left out as unclear.
 - Neither classifier has been trained yet, so nothing is known about their accuracy or about the dates.
+
+### Southern species on classified photos (2026-12-24): three more confirmed, none of them southern in practice
+
+This finishes the plan in [docs/SOUTH_PROTOCOL.md](docs/SOUTH_PROTOCOL.md), whose rules were published before these results. In all, 35 species were tried. Sixteen had too few tags and a classifier good enough
+to replace them; about 133,000 openly licensed photos were classified for these. The 2026 photos were kept apart and used only for the last test.
+
+| Species | Site-years (south of 35° N) | Years left out (d) | Regions left out (d) | Site's usual date (d) | Dates agree with people's? | Spring 2026: cities, forecast v usual date, share in range | Outcome |
+|---|---|---|---|---|---|---|---|
+| Bouncing bet | 294 (0) | 7.2 | 7.5 | 7.7 | yes | 57, 7.7 v 8.7 d, 89 % | **confirmed** |
+| Moth mullein | 192 (1) | 5.4 | 5.3 | 7.9 | yes | 44, 5.7 v 8.4 d, 91 % | **confirmed** |
+| Everlasting pea | 145 (0) | 6.7 | 6.7 | 7.6 | yes, by eye | 36, 7.2 v 8.4 d, 78 % | **confirmed** |
+| Spreading hedge parsley | 51 (25) | 7.9 | 8.0 | 10.4 | yes | 17, 15.4 v 18.3 d, 59 % | fails 2026: range |
+| Japanese spiraea | 38 (2) | 8.2 | 8.3 | 11.2 | yes, by eye | 18, 10.4 v 11.5 d, 56 % | fails 2026: range |
+| Princess tree | 46 (3) | 6.5 | 6.4 | 8.7 | no (5.6 d apart, 4.8 allowed) | not tested | held back |
+| Orange daylily | 180 (4) | 5.3 | 5.5 | 6.2 | no (4.4 d apart, 3.8 allowed) | not tested | held back |
+| Callery pear | 147 (20) | 10.0 | 10.0 | 11.9 | no (5 d early on average) | not tested | held back, as before |
+| Butterfly bush | 45 (4) | 11.0 | 11.0 | 12.7 | no (16 d apart) | not tested | held back, even as typical dates |
+| Sweet autumn clematis | 166 (35) | 15.9 | 15.8 | 14.5 | no (4 d late on average) | not tested | rejected |
+| Jimsonweed | 44 (0) | 16.1 | 16.7 | 14.2 | yes | not tested | rejected |
+| Common morning glory | 106 (14) | 23.7 | 23.6 | 26.6 | yes | not tested | rejected |
+| Kudzu | 24 (9) | 19.9 | 19.7 | 19.7 | too few to compare | not tested | rejected |
+| Sericea lespedeza | 45 (8) | 22.1 | 25.0 | 33.5 | no (4 d late on average) | not tested | rejected |
+| Chinaberry, chocolate vine | 17 (15), 3 (0) | | | | | not tested | too few photos |
+
+From people's tags alone, with no 2026 test: mimosa tree (32 site-years, 7.3 days with regions left out), ground ivy (160, 10.8 d) and chicory (152, 13.3 d) meet the typical-dates rule only. Common periwinkle
+(88, 15.1 d) is rejected. The rest had too few tags and either a classifier that did not pass or too few photos of any kind: Chinese tallow, nandina, paper mulberry, showy rattlebox, common mullein, Italian arum,
+wintercreeper, Japanese privet, corn gromwell, cogongrass, rattlebush, shrub lespedeza and Japanese wisteria.
+
+- **This does not yet fill the South.** The three species confirmed here and star-of-Bethlehem have four site-years south of 35° N between them, so their dates should not be used there. The two tested species with real southern
+  data, Chinese privet and spreading hedge parsley, both beat the usual date in 2026 but gave ranges that were too narrow.
+- **Hedge parsley missed by twice as much in 2026** (15.4 d) as in years left out of the fit (7.9 d). The model is not adjusted or tested again on 2026.
+- **Bouncing bet's gain is small.** In the 48 cities with two or more earlier seasons, the city's own mean date did better (6.1 against 6.9 days). The model is useful where no such record exists.
+- **Date checks.** Everlasting pea and Japanese spiraea had fewer than five site-years to compare, so all photos of eight random site-years each were labelled by eye, by Claude. All but one of the
+  16 first dates were the same, and that one differed by a day. Photos too unclear to call, and one of another plant, were left out of that comparison.
+- **Early strays.** All 23 isolated first photos of the five species in the 2026 test were openly licensed and were viewed. Four were left out because the photo cannot be from its date or shows no flower: 10001546 and 174008394
+  (bouncing bet), 267470200 (Japanese spiraea) and 112099489 (moth mullein). This changed no fit by more than 0.01 days.
+- **Wrong plants among early photos.** Eleven of the 23 look like another plant, by Claude's reading: wild pink, moss phlox, dame's rocket, thrift, corn salad. Six of the eleven are research grade on iNaturalist. The published rule does not
+  cover this, so they stay in. Without them the fits improve slightly (bouncing bet 6.6 against 7.2 days, hedge parsley 7.2 against 7.9, everlasting pea unchanged) and no verdict changes.
+- **Luck.** Seven southern species have now been tested on 2026 and four passed. One season is a single draw; 2027 will be the next.
 
 ## Caveats
 
