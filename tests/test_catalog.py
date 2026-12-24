@@ -97,3 +97,18 @@ def test_entries_added_2026_12_23_say_they_are_not_forecast(key, threshold, base
     e = catalog.get(key, "flowering_onset_range")
     assert (e.threshold, e.base, e.start) == (threshold, base, start)
     assert "ot used in the live forecast" in e.notes
+
+
+@pytest.mark.parametrize("key, threshold, base, start", [
+    ("black_locust", 532, 44, "03-01"),
+    ("false_indigo", 771, 44, "02-01"),
+    ("meadow_hawkweed", 656, 41, "04-01"),
+    ("star_of_bethlehem", 1045, 32, "02-01"),
+    ("bouncing_bet", 2579, 32, "04-01"),
+    ("moth_mullein", 1063, 41, "04-01"),
+    ("everlasting_pea", 1176, 41, "04-01"),
+])
+def test_entries_added_2026_12_24_give_their_2026_test(key, threshold, base, start):
+    e = catalog.get(key, "flowering_onset_range")
+    assert (e.threshold, e.base, e.start) == (threshold, base, start)
+    assert "spring 2026" in e.notes and "ot used in the live forecast" in e.notes

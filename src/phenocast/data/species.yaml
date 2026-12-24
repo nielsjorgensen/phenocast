@@ -745,6 +745,242 @@ species:
           Labels: classifier precision 0.99, recall 0.84; classifier-only onsets 2.6 d early on average (RMSE 8.7 d) against tags-only onsets over 10 site-years, where the tags' own sampling noise is 7.9 d.
           Not tested on spring 2026 and not used in the live forecast.
 
+  black_locust:
+    common_name: Black locust
+    scientific_name: Robinia pseudoacacia
+    invasive_us: true
+    events:
+      - stage: flowering_onset_range
+        threshold: 532
+        units: F
+        base: 44
+        upper: null
+        method: simple
+        start: "03-01"
+        source: >-
+          phenocast range-wide calibration 2026-12-24 from iNaturalist photos labelled in
+          flower: people's "flowers" annotations where present, elsewhere a per-species image
+          classifier (OpenCLIP ViT-B/32 linear probe, each region labelled by a model trained
+          without it; openly licensed photos only), 100 site-years at 40 sites, 2017-2025; onset
+          = 5th percentile of the year's flowering photos within 50 km. See VALIDATION.md and
+          examples/label_flowers.
+        confidence: calibrated
+        region: >-
+          Eastern North America, sites 35.1-45.5 N (AR, CT, DC, IL, IN, KY, MA, MD, ME, MI, MN,
+          MO, NC, NY, OH, ON, PA, QC, TN, VA, WI); not the West
+        weather: Daymet V4 R1
+        skill: >-
+          leave-one-year-out RMSE 4.3 d and leave-one-region-out 4.5 d vs
+          6.0 d for each site's own mean date; forecasts made 15 Mar-15 Apr 5.6 d
+        forecast_model_sd_days: 3
+        notes: >-
+          Native to the Appalachians and Ozarks, planted and invasive elsewhere: check local rules before treating it as a weed.
+          First flowers in a local population, counting from 1 March; starts within half a day: 1 February; bases within half a day: 35-47 F.
+          Labels: classifier precision 0.99, recall 0.66; classifier-only onsets 0.4 d late on average (RMSE 2.3 d) against tags-only onsets over 25 site-years, where the tags' own sampling noise is 2.1 d.
+          Confirmed on spring 2026, a year not used in the fit: 21 cities, forecasts made 16 April missed by 4.7 d vs 14.4 d for the usual date, and 76 % of dates fell in the 10-90 % range. Not used in the live forecast.
+
+  false_indigo:
+    common_name: False indigo-bush
+    scientific_name: Amorpha fruticosa
+    invasive_us: true
+    events:
+      - stage: flowering_onset_range
+        threshold: 771
+        units: F
+        base: 44
+        upper: null
+        method: simple
+        start: "02-01"
+        source: >-
+          phenocast range-wide calibration 2026-12-24 from iNaturalist photos labelled in
+          flower: people's "flowers" annotations where present, elsewhere a per-species image
+          classifier (OpenCLIP ViT-B/32 linear probe, each region labelled by a model trained
+          without it; openly licensed photos only), 53 site-years at 15 sites, 2019-2025; onset
+          = 5th percentile of the year's flowering photos within 50 km. See VALIDATION.md and
+          examples/label_flowers.
+        confidence: calibrated
+        region: >-
+          Eastern North America, sites 35.6-45.0 N (CT, DC, IL, MA, MN, MO, NC, NY, OH, PA, VA,
+          VT); not the West
+        weather: Daymet V4 R1
+        skill: >-
+          leave-one-year-out RMSE 3.8 d and leave-one-region-out 3.8 d vs
+          6.2 d for each site's own mean date; forecasts made 15 Mar-15 Apr 5.9 d
+        forecast_model_sd_days: 4
+        notes: >-
+          Native to much of eastern and central North America; weedy or invasive mainly outside that range. Not the West, where two of the three states that strictly regulate it are.
+          First flowers in a local population, counting from 1 February; starts within half a day: 1 January, 1 March; bases within half a day: 35-50 F.
+          Labels: classifier precision 0.95, recall 0.86. Checked by eye by an AI model (Claude) on 6 site-years: first-flowering dates 0.5 d early on average (RMSE 1.2 d).
+          Confirmed on spring 2026, a year not used in the fit: 16 cities, forecasts made 28 April missed by 6.8 d vs 11.7 d for the usual date, and 75 % of dates fell in the 10-90 % range. Not used in the live forecast.
+
+  meadow_hawkweed:
+    common_name: Meadow hawkweed
+    scientific_name: Pilosella caespitosa
+    invasive_us: true
+    events:
+      - stage: flowering_onset_range
+        threshold: 656
+        units: F
+        base: 41
+        upper: null
+        method: simple
+        start: "04-01"
+        source: >-
+          phenocast range-wide calibration 2026-12-24 from iNaturalist photos labelled in
+          flower: people's "flowers" annotations where present, elsewhere a per-species image
+          classifier (OpenCLIP ViT-B/32 linear probe, each region labelled by a model trained
+          without it; openly licensed photos only), 110 site-years at 34 sites, 2019-2025; onset
+          = 5th percentile of the year's flowering photos within 50 km. See VALIDATION.md and
+          examples/label_flowers.
+        confidence: calibrated
+        region: >-
+          Eastern North America, sites 35.6-46.8 N (CT, DC, IL, MA, ME, MI, MN, NC, NH, NY, OH,
+          ON, PA, QC, TN, VA, VT, WI); not the West
+        weather: Daymet V4 R1
+        skill: >-
+          leave-one-year-out RMSE 6.2 d and leave-one-region-out 6.3 d vs
+          7.3 d for each site's own mean date; forecasts made 15 Mar-15 Apr 6.3 d
+        forecast_model_sd_days: 4
+        notes: >-
+          Barely better than the usual date on spring 2026, and in regions left out of the fit no better than a straight line of date on latitude (6.3 d each). Not the West, where all the states that strictly regulate it are.
+          First flowers in a local population, counting from 1 April; starts within half a day: 1 March; bases within half a day: 32-47 F.
+          iNaturalist's name; state weed lists use Hieracium caespitosum. Labels: classifier precision 0.99, recall 0.85. Checked by eye by an AI model (Claude) on 8 site-years: first-flowering dates 0.5 d late on average (RMSE 2.7 d).
+          Passed on spring 2026, a year not used in the fit, but only just: 33 cities, forecasts made 28 April missed by 6.1 d vs 6.3 d for the usual date, and 85 % of dates fell in the 10-90 % range. Not used in the live forecast.
+
+  star_of_bethlehem:
+    common_name: Star-of-Bethlehem
+    scientific_name: Ornithogalum umbellatum
+    invasive_us: true
+    events:
+      - stage: flowering_onset_range
+        threshold: 1045
+        units: F
+        base: 32
+        upper: null
+        method: simple
+        start: "02-01"
+        source: >-
+          phenocast range-wide calibration 2026-12-23 from iNaturalist photos that people
+          annotated as in flower, 127 site-years at 41 sites, 2018-2025; onset = 5th percentile
+          of the year's flowering photos within 50 km. See VALIDATION.md and
+          examples/south_fit.py.
+        confidence: calibrated
+        region: >-
+          Eastern North America, sites 32.8-43.6 N (AR, CT, DC, IL, IN, KY, MA, MD, MI, MO, NC,
+          NY, OH, ON, PA, SC, TN, TX, VA); not the West
+        weather: Daymet V4 R1
+        skill: >-
+          leave-one-year-out RMSE 6.6 d and leave-one-region-out 6.7 d vs
+          7.8 d for each site's own mean date; forecasts made 15 Mar-15 Apr 7.2 d
+        forecast_model_sd_days: 6
+        notes: >-
+          Only 3 site-years lie south of 35 N, where it ran about nine days early: do not use it there.
+          First flowers in a local population, counting from 1 February; no other start within half a day; bases within half a day: 32-35 F.
+          From people's tags only, no classifier.
+          Confirmed on spring 2026, a year not used in the fit: 11 cities, forecasts made 26 March missed by 5.1 d vs 9.3 d for the usual date, and 91 % of dates fell in the 10-90 % range. Not used in the live forecast.
+
+  bouncing_bet:
+    common_name: Bouncing bet
+    scientific_name: Saponaria officinalis
+    invasive_us: true
+    events:
+      - stage: flowering_onset_range
+        threshold: 2579
+        units: F
+        base: 32
+        upper: null
+        method: simple
+        start: "04-01"
+        source: >-
+          phenocast range-wide calibration 2026-12-24 from iNaturalist photos labelled in
+          flower: people's "flowers" annotations where present, elsewhere a per-species image
+          classifier (OpenCLIP ViT-B/32 linear probe, each region labelled by a model trained
+          without it; openly licensed photos only), 294 site-years at 60 sites, 2017-2025; onset
+          = 5th percentile of the year's flowering photos within 50 km. See VALIDATION.md and
+          examples/label_flowers.
+        confidence: calibrated
+        region: >-
+          Eastern North America, sites 35.6-46.4 N (AR, CT, DC, IA, IL, IN, MA, MD, ME, MI, MN,
+          NC, NH, NY, OH, ON, PA, QC, TN, VA, VT, WI); not the West
+        weather: Daymet V4 R1
+        skill: >-
+          leave-one-year-out RMSE 7.2 d and leave-one-region-out 7.5 d vs
+          7.7 d for each site's own mean date; forecasts made 15 Mar-15 Apr 8.2 d
+        forecast_model_sd_days: 7
+        notes: >-
+          A small gain: it beats the usual date by half a day, and in cities with two or more earlier seasons the city's own mean date did better in 2026 (6.1 vs 6.9 d). Not the West, where the only state that strictly regulates it is.
+          First flowers in a local population, counting from 1 April; no other start within half a day; bases within half a day: 32-44 F.
+          Labels: classifier precision 0.99, recall 0.98; classifier-only onsets 1.1 d early on average (RMSE 4.6 d) against tags-only onsets over 26 site-years, where the tags' own sampling noise is 5.7 d.
+          Confirmed on spring 2026, a year not used in the fit: 57 cities, forecasts made 5 June missed by 7.7 d vs 8.7 d for the usual date, and 89 % of dates fell in the 10-90 % range. Not used in the live forecast.
+
+  moth_mullein:
+    common_name: Moth mullein
+    scientific_name: Verbascum blattaria
+    invasive_us: true
+    events:
+      - stage: flowering_onset_range
+        threshold: 1063
+        units: F
+        base: 41
+        upper: null
+        method: simple
+        start: "04-01"
+        source: >-
+          phenocast range-wide calibration 2026-12-24 from iNaturalist photos labelled in
+          flower: people's "flowers" annotations where present, elsewhere a per-species image
+          classifier (OpenCLIP ViT-B/32 linear probe, each region labelled by a model trained
+          without it; openly licensed photos only), 192 site-years at 50 sites, 2017-2025; onset
+          = 5th percentile of the year's flowering photos within 50 km. See VALIDATION.md and
+          examples/label_flowers.
+        confidence: calibrated
+        region: >-
+          Eastern North America, sites 32.8-43.6 N (AR, DC, IL, IN, KS, KY, MA, MD, MI, MO, NC,
+          NY, OH, ON, PA, TN, TX, VA, WV); not the West
+        weather: Daymet V4 R1
+        skill: >-
+          leave-one-year-out RMSE 5.4 d and leave-one-region-out 5.3 d vs
+          7.9 d for each site's own mean date; forecasts made 15 Mar-15 Apr 7.0 d
+        forecast_model_sd_days: 6
+        notes: >-
+          Not the West, where the only state that strictly regulates it is.
+          First flowers in a local population, counting from 1 April; starts within half a day: 1 March; bases within half a day: 32-50 F.
+          Labels: classifier precision 0.99, recall 0.93; classifier-only onsets 1.4 d late on average (RMSE 3.0 d) against tags-only onsets over 14 site-years, where the tags' own sampling noise is 3.3 d.
+          Confirmed on spring 2026, a year not used in the fit: 44 cities, forecasts made 8 May missed by 5.7 d vs 8.4 d for the usual date, and 91 % of dates fell in the 10-90 % range. Not used in the live forecast.
+
+  everlasting_pea:
+    common_name: Everlasting pea
+    scientific_name: Lathyrus latifolius
+    invasive_us: true
+    events:
+      - stage: flowering_onset_range
+        threshold: 1176
+        units: F
+        base: 41
+        upper: null
+        method: simple
+        start: "04-01"
+        source: >-
+          phenocast range-wide calibration 2026-12-24 from iNaturalist photos labelled in
+          flower: people's "flowers" annotations where present, elsewhere a per-species image
+          classifier (OpenCLIP ViT-B/32 linear probe, each region labelled by a model trained
+          without it; openly licensed photos only), 145 site-years at 34 sites, 2018-2025; onset
+          = 5th percentile of the year's flowering photos within 50 km. See VALIDATION.md and
+          examples/label_flowers.
+        confidence: calibrated
+        region: >-
+          Eastern North America, sites 35.1-44.8 N (AR, DC, IL, IN, MA, MI, NC, NY, OH, ON, PA,
+          TN, VA, WV); not the West
+        weather: Daymet V4 R1
+        skill: >-
+          leave-one-year-out RMSE 6.7 d and leave-one-region-out 6.7 d vs
+          7.6 d for each site's own mean date; forecasts made 15 Mar-15 Apr 7.2 d
+        forecast_model_sd_days: 6
+        notes: >-
+          Not the West, where the only state that strictly regulates it is.
+          First flowers in a local population, counting from 1 April; no other start within half a day; bases within half a day: 32-50 F.
+          Labels: classifier precision 0.99 or better, recall 0.98, trained partly on photos labelled by eye by an AI model (Claude). The same reader checked first-flowering dates on 8 site-years: none differed by more than a day.
+          Confirmed on spring 2026, a year not used in the fit: 36 cities, forecasts made 16 May missed by 7.2 d vs 8.4 d for the usual date, and 78 % of dates fell in the 10-90 % range. Not used in the live forecast.
+
   st_johns_wort:
     common_name: Common St. John's wort
     scientific_name: Hypericum perforatum

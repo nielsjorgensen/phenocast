@@ -22,6 +22,7 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
+import adopt_fits as af
 import calibrate_plants as cp
 import phenocast as pc
 import range_fit as rf
@@ -31,12 +32,14 @@ from phenocast.sources import daymet, inaturalist
 
 RUN_DATE = os.environ.get("RUN_DATE", "2026-12-19")  # date stamped on the bundles
 SHARED_WX = cp.OUT / "county_daymet_jan-aug_2001-2024.csv.gz"
-SPECS = {s[0]: s for s in spf.SPECIES + spf.BATCH2 + spf.BATCH3 + spf.BATCH4 + spf.BATCH5 + spf.BATCH6 + spf.BATCH7}
+SPECS = {s[0]: s for s in spf.SPECIES + spf.BATCH2 + spf.BATCH3 + spf.BATCH4 + spf.BATCH5 + spf.BATCH6 + spf.BATCH7} | af.SPECS
 TAG_SUFFIX = os.environ.get("TAG_SUFFIX", "")  # e.g. "-refit": a re-fit gets new registry files, so the old claims stay as history
 # Carried by both bundles of a species; the registry then marks its claims low confidence.
 CAVEATS = {
     "plumeless_thistle": "Barely better than each site's own usual date (9.5 d vs 9.7 d), and on spring 2026 forecasts ran 4.6 d late on average",
     "perennial_sowthistle": "In regions left out of the fit it misses by 9.3 d, slightly worse than a date-by-latitude line (8.5 d)",
+    "meadow_hawkweed": "On spring 2026 barely better than the usual date (6.1 d vs 6.3 d), and in regions left out of the fit no better than a "
+                       "date-by-latitude line (6.3 d each)",
 }
 BY_EYE = ("The photo classifier was trained on photos labelled by eye by an AI model (Claude) as well as people's tags; the same reader "
           "checked its first-flowering dates")
@@ -44,9 +47,20 @@ NOTES = {
     "leafy_spurge_virgata": "Fitted on photos iNaturalist files under Euphorbia virgata, its name for most North American leafy spurge. " + BY_EYE,
     "plumeless_thistle": BY_EYE,
     "cypress_spurge": "First-flowering dates from the classifier were checked by eye by an AI model (Claude)",
+    "everlasting_pea": BY_EYE + ". Confirmed on spring 2026 (36 cities, 7.2 d vs 8.4 d for the usual date)",
+    "false_indigo": "Native to much of eastern and central North America. First-flowering dates from the classifier were checked by eye by an AI model "
+                    "(Claude). Confirmed on spring 2026 (16 cities, 6.8 d vs 11.7 d for the usual date)",
+    "meadow_hawkweed": "iNaturalist files it under Pilosella caespitosa. First-flowering dates from the classifier were checked by eye by an AI model (Claude)",
+    "black_locust": "Native to the Appalachians and Ozarks. Confirmed on spring 2026 (21 cities, 4.7 d vs 14.4 d for the usual date)",
+    "star_of_bethlehem": "Only 3 site-years lie south of 35 N, where it ran about nine days early. Confirmed on spring 2026 (11 cities, 5.1 d vs 9.3 d "
+                         "for the usual date)",
+    "bouncing_bet": "A small gain over the usual date. Confirmed on spring 2026 (57 cities, 7.7 d vs 8.7 d for the usual date)",
+    "moth_mullein": "Confirmed on spring 2026 (44 cities, 5.7 d vs 8.4 d for the usual date)",
 }
-REGISTRY_NAMES = {"leafy_spurge_virgata": "Euphorbia esula"}  # the name in the registry and on state lists, where iNaturalist's differs
+REGISTRY_NAMES = {"leafy_spurge_virgata": "Euphorbia esula", "meadow_hawkweed": "Hieracium caespitosum"}  # the name in the registry and on state lists, where iNaturalist's differs
 CHECKS = Path(__file__).parent / "data"  # labels by eye: eye_check/<key>.csv and <key>_hand_labels.csv
+NETWORKS = {"base": "range-wide sites", "dense": "dense network: range-wide sites plus smaller cities",
+            "south": "dense network plus southern cities"}
 LABELS = False  # set by --labels: fits from photos labelled by examples/label_flowers
 
 
@@ -104,9 +118,13 @@ def threshold_bundle(key: str, summary: pd.Series, e=None, tag: str | None = Non
         for label, f in files:
             inputs.append({"kind": "derived", "label": label, "file": str(f.resolve()), "sha256": sha256(f),
                            "note": "built by examples/label_flowers from iNaturalist observations and photos"})
+    elif key in af.FROM_TAGS:  # one table of tagged photos for all sites, not a request per site
+        f = af.sf.OUT / "tags" / f"{af.SOUTH[key]}.csv"
+        inputs.append({"kind": "derived", "label": f"photos people annotated as in flower ({common})", "file": str(f.resolve()), "sha256": sha256(f),
+                       "note": "people's annotations from the iNaturalist API, fetched by examples/south_fit.py; no classifier"})
     for site, g in on.groupby("site"):
         lat, lon = g.lat.iloc[0], g.lon.iloc[0]
-        if LABELS:
+        if LABELS or key in af.FROM_TAGS:
             ds = rf.daymet_near(lat, lon)
             inputs.append({"kind": "daymet", "label": site, "file": str(Path(ds.attrs["cache_file"]).resolve()),
                            "sha256": sha256(ds.attrs["cache_file"]), "url": ds.attrs["request_url"],
@@ -154,8 +172,7 @@ def threshold_bundle(key: str, summary: pd.Series, e=None, tag: str | None = Non
                       f"5th percentile of the year's iNaturalist photos annotated '{spf.SETTINGS[key]['annotation']}' "
                       f"(research + needs-ID) within 50 km, up to {window}; sites need >= 10 photos a year; an onset in "
                       f"the first week of January is treated as censored and dropped"),
-            "sites": f"{len(spf.sites(spf.SETTINGS[key]['network']))} eastern sites "
-                     f"({'dense network: range-wide sites plus smaller cities' if spf.SETTINGS[key]['network'] == 'dense' else 'range-wide sites'})",
+            "sites": f"{len(spf.sites(spf.SETTINGS[key]['network']))} eastern sites ({NETWORKS[spf.SETTINGS[key]['network']]})",
             "threshold": "mean cumulative degree-days on the observed onset dates",
             "scoring": "leave-one-year-out and leave-one-region-out; baseline = the same site's mean onset day in its other years",
             "start_and_base": "chosen from a scan of starts (1 Jan, 1 Feb, 1 Mar, 1 Apr) and bases (32-50 F); examples/species_fit.py",

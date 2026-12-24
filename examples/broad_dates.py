@@ -44,11 +44,14 @@ CAVEATS = {
                     "date on latitude misses by 10.1 d, so the advantage over latitude seen on the 25 site-years fitted here does not hold up",
 }
 # Fits from labelled photos (species_fit.py --labels) rather than tags alone: the folder under output/label_flowers.
-LABELLED = {"musk_thistle": "scale", "flowering_rush": "batch4", "vipers_bugloss": "batch6", "hoary_alyssum": "batch6"}
+LABELLED = {"musk_thistle": "scale", "flowering_rush": "batch4", "vipers_bugloss": "batch6", "hoary_alyssum": "batch6", "water_forgetmenot": "batch7"}
 NOTES = {
     "flowering_rush": "The photo classifier was trained on 381 photos labelled by eye by an AI model (Claude) and 228 tagged by people",
     "vipers_bugloss": "Not offered as a forecast by choice: on unseen years it only ties with each site's usual date (7.13 d vs 7.17 d). The photo "
                       "classifier was trained on 397 photos labelled by eye by an AI model (Claude) and 555 tagged by people",
+    "water_forgetmenot": "The photo classifier was trained on 200 photos labelled by eye by an AI model (Claude) as well as people's tags; the same reader "
+                         "checked its first-flowering dates",
+    "ground_ivy": "From people's tags only, no classifier",
 }
 
 

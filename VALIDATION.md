@@ -1329,6 +1329,10 @@ The labels were assigned by Claude, not by a botanist (`examples/data/eye_check/
 - **Brown knapweed's date check says little.** People tagged nearly all the photos that count, so the allowance is zero and any difference fails. It is counted as a fail, and the species is rejected on its fit in any case.
 - **Water forget-me-not** misses the 10-day limit for a forecast by less than a day.
 - **None of these reach the Deep South.** No species here has a site-year south of 35° N.
+- **What was added.** Black locust, false indigo-bush, meadow hawkweed, star-of-Bethlehem, bouncing bet, moth mullein and everlasting pea are in the catalogue, each with its limits. None is in the live forecast, which needs strict
+  rules in at least 9 states; these have one to three. Water forget-me-not and ground ivy get typical dates only (`examples/broad_dates.py`).
+- **Where the rules are.** These models cover the East. The states that strictly regulate meadow hawkweed, bouncing bet, moth mullein and everlasting pea are all in the West, as are two of the three for false indigo-bush.
+- **Two are native to part of the East:** black locust to the Appalachians and Ozarks, false indigo-bush to much of the eastern and central states.
 
 ## Caveats
 
