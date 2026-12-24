@@ -31,7 +31,7 @@ from phenocast.sources import daymet, inaturalist
 
 RUN_DATE = os.environ.get("RUN_DATE", "2026-12-19")  # date stamped on the bundles
 SHARED_WX = cp.OUT / "county_daymet_jan-aug_2001-2024.csv.gz"
-SPECS = {s[0]: s for s in spf.SPECIES + spf.BATCH2 + spf.BATCH3 + spf.BATCH4 + spf.BATCH5 + spf.BATCH6}
+SPECS = {s[0]: s for s in spf.SPECIES + spf.BATCH2 + spf.BATCH3 + spf.BATCH4 + spf.BATCH5 + spf.BATCH6 + spf.BATCH7}
 TAG_SUFFIX = os.environ.get("TAG_SUFFIX", "")  # e.g. "-refit": a re-fit gets new registry files, so the old claims stay as history
 # Carried by both bundles of a species; the registry then marks its claims low confidence.
 CAVEATS = {

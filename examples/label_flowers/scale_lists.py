@@ -21,7 +21,7 @@ YEARS = range(2017, 2026)
 KEYS = ["callery_pear", "tatarian_honeysuckle", "japanese_barberry", "oriental_bittersweet", "leafy_spurge",
         "tree_of_heaven", "musk_thistle", "common_teasel", "wild_chervil", "morrows_honeysuckle", "orange_hawkweed",
         "norway_maple", "glossy_buckthorn", "yellow_flag_iris", "wild_parsnip", "japanese_knotweed", "bells_honeysuckle"]
-SPEC = {s[0]: s for s in spf.SPECIES + spf.BATCH2 + spf.BATCH4 + spf.BATCH5 + spf.BATCH6}
+SPEC = {s[0]: s for s in spf.SPECIES + spf.BATCH2 + spf.BATCH4 + spf.BATCH5 + spf.BATCH6 + spf.BATCH7}
 SPEC["bells_honeysuckle"] = ("bells_honeysuckle", "Bell's honeysuckle", "Lonicera x bella", 170851, None, "07-15")
 FIELDS = ["id", "observed_on", "lat", "lng", "site", "region", "photo", "tagged", "flowering", "values"]
 

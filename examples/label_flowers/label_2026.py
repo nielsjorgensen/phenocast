@@ -65,7 +65,7 @@ def check(key):
     import species_fit as spf
     from phenocast.validate import observed_onsets
 
-    wend = {s[0]: s[5] for s in spf.SPECIES + spf.BATCH2 + spf.BATCH4 + spf.BATCH5 + spf.BATCH6}[key]
+    wend = {s[0]: s[5] for s in spf.SPECIES + spf.BATCH2 + spf.BATCH4 + spf.BATCH5 + spf.BATCH6 + spf.BATCH7}[key]
     d = pd.read_csv(os.path.join(WORK, f"{key}_2026_labelled.csv"), parse_dates=["observed_on"])
 
     def onset(days, least):

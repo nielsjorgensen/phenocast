@@ -170,7 +170,25 @@ BATCH6 = [
     ("giant_hogweed", "Giant hogweed", "Heracleum mantegazzianum", 130228, None, "08-31"),
     ("hoary_alyssum", "Hoary alyssum", "Berteroa incana", 75762, None, "10-15"),
 ]
-for k, *_ in BATCH4 + BATCH5 + BATCH6:
+# Batch 7 (2026-12-23): untried species under strict rules in at least three states with 300 or more flowering-tagged photos in the East.
+# Coatbuttons, water hyacinth and alligatorweed also qualify but flower most of the year, so a first date means little.
+BATCH7 = [
+    ("puncturevine", "Puncturevine", "Tribulus terrestris", 64238, None, "10-31"),
+    ("chinese_wisteria", "Chinese wisteria", "Wisteria sinensis", 127306, None, "06-30"),
+    ("goutweed", "Goutweed", "Aegopodium podagraria", 51741, None, "08-31"),
+    ("reed_canarygrass", "Reed canary grass", "Phalaris arundinacea", 63337, None, "08-31"),
+    ("black_locust", "Black locust", "Robinia pseudoacacia", 56088, None, "07-15"),
+    ("horseweed", "Horseweed", "Erigeron canadensis", 76907, None, "10-31"),
+    ("water_forgetmenot", "Water forget-me-not", "Myosotis scorpioides", 49130, None, "09-30"),
+    ("meadow_hawkweed", "Meadow hawkweed", "Pilosella caespitosa", 711086, None, "08-31"),
+    ("false_indigo", "False indigo-bush", "Amorpha fruticosa", 57356, None, "07-31"),
+    ("chinese_tallow", "Chinese tallow", "Triadica sebifera", 79388, None, "07-31"),
+    ("moneywort", "Moneywort", "Lysimachia nummularia", 51809, None, "08-31"),
+    ("brown_knapweed", "Brown knapweed", "Centaurea jacea", 55713, None, "10-15"),
+    ("floating_primrose", "Floating primrose-willow", "Ludwigia peploides", 60220, None, "10-15"),
+    ("european_privet", "European privet", "Ligustrum vulgare", 119805, None, "07-31"),
+]
+for k, *_ in BATCH4 + BATCH5 + BATCH6 + BATCH7:
     SETTINGS[k] = dict(DEFAULT, network="dense")
 LABELS_DIR = Path(os.environ.get("LABEL_DIR", cp.OUT / "label_flowers" / "scale")) / "labelled"
 # drop early strays: records more than this many days ahead of the rest (as in west_fit.py)
@@ -306,7 +324,7 @@ def fit_species(spec) -> dict:
 
 def main(keys, labels=False):
     OUT.mkdir(parents=True, exist_ok=True)
-    todo = [s for s in SPECIES + BATCH2 + BATCH3 + BATCH4 + BATCH5 + BATCH6 if not keys or s[0] in keys]
+    todo = [s for s in SPECIES + BATCH2 + BATCH3 + BATCH4 + BATCH5 + BATCH6 + BATCH7 if not keys or s[0] in keys]
     if labels:
         todo = [s for s in todo if (LABELS_DIR / f"{s[0]}.csv").exists()]
         for s in todo:

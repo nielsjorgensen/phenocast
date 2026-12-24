@@ -1168,7 +1168,29 @@ No species has a fitting site south of Chattanooga. `examples/south_check.py` co
 
 The other 27 species have no southern site-year at all, so they get no dates there. Weather models run late in the South (positive errors), so even the two
 that pass tend to give dates about five days late. The first run let a pooled group pass on a single site-year, against the marks; this was corrected before any
-estimate was committed. A southern site network and southern species are the next step.
+estimate was committed. Southern sites and species follow in the next section.
+
+## Species chosen for the South (2026-12-23)
+
+Earlier species were chosen by how many states strictly regulate them, which passes over the South: Georgia, Louisiana and Arkansas only regulate weed
+seed. `examples/south_fit.py` starts from plants on record in many southern counties. It adds the southern cities to the dense network as two new
+regions and uses people's flowering tags only, with the usual first-flowering and acceptance rules.
+
+| Species | Site-years (south of 35° N) | Latitudes | Model | Years left out (d) | Regions left out (d) | Site's usual date (d) | Outcome |
+|---|---|---|---|---|---|---|---|
+| Chinese privet | 106 (62) | 29.8-38.9 | 2032 °F-days, base 32 °F, from 1 Feb | 4.9 | 4.7 | 7.5 | accepted |
+| Star-of-Bethlehem | 127 (3) | 32.8-43.7 | 1045 °F-days, base 32 °F, from 1 Feb | 6.6 | 6.7 | 7.8 | accepted |
+| Sweet autumn clematis | 25 (2) | 32.8-42.4 | 5168 °F-days, base 32 °F, from 1 Apr | 12.2 | 11.5 | 11.8 | meets the typical-dates rule only |
+| Princess tree, Chinese tallow, spreading hedge parsley, nandina, chinaberry | 13, 10, 3, 2, 0 | | | | | | too few tags |
+
+- **One record left out by hand.** Chinese privet first failed (8.5 d against 7.5 d), almost entirely through one 71-day miss. All nine first photos lying more than 21 days
+  ahead of the next, in three species, were then listed and the four with open licences checked; viewing them was prompted by the failure. One was wrong: a record dated 2 March
+  that joins a leafy winter branch with a flowering photo from another season. The other three stayed in.
+- **Spring 2026, unseen by the fits, star-of-Bethlehem:** 11 cities; the forecast made on 26 March missed by 5.1 days against 9.3 for the usual date, and 91 % of dates fell in the
+  range. All marks pass. Where a city has two or more earlier seasons (8 cities), its own mean date did slightly better (5.1 against 5.8 days).
+- **Spring 2026, Chinese privet: undecided.** Only two cities have ten tagged photos, against ten needed. The forecast beat the usual date in both (9.8 against 18.0 days) but
+  ran 9 days late. Photos are not short, tags are: about 3,700 from March to June 2026, 139 of them tagged as flowering.
+- **Limits:** both chosen bases sit at the bottom of the scan (32 °F). Star-of-Bethlehem has only three site-years south of 35° N, where it ran about nine days early.
 
 ## Caveats
 

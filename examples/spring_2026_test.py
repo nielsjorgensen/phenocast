@@ -46,7 +46,7 @@ LABELLED = {k: cp.OUT / "label_flowers" / folder / f"{k}_2026_labelled.csv" for 
             {"musk_thistle": "batch4", "leafy_spurge_virgata": "hand2026", "plumeless_thistle": "hand2026"}.items()}
 MIN_CITIES, MIN_COVERAGE, FORECAST_DAYS = 10, 0.70, 15
 WEATHER = {"2025": ("2025-03-01", "2025-06-30"), "2026": ("2026-01-01", "2026-07-15")}
-SPECS = {s[0]: s for s in spf.SPECIES + spf.BATCH2 + spf.BATCH3 + spf.BATCH4 + spf.BATCH5 + spf.BATCH6}
+SPECS = {s[0]: s for s in spf.SPECIES + spf.BATCH2 + spf.BATCH3 + spf.BATCH4 + spf.BATCH5 + spf.BATCH6 + spf.BATCH7}
 
 
 def labelled_counts(key: str, city: str, lat: float, lon: float) -> pd.Series:
@@ -92,12 +92,14 @@ def weather(cities: pd.DataFrame) -> dict[tuple[str, str], pd.DataFrame]:
     return out
 
 
-def run(key: str) -> pd.DataFrame:
+def run(key: str, given: dict | None = None) -> pd.DataFrame:
+    """``given`` (south_fit.py): the fit, its onsets, every season's onsets, forecast dates and name, for a species not fitted by species_fit.py."""
     name, summary = (f"{key}_labelled", "species_fit_labelled_summary.csv") if key in LABELLED else (key, "species_fit_summary.csv")
-    fit = pd.read_csv(cp.OUT / summary).set_index("key").loc[name]
-    fitted = pd.read_csv(spf.OUT / f"{name}_onsets.csv")
+    fit = given["fit"] if given else pd.read_csv(cp.OUT / summary).set_index("key").loc[name]
+    fitted = given["fitted"] if given else pd.read_csv(spf.OUT / f"{name}_onsets.csv")
+    dates = given["dates"] if given else AS_OF[key]
     base, threshold, start, sd = float(fit.base_F), float(fit.threshold), fit.start, float(fit.model_sd_days)
-    every = onsets(key)
+    every = given["every"] if given else onsets(key)
     now = every[every.season == 2026].reset_index(drop=True)
     wx = weather(now)
 
@@ -116,7 +118,7 @@ def run(key: str) -> pd.DataFrame:
                "inside": fitted.lat.min() - 0.05 <= c.lat <= fitted.lat.max() + 0.05,
                "usual": (usual - c.onset).days,
                "own_mean": round(seen.mean()) - c.onset.day_of_year if len(seen) >= 2 else np.nan}
-        for i, as_of in enumerate(AS_OF[key]):
+        for i, as_of in enumerate(dates):
             cutoff = pd.Timestamp(f"2026-{as_of}") + pd.Timedelta(days=FORECAST_DAYS)
             p = pc.project_event(this_year[this_year.index <= cutoff], history[history.index.year <= 2024], threshold, start,
                                  season=2026).with_model_error(sd)
@@ -131,10 +133,10 @@ def run(key: str) -> pd.DataFrame:
     s = d[d.inside]
     e = {k: rf.rmse(s[k].dropna()) for k in ("err0", "err1", "usual", "full_weather")}
     marks = {"cities": len(s) >= MIN_CITIES, "beats usual date": e["err0"] < e["usual"], "range": s.in0.mean() >= MIN_COVERAGE}
-    print(f"\n{SPECS[key][1]}: {threshold:g} F-days, base {base:g} F from {start}, model error ±{sd:g} d; "
+    print(f"\n{given["name"] if given else SPECS[key][1]}: {threshold:g} F-days, base {base:g} F from {start}, model error ±{sd:g} d; "
           f"{len(s)} cities inside {fitted.lat.min():.1f}-{fitted.lat.max():.1f} N ({len(d) - len(s)} outside)")
-    print(f"  forecast {AS_OF[key][0]}: RMSE {e['err0']:.1f} d, bias {s.err0.mean():+.1f}, in range {s.in0.mean():.0%}")
-    print(f"  forecast {AS_OF[key][1]}: RMSE {e['err1']:.1f} d, bias {s.err1.mean():+.1f}, in range {s.in1.mean():.0%}")
+    print(f"  forecast {dates[0]}: RMSE {e['err0']:.1f} d, bias {s.err0.mean():+.1f}, in range {s.in0.mean():.0%}")
+    print(f"  forecast {dates[1]}: RMSE {e['err1']:.1f} d, bias {s.err1.mean():+.1f}, in range {s.in1.mean():.0%}")
     print(f"  usual date: RMSE {e['usual']:.1f} d, bias {s.usual.mean():+.1f};  2026 weather in full: RMSE {e['full_weather']:.1f} d")
     own = s.dropna(subset=["own_mean"])
     if len(own):
