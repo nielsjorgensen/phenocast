@@ -201,7 +201,7 @@ LABELS_DIR = Path(os.environ.get("LABEL_DIR", cp.OUT / "label_flowers" / "scale"
 # drop early strays: records more than this many days ahead of the rest (as in west_fit.py)
 STRAY_GAP_DAYS = 21
 # classified photos left out after viewing every isolated first photo (rule 3 of docs/SOUTH_PROTOCOL.md; reasons in VALIDATION.md)
-EXCLUDE: set[int] = set()
+EXCLUDE: set[int] = {42898726, 76728283, 204449577, 146903538}
 for k in ("norway_maple_leafout", "common_buckthorn_leafout"):
     SETTINGS[k].update(annotation="breaking_leaf_buds", stage="leafout_onset_range", npn_phenophase="Breaking leaf buds")
 OUT = cp.OUT / "species_fit"

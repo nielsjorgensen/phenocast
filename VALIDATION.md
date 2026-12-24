@@ -1225,7 +1225,7 @@ date, place or score (`label_flowers/hand_sample.py`). The labels were assigned 
   open flowers, so this does not test the labels for plants without flowers. Three knapweed photos that people tagged as not in flower were too unclear to call by eye, and were left out.
 - **Brown knapweed took three draws** (200, 200 and 100) to reach the 40 photos without flowers that the rule asks for. Every photo in each draw was labelled and kept, and the rule was not changed.
 - **Knapweed heads just showing colour** were left out as unclear.
-- Neither classifier has been trained yet, so nothing is known about their accuracy or about the dates.
+- **Results** for both are in the section on ten northern species below.
 
 ### Southern species on classified photos (2026-12-24): three more confirmed, none of them southern in practice
 
@@ -1265,6 +1265,70 @@ wintercreeper, Japanese privet, corn gromwell, cogongrass, rattlebush, shrub les
 - **Wrong plants among early photos.** Eleven of the 23 look like another plant, by Claude's reading: wild pink, moss phlox, dame's rocket, thrift, corn salad. Six of the eleven are research grade on iNaturalist. The published rule does not
   cover this, so they stay in. Without them the fits improve slightly (bouncing bet 6.6 against 7.2 days, hedge parsley 7.2 against 7.9, everlasting pea unchanged) and no verdict changes.
 - **Luck.** Seven southern species have now been tested on 2026 and four passed. One season is a single draw; 2027 will be the next.
+
+### Ten northern species on classified photos (2026-12-24): three confirmed on spring 2026, one of them only just
+
+The rules ([docs/SOUTH_PROTOCOL.md](docs/SOUTH_PROTOCOL.md), last section) were published before any classifier was trained or model fitted for these species, and the 2026 photos were listed only after the fits were final.
+The species were chosen because at least three states strictly regulate them. About 54,000 openly licensed photos were classified for the fits, and about 8,000 more for spring 2026.
+
+| Species | Site-years | Years left out (d) | Regions left out (d) | Site's usual date (d) | Dates agree with people's? | Spring 2026: cities, forecast v usual date, share in range | Outcome |
+|---|---|---|---|---|---|---|---|
+| Black locust | 100 | 4.3 | 4.5 | 6.0 | yes | 21, 4.7 v 14.4 d, 76 % | **confirmed** |
+| False indigo-bush | 53 | 3.8 | 3.8 | 6.2 | yes, by eye | 16, 6.8 v 11.7 d, 75 % | **confirmed** |
+| Meadow hawkweed | 110 | 6.2 | 6.3 | 7.3 | yes, by eye | 33, 6.1 v 6.3 d, 85 % | **confirmed**, barely better than the usual date |
+| Goutweed | 43 | 4.5 | 4.9 | 5.7 | yes, by eye | 15, 8.4 v 9.2 d, 60 % | fails 2026: range |
+| Chinese wisteria | 38 | 6.4 | 6.2 | 8.2 | yes | 8, 7.2 v 12.5 d, 38 % | fails 2026: too few cities, and range |
+| Moneywort | 53 | 5.1 | 5.1 | 8.5 | no, by eye (one stray photo; see below) | not tested | held back |
+| Water forget-me-not | 160 | 10.6 | 10.7 | 12.1 | yes, by eye | not tested | typical dates only |
+| Brown knapweed | 76 | 14.6 | 15.3 | 13.9 | no | not tested | rejected |
+| Floating primrose-willow | 25 | 16.7 | 16.6 | 18.0 | too few to compare | not tested | rejected |
+| European privet | 8 | | | | too few to compare | not tested | too few photos |
+
+Four more were set aside before fitting: puncturevine (53 openly licensed photos near the sites), horseweed, reed canary grass and Chinese tallow.
+
+**Classifiers**, scored in regions they were not trained on:
+
+| Species | Precision / recall |
+|---|---|
+| Black locust | 0.989 / 0.66 |
+| Moneywort | 0.985 / 0.88 |
+| Goutweed | 0.986 / 0.63 |
+| Meadow hawkweed | 0.986 / 0.85 |
+| False indigo-bush | 0.952 / 0.86 |
+| Floating primrose-willow | 0.988 / 0.76 |
+| Chinese wisteria | 0.986 / 0.95 |
+| European privet | 0.958 / 0.69 |
+| Water forget-me-not (labels by eye) | 0.999 / 0.94 |
+| Brown knapweed (labels by eye) | 0.999 / 0.99 |
+
+**First-flowering dates read by eye.** For five species with fewer than five site-years to compare, eight site-years each were drawn at random and all 1,416 photos labelled from sheets without date, place or score.
+The labels were assigned by Claude, not by a botanist (`examples/data/eye_check/`). Marks: six or more site-years, mean error within 3 days, RMSE within 5 days.
+
+| Species | Site-years with both dates | Mean error (d) | RMSE (d) | Result |
+|---|---|---|---|---|
+| Goutweed | 7 | +0.4 | 0.8 | pass |
+| Meadow hawkweed | 8 | +0.5 | 2.7 | pass |
+| False indigo-bush | 6 | −0.5 | 1.2 | pass |
+| Water forget-me-not | 8 | −0.9 | 2.9 | pass |
+| Moneywort | 6 | −6.0 | 15.5 | **fail** |
+
+- **Spring 2026 ran early for three of the five.** Usual dates came out 10 to 12 days late on average for black locust, false indigo-bush and Chinese wisteria. The forecasts made four weeks ahead followed the season for the first two
+  (average miss under 2 days either way) and were 6 days late for wisteria.
+- **Meadow hawkweed's gain is small.** It beats the usual date by 0.2 days, which passes the mark but is close to a tie. Against each city's own mean date, in the 24 cities with two or more earlier seasons, it does better (4.0 against 4.8 days).
+- **Black locust and false indigo-bush** also beat the city's own mean date clearly: 3.0 against 9.9 days in 14 cities, and 4.6 against 9.2 in 12.
+- **Goutweed and Chinese wisteria** beat the usual date, but their stated ranges (±3 and ±4 days of model error) are too narrow. Goutweed only ties with the city's own mean date (5.7 days each, 9 cities). Neither is adjusted or
+  tested again on 2026; a wider range has to wait for spring 2027.
+- **2026 labels.** On the 2026 photos that people had tagged, the classifiers' flowering calls were right 99 to 100 % of the time, except false indigo-bush at 94 %, just under the 95 % it was held to.
+- **Moneywort fails on a single photo**, a golden-leaved plant without flowers dated 2 May 2021 in Ottawa, five weeks before the first real flowers. The model never used that date: the automatic stray rule had already dropped
+  it. The check looks at one season at a time, and that rule compares seasons, so it could not act there. Without the photo the check gives +0.3 d and 0.6 d, a clear pass. This was only understood after the score was seen, so the
+  verdict stands as the rule was written and moneywort was not tested on 2026.
+- **Early strays.** Six isolated first photos, all openly licensed, were viewed before looking at any model error. Four show no flowers and were left out: 42898726 (goutweed, Pittsburgh), 76728283 and 204449577 (moneywort,
+  Ottawa and Chicago) and 146903538 (false indigo-bush, New York). No fit changed, because the automatic rule had already dropped all four.
+- **Two strays stay in, because the rule does not cover them.** 154742915 (meadow hawkweed, Asheville, 10 April 2023) is in flower but looks like another plant. 262665768 (Chinese wisteria, Raleigh, 19 February 2025) has open
+  flowers, which looks early but is not proof of a wrong date. They set one onset each: 30 days and 3 days earlier than without them.
+- **Brown knapweed's date check says little.** People tagged nearly all the photos that count, so the allowance is zero and any difference fails. It is counted as a fail, and the species is rejected on its fit in any case.
+- **Water forget-me-not** misses the 10-day limit for a forecast by less than a day.
+- **None of these reach the Deep South.** No species here has a site-year south of 35° N.
 
 ## Caveats
 

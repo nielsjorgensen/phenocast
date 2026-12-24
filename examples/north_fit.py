@@ -80,7 +80,7 @@ def lists_2026(key: str):
         for site, (lat, lon, region) in spf.sites("dense").items() if r else ():
             if spf._km(r["lat"], r["lng"], lat, lon) <= rf.RADIUS_KM:
                 out.append({**r, "site": site, "region": region})
-    save(out, spf.LABELS_DIR.parent / "lists" / f"{key}_2026.csv")
+    save(out, str(spf.LABELS_DIR.parent / "lists" / f"{key}_2026.csv"))
     print(f"{key}: {len({r['id'] for r in out})} photos in 2026, {len({r['id'] for r in out if 'inaturalist-open-data' in r['photo']})} openly licensed", flush=True)
 
 

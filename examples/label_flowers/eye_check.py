@@ -8,6 +8,8 @@
 #          examples/data/eye_check/<key>.csv (id, stage: F = open flower, N = none, X = can't tell, left out)
 #          eye_check.py sample <key> <new folder> <n> <first folder>     draws more, if too few could be scored
 #          eye_check.py score <key> <folder> [more folders]
+# Each site-year is scored on its own season, so the stray rule, which compares seasons, never acts here: a stray that the
+# fit drops still counts as an error (moneywort, 2026-12-24, in VALIDATION.md).
 # "sample" needs Pillow (the labelling environment). LABEL_DIR names the folder with this species' labelled/ and lists/, as for the other scripts here.
 import os, sys, time, urllib.request
 from pathlib import Path
