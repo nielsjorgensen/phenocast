@@ -216,6 +216,8 @@ def fit(key: str, common: str, d0: pd.DataFrame) -> dict:
             "geography": round(geography_rule(d0), 2) if row["regions"] > 1 else np.nan, "eastern": round(eastern(d0, key), 2)}
     ok = (len(d0) >= spf.MIN_SITE_YEARS and row["seasons"] >= spf.MIN_SEASONS and row["loyo"] < row["calendar"]
           and (row["loro"] if row["regions"] > 1 else row["loso"]) <= row["loyo"] + spf.LORO_SLACK)
+    # typical dates (docs/WEST_TEXAS_PROTOCOL.md): enough data, and new regions served no worse than by latitude and elevation
+    row["typical_dates"] = bool(len(d0) >= 20 and row["seasons"] >= 5 and row["regions"] > 1 and row["loro"] <= 15 and row["loro"] <= row["geography"] + 0.5)
     # species_fit.py's results were also held back by hand at about 10 days or more; here it is a rule
     return row | {"verdict": "rejected" if not ok else "accepted" if row["loyo"] < MAX_LOYO else "too imprecise"}
 

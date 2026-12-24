@@ -20,6 +20,8 @@ WORK = os.environ["LABEL_DIR"]
 KEYS = ["canada_thistle", "st_johns_wort", "dalmatian_toadflax", "yellow_star_thistle", "spotted_knapweed", "scotch_broom"]
 if os.environ.get("WEST_SET") == "2":  # docs/WEST_TEXAS_PROTOCOL.md
     KEYS = [k for k, *_ in SPECIES]
+# too few "not in flower" tags to train on: labels by eye (hand_sample.py) are added, precision is taken at the random photos' flowering rate (hand_label.py)
+BY_EYE = {"purple_loosestrife", "butter_and_eggs", "orange_hawkweed"} if os.environ.get("WEST_SET") == "2" else set()
 TAXON = {k: t for k, _, _, t in SPECIES}
 OPEN = "cc0,cc-by,cc-by-nc,cc-by-sa,cc-by-nd,cc-by-nc-sa,cc-by-nc-nd"
 
@@ -71,7 +73,14 @@ def label():
         d = d[d.id.isin(emb)].reset_index(drop=True)
         d["region"] = [region(a, b) for a, b in zip(d.lat, d.lng)]
         X = np.stack([emb[i] for i in d.id])
-        tag, y = (d.tagged == 1).to_numpy(), d.flowering.to_numpy()
+        tag, y = (d.tagged == 1).to_numpy(), d.flowering.to_numpy().copy()
+        rnd, scored = None, slice(None)
+        if key in BY_EYE:
+            hand = pd.read_csv(os.path.join(HERE, "..", "data", f"{key}_hand_labels.csv")).set_index("id")
+            stage = d.id.map(hand.stage)
+            tag, y = stage.isin(["F", "N"]).to_numpy(), (stage == "F").to_numpy().astype(int)
+            batch = d.id.map(hand.batch).to_numpy()[tag]
+            rnd, scored = batch == "random", batch != "chosen"  # photos picked by a model's score train it but do not score it
         row = {"key": key, "photos": len(d), "tagged": int(tag.sum()), "tagged_flowering": int(y[tag].sum())}
         if y[tag].sum() < 40 or (1 - y[tag]).sum() < 40:
             out.append(row | {"verdict": "too few tagged photos to train"}); print(out[-1]); continue
@@ -91,19 +100,26 @@ def label():
                         p[test] = fit(X[tr], y[tr]).predict_proba(X[test])[:, 1]
             else:
                 p[here] = fit(X[train], y[train]).predict_proba(X[here])[:, 1]
+
+        def precise(k):
+            if rnd is None:
+                return precision_score(y[tag], k)
+            prev, tpr, fpr = y[tag][rnd].mean(), k[scored & (y[tag] == 1)].mean(), k[scored & (y[tag] == 0)].mean()
+            return tpr * prev / (tpr * prev + fpr * (1 - prev))
+
         t = target = None
         for goal in (0.985, 0.95):  # the eastern rule: lowest cutoff reaching the precision with recall >= 0.6
             for c in np.arange(0.5, 0.96, 0.01):
                 k = p[tag] >= c
-                if t is None and k.sum() and precision_score(y[tag], k) >= goal and recall_score(y[tag], k) >= 0.6:
+                if t is None and k.sum() and precise(k) >= goal and recall_score(y[tag][scored], k[scored]) >= 0.6:
                     t, target = round(float(c), 2), goal
-        row |= {"auc": round(roc_auc_score(y[tag], p[tag]), 3), "cutoff": t, "precision_target": target, "held_out_by_cell": ",".join(fallback)}
+        row |= {"auc": round(roc_auc_score(y[tag][scored], p[tag][scored]), 3), "cutoff": t, "precision_target": target, "held_out_by_cell": ",".join(fallback)}
         if t is None:
             out.append(row | {"verdict": "classifier not precise enough"}); print(out[-1]); continue
         d["p_flower"], d["model_label"] = p.round(3), (p >= t).astype(int)
-        d["label"] = np.where(tag, y, d.model_label)
+        d["label"] = np.where(d.tagged == 1, d.flowering, d.model_label)
         d.drop(columns=["photo", "site"]).to_csv(os.path.join(WORK, "labelled", f"{key}.csv"), index=False)
-        out.append(row | {"precision": round(precision_score(y[tag], p[tag] >= t), 3), "recall": round(recall_score(y[tag], p[tag] >= t), 3),
+        out.append(row | {"precision": round(precise(p[tag] >= t), 3), "recall": round(recall_score(y[tag][scored], p[tag][scored] >= t), 3),
                           "flowering_labelled": int(d.label.sum()), "verdict": "labelled"})
         print(out[-1], flush=True)
     pd.DataFrame(out).to_csv(os.path.join(WORK, "classifier_summary.csv"), index=False)

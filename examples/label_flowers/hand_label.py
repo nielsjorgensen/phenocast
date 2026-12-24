@@ -3,6 +3,7 @@
 # same rules, fixed before looking at results: cutoff = lowest giving out-of-region precision >= 0.985 with
 # recall >= 0.6; if none, the lowest giving >= 0.95; otherwise the species is not labelled. With a "batch" column,
 # precision is estimated at the "random" batch's flowering rate, so flowering photos added on purpose do not inflate it.
+# A "chosen" batch (photos picked by a model's score) is used for training only: precision and recall come from the random photos.
 #   usage: hand_label.py <key> <hand_labels.csv> <stages counted as flowering, e.g. F> [train]
 #   with "train", labelled photos outside the sites (train/<key>.csv) are used too, each in its nearest site's region
 #   hand labels: id, observed_on, stage (X = can't tell, left out)
@@ -60,11 +61,12 @@ for reg in sorted(hand.region.unique()):
     k = (hand.region != reg).to_numpy()
     oof[~k] = fit(X[k], y[k]).predict_proba(X[~k])[:, 1]
 rnd = (hand.batch == "random").to_numpy() if "batch" in hand else np.ones(len(y), bool)
+score = rnd if "batch" in hand and (hand.batch == "chosen").any() else np.ones(len(y), bool)
 
 
 def weighted_precision(k):
     """Precision at the random sample's flowering rate: added flowering photos would otherwise inflate it."""
-    prev, tpr, fpr = y[rnd].mean(), k[y == 1].mean(), k[rnd & (y == 0)].mean()
+    prev, tpr, fpr = y[rnd].mean(), k[score & (y == 1)].mean(), k[rnd & (y == 0)].mean()
     return tpr * prev / (tpr * prev + fpr * (1 - prev)) if tpr * prev + fpr * (1 - prev) else 0.0
 
 
@@ -72,16 +74,16 @@ def cutoff(y, p):  # scale_label.py's rule, with precision at the random sample'
     for target in (0.985, 0.95):
         for t in np.arange(0.5, 0.96, 0.01):
             k = p >= t
-            if k.sum() and weighted_precision(k) >= target and recall_score(y, k) >= 0.6:
+            if k.sum() and weighted_precision(k) >= target and recall_score(y[score], k[score]) >= 0.6:
                 return round(float(t), 2), target
     return None, None
 
 
 t, target = cutoff(y, oof)
-row.update({"auc": round(roc_auc_score(y, oof), 3), "cutoff": t, "precision_target": target})
+row.update({"auc": round(roc_auc_score(y[score], oof[score]), 3), "cutoff": t, "precision_target": target})
 if t is None:
     print(row | {"verdict": "classifier not precise enough"}); sys.exit()
-row.update({"precision": round(precision_score(y, oof >= t), 3), "recall": round(recall_score(y, oof >= t), 3)})
+row.update({"precision": round(precision_score(y[score], oof[score] >= t), 3), "recall": round(recall_score(y[score], oof[score] >= t), 3)})
 row.update({"random_prevalence": round(float(y[rnd].mean()), 3),
             "precision_at_random_rate": round(float(weighted_precision(oof >= t)), 3)})
 lst = lst[lst.id.isin(sl.emb) | (lst.tagged == 1)].reset_index(drop=True)

@@ -12,6 +12,7 @@
 # fit drops still counts as an error (moneywort, 2026-12-24, in VALIDATION.md).
 # "sample" needs Pillow (the labelling environment). LABEL_DIR names the folder with this species' labelled/ and lists/, as for the other scripts here.
 import os, sys, time, urllib.request
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 import numpy as np
@@ -34,6 +35,18 @@ def photos(key):
     return lab.assign(season=lab.observed_on.dt.year, photo=lab.id.map(urls))
 
 
+def fetch(url, f):
+    for i in range(3):
+        if f.exists():
+            return
+        try:
+            part = f.with_suffix(".part")
+            part.write_bytes(urllib.request.urlopen(urllib.request.Request(url, headers={"User-Agent": "phenocast-research/0.1"}), timeout=30).read())
+            part.rename(f)  # never a half-written photo under the final name
+        except Exception:
+            time.sleep(3 * (i + 1))
+
+
 def sample(key, out, n_sy, earlier=None):
     from PIL import Image, ImageDraw
     rng = np.random.default_rng(SEED)
@@ -48,18 +61,12 @@ def sample(key, out, n_sy, earlier=None):
     sy.to_csv(out / "site_years.csv", index=False)
     pick.rename_axis("n").reset_index()[["n", "id", "photo"]].to_csv(out / "sample.csv", index=False)
     print(key, len(sy), "site-years,", len(pick), "photos", flush=True)
+    with ThreadPoolExecutor(6) as ex:
+        list(ex.map(lambda r: fetch(r.photo, out / f"{r.id}.jpg"), pick.itertuples()))
     for start in range(0, len(pick), PER_SHEET):
         sheet = Image.new("RGB", (5 * CELL, 4 * CELL), "white"); d = ImageDraw.Draw(sheet)
         for k, r in enumerate(pick.iloc[start:start + PER_SHEET].itertuples()):
             f = out / f"{r.id}.jpg"
-            for i in range(3):
-                if f.exists():
-                    break
-                try:
-                    req = urllib.request.Request(r.photo, headers={"User-Agent": "phenocast-research/0.1"})
-                    f.write_bytes(urllib.request.urlopen(req, timeout=30).read())
-                except Exception:
-                    time.sleep(3 * (i + 1))
             x, y = (k % 5) * CELL, (k // 5) * CELL
             if f.exists():
                 im = Image.open(f).convert("RGB"); im.thumbnail((CELL - 6, CELL - 30)); sheet.paste(im, (x + 3, y + 26))

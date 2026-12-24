@@ -38,3 +38,13 @@ All twelve are reported, with their outcome.
 3. **Everything else** (early strays, acceptance, typical dates, agreement, the single 2026 test with 10 or more cities) is as in SOUTH_PROTOCOL.md.
 
 2026 photos are listed only for species whose fits are final. With twelve more species some may pass by luck, so only those that also pass 2026 are called confirmed.
+
+## Notes added while running it (24 December 2026)
+
+- **A slip.** The listing script also listed and processed the 2026 photos of chinaberry and tallow before their fits were final. Nobody has looked at those photos or run a classifier on them, and that stays so until the fits are final.
+- **Tallow's labels.** A classifier trained on people's tags failed the precision mark, and so did one trained on tags and labels by eye together. In a blind look at 40 photos where tags and classifier disagreed, 19 of the 22 tagged "flowering" that the
+  classifier rejected showed no flowers. So, as rule 2 says, tags were left out of the training. 400 random photos and 100 picked by a model's score were labelled by eye; the 100 only train the classifier, and precision and recall come from the random photos.
+  This was settled before that classifier was scored.
+- **Three western species by eye.** Purple loosestrife, butter-and-eggs and orange hawkweed have too few "not in flower" tags to train on. 200 random photos of each were labelled by eye and added to the tags. Orange hawkweed still has only 20 photos
+  without flowers, so more will be looked for among those a first model finds least flower-like, for training only. Settled before any western classifier was trained.
+- All labels by eye here were made by Claude from sheets that show no date, place, tag or score.

@@ -18,10 +18,12 @@ Run:  cd examples && ../.venv/bin/python south_fit.py fetch  # tags from iNatura
       cd examples && ../.venv/bin/python south_fit.py 2026 labelled LISI
       cd examples && ../.venv/bin/python south_fit.py labelled <key ...>          # fits on photos classified by label_flowers/
       cd examples && ../.venv/bin/python south_fit.py 2026 classified <key ...>
+SITES=texas adds the Texas and Oklahoma cities (docs/WEST_TEXAS_PROTOCOL.md): photos from label_flowers/texas, results in output/texas_fit.
 """
 
 from __future__ import annotations
 
+import os
 import sys
 from concurrent.futures import ProcessPoolExecutor
 
@@ -33,7 +35,9 @@ import range_fit as rf
 import species_fit as spf
 from phenocast.validate import observed_onsets
 
-OUT = cp.OUT / "south_fit"
+NETWORK = os.environ.get("SITES", "south")
+OUT = cp.OUT / f"{NETWORK}_fit"
+(OUT / "tags").mkdir(parents=True, exist_ok=True)
 # key: common name, scientific name, last day of the window for first flowers
 SPECIES = {
     "LISI": ("Chinese privet", "Ligustrum sinense", "07-15"), "ORUM": ("Star-of-Bethlehem", "Ornithogalum umbellatum", "06-30"),
@@ -96,13 +100,13 @@ km = spf._km
 
 
 def network() -> dict:
-    return spf.sites("south")
+    return spf.sites(NETWORK)
 
 
 def onsets(key: str, last: int = 2025, new: str = "_2026", labelled: bool = False) -> pd.DataFrame:
     files = [OUT / "tags" / f"{key}.csv"] + ([OUT / "tags" / f"{key}{new}.csv"] if last == 2026 else [])
     if labelled:  # photos classified by label_flowers/, people's tags kept where they exist
-        folder = cp.OUT / "label_flowers" / "south"
+        folder = cp.OUT / "label_flowers" / NETWORK
         files = [folder / "labelled" / f"{slug(key)}.csv"] + ([folder / f"{slug(key)}_2026_labelled.csv"] if last == 2026 else [])
     d, rows = pd.concat([_flowering(f) for f in files]).drop_duplicates("id"), []
     d = d[~d.id.isin(EXCLUDE)]
@@ -128,7 +132,7 @@ def latitude_line(d: pd.DataFrame) -> float:
 
 def fit(key: str, labelled: bool = False) -> dict:
     d = onsets(key, labelled=labelled)
-    south = d.region.isin(["Gulf South", "Atlantic South"])
+    south = d.region.isin(["Gulf South", "Atlantic South", "Texas and Oklahoma"])
     row = {"key": key, "name": SPECIES[key][0], "source": "classified" if labelled else "tags", "site_years": len(d), "south": int(south.sum()), "sites": d.site.nunique(), "seasons": d.season.nunique()}
     if len(d) < 20 or row["seasons"] < 5 or d.region.nunique() < 2:
         return {**row, "verdict": "too little data"}

@@ -49,7 +49,14 @@ def label(key: str):
     from sklearn.linear_model import LogisticRegression
 
     cut = float(pd.read_csv(OLD / "classifier_summary.csv").set_index("key").cutoff[key])
-    old = pd.read_csv(OLD / "lists" / f"{key}.csv").query("tagged == 1").drop_duplicates("id")
+    old = pd.read_csv(OLD / "lists" / f"{key}.csv").drop_duplicates("id")
+    from west_label import BY_EYE
+
+    if key in BY_EYE:  # trained on photos labelled by eye, as in west_label.py
+        stage = old.id.map(pd.read_csv(f"data/{key}_hand_labels.csv").set_index("id").stage)
+        old = old[stage.isin(["F", "N"])].assign(flowering=(stage == "F").astype(int))
+    else:
+        old = old.query("tagged == 1")
     new = pd.read_csv(NEW / "lists" / f"{key}.csv").drop_duplicates("id")
     assert old.observed_on.max() < "2026"
     a, b = embeddings(str(OLD), old.id), embeddings(str(NEW), new.id)

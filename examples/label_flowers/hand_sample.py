@@ -2,6 +2,8 @@
 #   hand_sample.py sheets <key> <folder> [n, default 200]   numbered sheets of 20, in random order, showing no date, place, tag or score;
 #                                                            run again with a larger n to add to the same sample
 #   hand_sample.py merge <key> <folder> <labels.json>       writes ../data/<key>_hand_labels.csv
+#   hand_sample.py eye <key> <folder> <labels.json> [<folder> <labels.json>]   the same without people's tags, for a species whose
+#                                                            tags are unreliable; a second folder holds the "chosen" batch
 # labels.json gives the sample numbers for each stage, e.g. {"N": [3, 17], "X": [8]}; numbers not listed count as F.
 #   F = open flower, N = none (leaves, buds, fruit, dead stems), X = can't tell or not this plant, left out
 # Random photos are the "random" batch, from which precision is estimated; people's tags on other photos are the "tags" batch.
@@ -79,5 +81,16 @@ def merge(key, folder, labels):
           f"| {len(both)} photos have both: {(both.flowering == (both.stage == 'F')).sum()} agree")
 
 
+def eye(key, *pairs):
+    out = []
+    for batch, folder, labels in zip(("random", "chosen"), pairs[::2], pairs[1::2]):
+        stage = {n: k for k, v in json.load(open(labels)).items() for n in v}
+        s = pd.read_csv(f"{folder}/sample.csv")
+        out.append(s.assign(stage=[stage.get(n, "F") for n in s.n], batch=batch))
+        print(key, batch, out[-1].stage.value_counts().to_dict(), flush=True)
+    out = pd.concat(out)[["id", "observed_on", "stage", "batch"]].drop_duplicates("id")
+    out.to_csv(os.path.join(HERE, "..", "data", f"{key}_hand_labels.csv"), index=False)
+
+
 if __name__ == "__main__":
-    {"sheets": sheets, "merge": merge}[sys.argv[1]](*sys.argv[2:])
+    {"sheets": sheets, "merge": merge, "eye": eye}[sys.argv[1]](*sys.argv[2:])
