@@ -15,6 +15,8 @@ sys.path.insert(0, HERE)
 import species_fit as spf  # noqa: E402
 from scale_lists import SPEC, WORK, paged, row, save  # noqa: E402
 
+BY_EYE = ("everlasting_pea", "common_morning_glory")  # labelled by eye (hand_sample.py, hand_label.py): trained on those labels
+
 
 def listing(key):
     end, old, new = SPEC[key][5], [], []
@@ -40,6 +42,9 @@ def label(key):
     parts = [f for f in (os.path.join(WORK, s, f"{key}.csv") for s in ("lists", "train")) if os.path.exists(f)]
     old, new = pd.concat([pd.read_csv(f) for f in parts]), pd.read_csv(os.path.join(WORK, "lists", f"{key}_2026.csv")).drop_duplicates("id")
     old = old[old.tagged == 1].drop_duplicates("id")
+    if key in BY_EYE:
+        old = pd.read_csv(os.path.join(HERE, "..", "data", f"{key}_hand_labels.csv"))
+        old = old[old.stage != "X"].assign(flowering=lambda d: (d.stage == "F").astype(int))
     assert old.observed_on.max() < "2026"
     emb = embeddings(WORK, [*old.id, *new.id])
     old = old[old.id.isin(emb)]

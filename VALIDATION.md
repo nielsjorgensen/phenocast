@@ -1188,9 +1188,31 @@ regions and uses people's flowering tags only, with the usual first-flowering an
   that joins a leafy winter branch with a flowering photo from another season. The other three stayed in.
 - **Spring 2026, unseen by the fits, star-of-Bethlehem:** 11 cities; the forecast made on 26 March missed by 5.1 days against 9.3 for the usual date, and 91 % of dates fell in the
   range. All marks pass. Where a city has two or more earlier seasons (8 cities), its own mean date did slightly better (5.1 against 5.8 days).
-- **Spring 2026, Chinese privet: undecided.** Only two cities have ten tagged photos, against ten needed. The forecast beat the usual date in both (9.8 against 18.0 days) but
-  ran 9 days late. Photos are not short, tags are: about 3,700 from March to June 2026, 139 of them tagged as flowering.
+- **Spring 2026, Chinese privet: does not pass.** Only two cities had ten tagged photos, so the test was repeated on classified photos (right on all of the 2026 tags it called
+  flowering), with the marks unchanged. In 23 cities the forecast made on 29 March missed by 6.1 days against 12.3 for the usual date, which passes. But only 65 % of dates fell in the
+  10-90 % range, against the 70 % required: the model is more accurate than the calendar, and its stated range (±4 days) is too narrow. A wider range has to be tested on spring 2027.
 - **Limits:** both chosen bases sit at the bottom of the scan (32 °F). Star-of-Bethlehem has only three site-years south of 35° N, where it ran about nine days early.
+
+### Species people rarely tag, labelled by eye (2026-12-23)
+
+Seven southern species had fewer than 40 tagged photos of one kind (not flowering for six of them, flowering for cogongrass), too few to train a classifier. For each, 200 photos were drawn at random and shown on sheets without
+date, place or score (`label_flowers/hand_sample.py`). The labels were assigned by Claude, not by a botanist.
+
+| Species | Site-years with 10 photos of any kind | Labelled by eye | Outcome |
+|---|---|---|---|
+| Everlasting pea | 157 | 400 (13 not flowering) | enough examples with people's tags; classifier trained |
+| Common morning glory | 114 | 200 (14 not flowering) | enough examples with people's tags; classifier trained |
+| Shrub lespedeza | 34 | 100 (71 % in flower) | about 16 usable site-years expected; set aside |
+| Rattlebush | 23 | 100 (87 % in flower) | about 14 usable site-years expected; set aside |
+| Corn gromwell, cogongrass, Japanese wisteria | 17, 16, 14 | cogongrass only, 200 | cannot reach the 20 site-years needed for typical dates |
+
+- **Set aside for lack of photos, not for poor results.** The first column is a ceiling: no labelling can give more site-years than that. The expected numbers assume a classifier that
+  finds 80 % of flowering photos. For the two species set aside, labelling stopped after 100 photos, once this was clear.
+- **Everlasting pea** needed a second draw of 200, because the first gave too few photos without flowers for the rule. The draw was random and the rule was not changed.
+- **Morning glory flowers last a day.** Flowers that had already closed were counted as flowering.
+- **Cogongrass has no single start of flowering in these photos.** Open flowers cannot be told from seed heads at this size, so white heads were recorded instead
+  (`examples/data/cogongrass_head_labels.csv`). In peninsular Florida they show in every month from January to May (9 of 11 photos in January, 11 of 13 in March), along the Gulf mainly
+  from March (6 of 9) and April (38 of 55). A first-flowering date would mean little for the first group, and there are too few photos for the second.
 
 ## Caveats
 

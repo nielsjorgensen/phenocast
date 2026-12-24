@@ -3,7 +3,8 @@
 # same rules, fixed before looking at results: cutoff = lowest giving out-of-region precision >= 0.985 with
 # recall >= 0.6; if none, the lowest giving >= 0.95; otherwise the species is not labelled. With a "batch" column,
 # precision is estimated at the "random" batch's flowering rate, so flowering photos added on purpose do not inflate it.
-#   usage: hand_label.py <key> <hand_labels.csv> <stages counted as flowering, e.g. F>
+#   usage: hand_label.py <key> <hand_labels.csv> <stages counted as flowering, e.g. F> [train]
+#   with "train", labelled photos outside the sites (train/<key>.csv) are used too, each in its nearest site's region
 #   hand labels: id, observed_on, stage (X = can't tell, left out)
 #   writes labelled/<key>.csv in scale_label.py's format (label = the person's tag where there is one,
 #   else the model's) and prints the classifier's out-of-region scores
@@ -36,7 +37,21 @@ sl = SimpleNamespace(WORK=WORK, emb=emb, cutoff=cutoff)
 key, hand_path, positive = sys.argv[1], sys.argv[2], set(sys.argv[3])
 lst = pd.read_csv(os.path.join(sl.WORK, "lists", f"{key}.csv"))
 hand = pd.read_csv(hand_path)
-hand = hand[(hand.stage != "X") & hand.id.isin(sl.emb)].merge(lst.drop_duplicates("id")[["id", "lat", "lng", "region"]], on="id")
+where = lst.drop_duplicates("id")[["id", "lat", "lng", "region"]]
+if "train" in sys.argv[4:]:
+    sys.path.insert(0, os.path.join(HERE, ".."))
+    import species_fit as spf
+
+    lat, lon, reg = (np.array(v) for v in zip(*spf.sites("dense").values()))
+
+    def nearest_region(a, b):  # as in scale_label.py
+        return reg[int(np.argmin((lat - a) ** 2 + ((lon - b) * np.cos(np.radians(a))) ** 2))]
+
+    tr = pd.read_csv(os.path.join(sl.WORK, "train", f"{key}.csv"))
+    tr = tr[~tr.id.isin(where.id)].drop_duplicates("id")
+    tr["region"] = [nearest_region(a, b) for a, b in zip(tr.lat, tr.lng)]
+    where = pd.concat([where, tr[["id", "lat", "lng", "region"]]])
+hand = hand[(hand.stage != "X") & hand.id.isin(sl.emb)].merge(where, on="id")
 X = np.stack([sl.emb[i] for i in hand.id]); y = hand.stage.isin(positive).to_numpy().astype(int)
 row = {"key": key, "hand_labels": len(hand), "flowering": int(y.sum())}
 fit = lambda a, b: LogisticRegression(max_iter=3000, class_weight="balanced").fit(a, b)  # noqa: E731
@@ -85,4 +100,8 @@ row["agree_with_tags"] = round(float((tags.model_label == tags.flowering).mean()
 row["tag_precision"] = round(float(tags.flowering[tags.model_label == 1].mean()), 3)
 lst.drop(columns=["photo"]).to_csv(os.path.join(sl.WORK, "labelled", f"{key}.csv"), index=False)
 d = lst.drop_duplicates("id")
+summary = os.path.join(sl.WORK, "classifier_summary.csv")
+if "train" in sys.argv[4:] and os.path.exists(summary):  # so that scale_check.py and the 2026 labels find the cutoff
+    old = pd.read_csv(summary)
+    pd.concat([old[old.key != key], pd.DataFrame([row | {"verdict": "labelled"}])]).to_csv(summary, index=False)
 print(row | {"flowering_tags": int(d.flowering.sum()), "flowering_labelled": int(d.label.sum()), "verdict": "labelled"})
