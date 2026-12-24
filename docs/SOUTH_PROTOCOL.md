@@ -19,3 +19,14 @@ star-of-Bethlehem already tested on spring 2026 (see VALIDATION.md); for them on
    date, 70 % or more of dates inside the 10-90 % range. A failed or impossible test is reported; the model is not adjusted and tested again on 2026.
 7. **Many species, some luck.** With this many species some will pass by chance, so passing the fit alone is called "accepted on past years", and only species that also pass 2026 are
    called confirmed.
+
+## The same rules for ten northern species (added 2026-12-24)
+
+Written while their photos were being downloaded, before any classifier was trained or model fitted on them: black locust, moneywort, goutweed, meadow hawkweed, false
+indigo-bush, floating primrose-willow, Chinese wisteria, European privet, water forget-me-not and brown knapweed. They were chosen because at least three states strictly regulate them and people
+have photographed them often enough. Rules 2 to 7 apply unchanged, with these details:
+
+- All ten use classified photos from the start, on the 111 sites of the dense network, fitted by `species_fit.py`, with the 10-day limit of rule 4 added.
+- Water forget-me-not and brown knapweed have too few photos tagged as not in flower, so their classifiers are trained on labels assigned by eye, by Claude, with the same precision and recall marks.
+- Puncturevine, from the same group, is set aside before fitting: only 53 openly licensed photos lie near the sites. Horseweed, reed canary grass and Chinese tallow were set aside earlier, when photos were screened.
+- 2026 photos are listed only for species that pass rules 4 and 5, after their fits are final.
