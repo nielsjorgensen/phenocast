@@ -48,3 +48,5 @@ All twelve are reported, with their outcome.
 - **Three western species by eye.** Purple loosestrife, butter-and-eggs and orange hawkweed have too few "not in flower" tags to train on. 200 random photos of each were labelled by eye and added to the tags. Orange hawkweed still has only 20 photos
   without flowers, so more will be looked for among those a first model finds least flower-like, for training only. Settled before any western classifier was trained.
 - All labels by eye here were made by Claude from sheets that show no date, place, tag or score.
+- **Western fits final.** Houndstongue and orange hawkweed meet the marks for a forecast, and their dates passed the check by eye (7 and 8 site-years). The rule for early strays left no isolated first photo in either. This was written before any of
+  their 2026 photos were listed. No other western species goes to the 2026 test.

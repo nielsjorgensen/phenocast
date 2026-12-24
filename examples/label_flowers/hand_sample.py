@@ -1,7 +1,7 @@
 # Draw photos at random for labelling by eye (hand_label.py), and merge the labels with people's tags.
 #   hand_sample.py sheets <key> <folder> [n, default 200]   numbered sheets of 20, in random order, showing no date, place, tag or score;
 #                                                            run again with a larger n to add to the same sample
-#   hand_sample.py merge <key> <folder> <labels.json>       writes ../data/<key>_hand_labels.csv
+#   hand_sample.py merge <key> <folder> <labels.json> [<folder> <labels.json>]   writes ../data/<key>_hand_labels.csv; a second folder holds the "chosen" batch
 #   hand_sample.py eye <key> <folder> <labels.json> [<folder> <labels.json>]   the same without people's tags, for a species whose
 #                                                            tags are unreliable; a second folder holds the "chosen" batch
 # labels.json gives the sample numbers for each stage, e.g. {"N": [3, 17], "X": [8]}; numbers not listed count as F.
@@ -67,7 +67,7 @@ def sheets(key, folder, n=200):
     print(f"{key}: {len(rows)} open photos, {len(pick)} sampled", flush=True)
 
 
-def merge(key, folder, labels):
+def merge(key, folder, labels, *chosen):
     stage = {n: k for k, v in json.load(open(labels)).items() for n in v}
     s = pd.read_csv(f"{folder}/sample.csv")
     s["stage"], s["batch"] = [stage.get(n, "F") for n in s.n], "random"
@@ -75,7 +75,13 @@ def merge(key, folder, labels):
     t = pd.concat([pd.read_csv(f) for f in (f"{WORK}/lists/{key}.csv", f"{WORK}/train/{key}.csv") if os.path.exists(f)])
     t = t[(t.tagged == 1) & ~t.id.isin(s.id)].drop_duplicates("id")
     t["stage"], t["batch"] = t.flowering.map({1: "F", 0: "N"}), "tags"
-    out = pd.concat([s, t])[["id", "observed_on", "stage", "batch"]]
+    parts = [s, t]
+    if chosen:  # a folder and labels.json of photos picked by a model's score, for training only
+        more = {n: k for k, v in json.load(open(chosen[1])).items() for n in v}
+        c = pd.read_csv(f"{chosen[0]}/sample.csv")
+        parts.append(c.assign(stage=[more.get(n, "F") for n in c.n], batch="chosen"))
+        print(key, "chosen", parts[-1].stage.value_counts().to_dict())
+    out = pd.concat(parts)[["id", "observed_on", "stage", "batch"]].drop_duplicates("id")
     out.to_csv(os.path.join(HERE, "..", "data", f"{key}_hand_labels.csv"), index=False)
     print(key, "by eye", s.stage.value_counts().to_dict(), "| tags added", t.stage.value_counts().to_dict(),
           f"| {len(both)} photos have both: {(both.flowering == (both.stage == 'F')).sum()} agree")

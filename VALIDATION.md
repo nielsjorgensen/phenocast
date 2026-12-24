@@ -1356,6 +1356,53 @@ species were drawn at random and all 2,071 photos labelled by eye by Claude, fro
 - **Chinese tallow's dates rest on wrong tags.** The fit keeps people's tags where they exist, and for this tree they are often wrong: of 693 photos tagged "flowering", the classifier agrees with 184. In five of the eight site-years read by eye there
   were fewer than ten photos with open flowers. Without the tags only six site-years are left, too few to fit. The fit's figures in the table should not be used.
 
+### Ten species for the West (2026-12-24): two fit past years, neither is confirmed on spring 2026
+
+The rules ([docs/WEST_TEXAS_PROTOCOL.md](docs/WEST_TEXAS_PROTOCOL.md)) were written before the photos were listed. 47,759 openly licensed photos from 2017-2025 were classified. The sites are groups of flowering photos within 50 km and 200 m of
+elevation. Errors are in days; "geography" is a line on latitude and elevation, scored on regions left out.
+
+| Species | Site-years | Years left out | Regions left out | Site's usual date | Geography | Forecast | Typical dates |
+|---|---|---|---|---|---|---|---|
+| Orange hawkweed | 48 | 5.9 | 5.6 | 10.4 | 12.5 | fits past years, **not confirmed on 2026** | qualify |
+| Houndstongue | 45 | 6.4 | 6.7 | 7.4 | 8.4 | fits past years, **not confirmed on 2026** | qualify |
+| Sulphur cinquefoil | 21 | 6.4 | 6.9 | 7.3 | 14.4 | too few site-years (30 needed) | qualify |
+| Musk thistle | 85 | 9.6 | 9.7 | 7.9 | 11.1 | no: the usual date is better | qualify |
+| Purple loosestrife | 57 | 13.2 | 12.9 | 15.4 | 14.1 | no: error over 10 days | qualify |
+| Perennial pepperweed | 42 | 10.2 | 10.2 | 12.2 | 14.7 | no: error over 10 days | no: classified photos disagree with people's tags |
+| Tansy ragwort | 87 | 11.0 | 17.6 | 11.2 | 146.8 | no: error over 10 days, and worse in new regions | no |
+| Butter-and-eggs | 59 | 23.1 | 24.3 | 24.9 | 34.3 | no: error over 10 days | no |
+| Puncturevine | 36 | 30.6 | 30.2 | 38.6 | 31.1 | no: error over 10 days | no |
+| Scotch thistle | – | – | – | – | – | not fitted: its classifier was not precise enough | no |
+
+"Qualify" means the marks for typical dates are met. None of these species has been added to the catalogue.
+
+**Spring 2026, one test each.** The forecast was made four weeks before each place's own usual date.
+
+| Species | Places (15 needed) | Forecast | Usual date | Inside the 10-90 % range (70 % needed) | Outcome |
+|---|---|---|---|---|---|
+| Houndstongue | 12 | 11.7 | 13.7 | 58 % | not confirmed |
+| Orange hawkweed | 13 | 8.9 | 9.0 | 69 % | not confirmed |
+
+- **Both miss two marks,** the number of places and the range. No region had the ten places it needs to pass on its own. The next chance is spring 2027.
+- **Houndstongue ran late.** It flowered early in 2026, and the five dates outside the range were all earlier than forecast, by 9 to 26 days. Weather for the whole spring barely helped (11.2 days), so most of the miss comes from the model, not from forecasting early.
+  Its count starts on 1 April; whether warmth before then explains the misses has not been tested.
+- **Orange hawkweed** did about as well as the usual date. Its misses go both ways, and are largest on the Northwest coast (11.7 days at five places, against 5.2 at six places in the inland Northwest).
+- **Dates checked by eye.** Four species had fewer than five site-years to compare with people's tags, so eight site-years of each were drawn at random and all 828 photos labelled by eye by Claude, from sheets without date, place or score
+  (`examples/data/eye_check/`). All four pass:
+
+  | Species | Site-years compared | Mean difference | RMSE | Photo precision | Photo recall |
+  |---|---|---|---|---|---|
+  | Houndstongue | 7 | +1.1 | 3.0 | 1.00 | 0.85 |
+  | Orange hawkweed | 8 | 0.0 | 0.0 | 1.00 | 1.00 |
+  | Musk thistle | 8 | +0.6 | 1.8 | 1.00 | 0.93 |
+  | Sulphur cinquefoil | 8 | −0.2 | 0.7 | 1.00 | 0.96 |
+
+  Nearly every orange hawkweed photo shows open flowers, so its check says little about telling flowers from leaves. Purple loosestrife's dates agree with people's tags directly (7 site-years, +0.7 days on average). Perennial pepperweed's do not
+  (6 site-years, −17.3 days).
+- **Classifiers.** Houndstongue and musk thistle only reached the lower precision mark (95 %). Purple loosestrife, butter-and-eggs and orange hawkweed were trained partly on photos labelled by eye by Claude; for orange hawkweed that includes 100
+  chosen because a first model found them least flower-like, used for training only.
+- **Early strays.** The automatic rule left no isolated first photo in the dates of the five species that qualify for something.
+
 ## Caveats
 
 - Sample sizes are small (10–58 site-years); several stages span few seasons.
