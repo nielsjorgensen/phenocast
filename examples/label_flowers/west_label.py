@@ -7,16 +7,19 @@
 #   python west_label.py lists     # observation lists (openly licensed photos only), resumable
 #   python scale_embed.py          # stream the photos through the model (can run at the same time)
 #   python west_label.py label     # classifiers -> labelled/<key>.csv, classifier_summary.csv
+# WEST_SET=2 runs the ten species of docs/WEST_TEXAS_PROTOCOL.md, in label_flowers/west2.
 import os, sys, time
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(HERE, ".."))
-os.environ.setdefault("LABEL_DIR", os.path.join(HERE, "..", "output", "label_flowers", "west"))
+os.environ.setdefault("LABEL_DIR", os.path.join(HERE, "..", "output", "label_flowers", "west2" if os.environ.get("WEST_SET") == "2" else "west"))
 import scale_lists as sl  # noqa: E402
 from west_data import BOX, SPECIES  # noqa: E402
 
 WORK = os.environ["LABEL_DIR"]
 KEYS = ["canada_thistle", "st_johns_wort", "dalmatian_toadflax", "yellow_star_thistle", "spotted_knapweed", "scotch_broom"]
+if os.environ.get("WEST_SET") == "2":  # docs/WEST_TEXAS_PROTOCOL.md
+    KEYS = [k for k, *_ in SPECIES]
 TAXON = {k: t for k, _, _, t in SPECIES}
 OPEN = "cc0,cc-by,cc-by-nc,cc-by-sa,cc-by-nd,cc-by-nc-sa,cc-by-nc-nd"
 

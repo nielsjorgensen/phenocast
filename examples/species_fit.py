@@ -207,6 +207,15 @@ for k in ("norway_maple_leafout", "common_buckthorn_leafout"):
 OUT = cp.OUT / "species_fit"
 
 
+# Cities of about 100,000 or more in Texas and Oklahoma, largest first; sites() keeps those 70 km or more from the others (docs/WEST_TEXAS_PROTOCOL.md)
+TEXAS_CITIES = {
+    "Houston TX": (29.76, -95.37), "San Antonio TX": (29.42, -98.49), "Dallas TX": (32.78, -96.80), "Austin TX": (30.27, -97.74), "Fort Worth TX": (32.76, -97.33),
+    "Oklahoma City OK": (35.47, -97.52), "El Paso TX": (31.76, -106.49), "Tulsa OK": (36.15, -95.99), "Corpus Christi TX": (27.80, -97.40),
+    "Lubbock TX": (33.58, -101.86), "Laredo TX": (27.51, -99.51), "Amarillo TX": (35.20, -101.83), "Brownsville TX": (25.90, -97.50),
+    "Killeen TX": (31.12, -97.73), "McAllen TX": (26.20, -98.23), "Waco TX": (31.55, -97.15), "Midland TX": (32.00, -102.08), "Abilene TX": (32.45, -99.73),
+    "Beaumont TX": (30.08, -94.13), "Odessa TX": (31.85, -102.37), "Wichita Falls TX": (33.91, -98.49), "San Angelo TX": (31.46, -100.44)}
+
+
 def _km(lat, lon, lat2, lon2):
     a = np.sin(np.radians(lat2 - lat) / 2) ** 2 + np.cos(np.radians(lat)) * np.cos(np.radians(lat2)) * np.sin(np.radians(lon2 - lon) / 2) ** 2
     return 2 * 6371 * np.arcsin(np.sqrt(a))
@@ -214,12 +223,18 @@ def _km(lat, lon, lat2, lon2):
 
 def sites(network: str) -> dict:
     base = {k: v for k, v in rf.SITES.items() if v[2] != "West"}
-    out = {**base, **EXTRA_SITES} if network in ("dense", "south") else base
-    if network == "south" or (network == "dense" and os.environ.get("SITES") == "south"):  # SITES=south: the labelling scripts, for southern species
+    if network == "dense":  # SITES=south or texas: the labelling scripts, for southern and Texas species
+        network = os.environ.get("SITES", "dense")
+    out = {**base, **EXTRA_SITES} if network in ("dense", "south", "texas") else base
+    if network in ("south", "texas"):
         from south_check import CITIES
         for city, (lat, lon) in CITIES.items():
             if min(_km(lat, lon, a, b) for a, b, _ in out.values()) >= 70:
                 out[city] = (lat, lon, "Gulf South" if city[-2:] in {"AL", "MS", "LA", "AR", "TX"} else "Atlantic South")
+    if network == "texas":
+        for city, (lat, lon) in TEXAS_CITIES.items():
+            if min(_km(lat, lon, a, b) for a, b, _ in out.values()) >= 70:
+                out[city] = (lat, lon, "Texas and Oklahoma")
     return out
 
 

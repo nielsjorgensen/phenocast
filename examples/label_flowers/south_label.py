@@ -1,4 +1,4 @@
-# Photo lists and spring 2026 labels for the southern species (south_fit.py). Set SITES=south and LABEL_DIR=<folder>.
+# Photo lists and spring 2026 labels for the southern species (south_fit.py). Set SITES=south and LABEL_DIR=<folder>; SITES=texas adds the Texas and Oklahoma cities.
 #   south_label.py lists <key ...>   (phenocast's environment) every photo within 50 km of a site: lists/<key>.csv for 2017-2025 and, kept
 #                                    apart so that no classifier or cutoff sees it, lists/<key>_2026.csv
 #   south_label.py 2026 <key ...>    (labelling environment, after scale_embed.py and scale_label.py) labels 2026 with a classifier
@@ -15,16 +15,17 @@ sys.path.insert(0, HERE)
 import species_fit as spf  # noqa: E402
 from scale_lists import SPEC, WORK, paged, row, save  # noqa: E402
 
-BY_EYE = ("everlasting_pea", "common_morning_glory", "water_forgetmenot", "brown_knapweed")  # labelled by eye (hand_sample.py, hand_label.py): trained on those labels
+NETWORK = os.environ.get("SITES", "south")
+BY_EYE = ("chinese_tallow", "everlasting_pea", "common_morning_glory", "water_forgetmenot", "brown_knapweed")  # labelled by eye (hand_sample.py, hand_label.py): trained on those labels
 
 
 def listing(key):
     end, old, new = SPEC[key][5], [], []
     for o in paged({"taxon_id": SPEC[key][3], "quality_grade": "research,needs_id", "photos": "true", "d1": "2017-01-01", "d2": "2026-12-10",
-                    "month": ",".join(map(str, range(1, int(end[:2]) + 1))), "swlat": 24, "swlng": -97.5, "nelat": 47.5, "nelng": -66}):
+                    "month": ",".join(map(str, range(1, int(end[:2]) + 1))), "swlat": 24, "swlng": -107 if NETWORK == "texas" else -97.5, "nelat": 47.5, "nelng": -66}):
         r = row(o)
         if r and r["observed_on"][5:] <= end:
-            for site, (lat, lon, region) in spf.sites("south").items():
+            for site, (lat, lon, region) in spf.sites(NETWORK).items():
                 if spf._km(r["lat"], r["lng"], lat, lon) <= 50:
                     (new if r["observed_on"] >= "2026" else old).append({**r, "site": site, "region": region})
     save(old, os.path.join(WORK, "lists", f"{key}.csv"))

@@ -9,6 +9,7 @@ invasive-plant registry) with 200 or more flowering-tagged observations west of 
 
 Run:  cd examples && ../.venv/bin/python west_data.py observations     # iNaturalist, resumes per species
       cd examples && ../.venv/bin/python west_data.py elevation        # Open Topo Data elevation, resumes
+WEST_SET=2 does the same for the ten species of docs/WEST_TEXAS_PROTOCOL.md, in output/west2.
 """
 
 from __future__ import annotations
@@ -55,6 +56,11 @@ SPECIES = [  # key, common name, scientific name, iNaturalist taxon
     ("sulphur_cinquefoil", "Sulphur cinquefoil", "Potentilla recta", 62211),
     ("scotch_thistle", "Scotch thistle", "Onopordum acanthium", 78259),
 ]
+if os.environ.get("WEST_SET") == "2":  # the ten species of docs/WEST_TEXAS_PROTOCOL.md, on sites built from their own sightings
+    TEN = {"musk_thistle", "houndstongue", "puncturevine", "perennial_pepperweed", "butter_and_eggs", "scotch_thistle", "purple_loosestrife", "sulphur_cinquefoil"}
+    SPECIES = [s for s in SPECIES if s[0] in TEN] + [("tansy_ragwort", "Tansy ragwort", "Jacobaea vulgaris", 62498),
+                                                     ("orange_hawkweed", "Orange hawkweed", "Pilosella aurantiaca", 711103)]
+    OUT, LABELS = cp.OUT / "west2", cp.OUT / "label_flowers" / "west2" / "labelled"
 UA = {"User-Agent": "phenocast/0.1 (open-source phenology research)"}
 
 
