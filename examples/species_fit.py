@@ -200,6 +200,8 @@ for k, *_ in BATCH4 + BATCH5 + BATCH6 + BATCH7 + SOUTH:
 LABELS_DIR = Path(os.environ.get("LABEL_DIR", cp.OUT / "label_flowers" / "scale")) / "labelled"
 # drop early strays: records more than this many days ahead of the rest (as in west_fit.py)
 STRAY_GAP_DAYS = 21
+# classified photos left out after viewing every isolated first photo (rule 3 of docs/SOUTH_PROTOCOL.md; reasons in VALIDATION.md)
+EXCLUDE: set[int] = set()
 for k in ("norway_maple_leafout", "common_buckthorn_leafout"):
     SETTINGS[k].update(annotation="breaking_leaf_buds", stage="leafout_onset_range", npn_phenophase="Breaking leaf buds")
 OUT = cp.OUT / "species_fit"
@@ -240,6 +242,7 @@ def labelled_onsets(key: str, window_end: str, col: str = "label") -> pd.DataFra
     """Onsets from photos labelled in flower by examples/label_flowers (``col``: "label" = people's
     tags where present and the classifier elsewhere; "flowering" = tags only; "model_label" = classifier only)."""
     lab = pd.read_csv(LABELS_DIR / f"{key}.csv", parse_dates=["observed_on"])
+    lab = lab[~lab.id.isin(EXCLUDE)]
     rows = []
     for name, (lat, lon, region) in sites("dense").items():
         g = lab[(lab.site == name) & (lab[col] == 1)].drop_duplicates("id")

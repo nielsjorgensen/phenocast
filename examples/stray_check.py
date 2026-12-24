@@ -4,7 +4,7 @@ An isolated first photo is the first flowering record of a site-year, more than 
 accepted species, and those with open licences are put on numbered sheets that show no site, date or model error. A record is left out (EXCLUDE in south_fit.py)
 only if its photos show it cannot have been flowering on its date; that comparison is made after the photos have been described.
 
-Run (labelling environment, needs Pillow):  cd examples && python stray_check.py <folder> <tags|labelled> <key ...>
+Run (labelling environment, needs Pillow):  cd examples && python stray_check.py <folder> <tags|labelled|north> <key ...>   (north: the species of north_fit.py, with LABEL_DIR set)
 Writes <folder>/strays.csv and <folder>/sheet_*.jpg
 """
 
@@ -42,9 +42,11 @@ def isolated(key: str, labelled: bool) -> pd.DataFrame:
 def main(folder: str, source: str, keys: list[str]):
     from PIL import Image, ImageDraw
 
+    import north_fit as nf
+
     out = Path(folder)
     out.mkdir(parents=True, exist_ok=True)
-    d = pd.concat([isolated(k, source == "labelled") for k in keys], ignore_index=True)
+    d = pd.concat([nf.isolated(k) if source == "north" else isolated(k, source == "labelled") for k in keys], ignore_index=True)
     if d.empty:
         print("no isolated first photos")
         return

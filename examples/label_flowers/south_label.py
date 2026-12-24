@@ -15,7 +15,7 @@ sys.path.insert(0, HERE)
 import species_fit as spf  # noqa: E402
 from scale_lists import SPEC, WORK, paged, row, save  # noqa: E402
 
-BY_EYE = ("everlasting_pea", "common_morning_glory")  # labelled by eye (hand_sample.py, hand_label.py): trained on those labels
+BY_EYE = ("everlasting_pea", "common_morning_glory", "water_forgetmenot", "brown_knapweed")  # labelled by eye (hand_sample.py, hand_label.py): trained on those labels
 
 
 def listing(key):
