@@ -9,9 +9,13 @@ latitude line by more than half a day.
 
 Accepted species are then tested on spring 2026, which no fit has used, with the marks of spring_2026_test.py. The forecast date, four weeks before
 the median date in the fit and three later, was set before any 2026 photo was fetched; no 2026 record is left out by hand.
+Chinese privet had too few 2026 tags to test (two cities), so it is repeated with "labelled" on photos classified by label_flowers/south_label.py.
+Set before those results were seen: same dates and marks, and the classifier must be right on 95 % or more of the 2026 tags it calls flowering.
 
-Run:  cd examples && ../.venv/bin/python south_fit.py        # reads output/south_fit/tags/<key>.csv
+Run:  cd examples && ../.venv/bin/python south_fit.py fetch  # tags from iNaturalist, one request a second
+      cd examples && ../.venv/bin/python south_fit.py        # reads output/south_fit/tags/<key>.csv
       cd examples && ../.venv/bin/python south_fit.py 2026 LISI ORUM
+      cd examples && ../.venv/bin/python south_fit.py 2026 labelled LISI
 """
 
 from __future__ import annotations
@@ -35,11 +39,41 @@ SPECIES = {
     "MEAZ": ("Chinaberry", "Melia azedarach", "06-30"), "PATO2": ("Princess tree", "Paulownia tomentosa", "06-30"),
     "CLTE4": ("Sweet autumn clematis", "Clematis terniflora", "11-15"), "TOAR": ("Spreading hedge parsley", "Torilis arvensis", "07-31"),
     "TRSE6": ("Chinese tallow", "Triadica sebifera", "07-31"), "NADO": ("Nandina", "Nandina domestica", "07-31"),
+    # second wave; not tried: natives, plants flowering most of the year, and winter bloomers whose season spans New Year
+    "ALJU": ("Mimosa tree", "Albizia julibrissin", "08-31"), "LECU": ("Sericea lespedeza", "Lespedeza cuneata", "10-31"),
+    "PUMO": ("Kudzu", "Pueraria montana", "10-15"), "PYCA80": ("Callery pear", "Pyrus calleryana", "06-30"),
+    "GLHE2": ("Ground ivy", "Glechoma hederacea", "06-30"), "VIMI2": ("Common periwinkle", "Vinca minor", "06-15"),
+    "HEFU": ("Orange daylily", "Hemerocallis fulva", "08-15"), "BRPA4": ("Paper mulberry", "Broussonetia papyrifera", "06-15"),
+    "IMCY": ("Cogongrass", "Imperata cylindrica", "06-30"), "CRSP2": ("Showy rattlebox", "Crotalaria spectabilis", "10-31"),
+    "SEPU7": ("Rattlebush", "Sesbania punicea", "08-31"), "LEBI2": ("Shrub lespedeza", "Lespedeza bicolor", "10-15"),
+    # third wave
+    "VETH": ("Common mullein", "Verbascum thapsus", "09-30"),
+    "SPJA": ("Japanese spiraea", "Spiraea japonica", "08-15"),
+    "SAOF4": ("Bouncing bet", "Saponaria officinalis", "10-15"),
+    "LALA4": ("Everlasting pea", "Lathyrus latifolius", "09-15"),
+    "DAST": ("Jimsonweed", "Datura stramonium", "10-31"),
+    "CIIN": ("Chicory", "Cichorium intybus", "10-15"),
+    "BUDA2": ("Butterfly bush", "Buddleja davidii", "10-15"),
+    "BUAR3": ("Corn gromwell", "Buglossoides arvensis", "06-30"),
+    "ARIT": ("Italian arum", "Arum italicum", "07-15"),
+    "IPPU2": ("Common morning glory", "Ipomoea purpurea", "10-31"),
+    "VEBL": ("Moth mullein", "Verbascum blattaria", "09-30"),
+    "EUFO5": ("Wintercreeper", "Euonymus fortunei", "08-31"),
+    "WIFL": ("Japanese wisteria", "Wisteria floribunda", "06-30"),
+    "LIJA": ("Japanese privet", "Ligustrum japonicum", "07-31"),
+    "AKQU": ("Chocolate vine", "Akebia quinata", "06-15"),
 }
+WAVE2 = ["ALJU", "LECU", "PUMO", "PYCA80", "GLHE2", "VIMI2", "HEFU", "BRPA4", "IMCY", "CRSP2", "SEPU7", "LEBI2"]
+WAVE3 = ["VETH", "SPJA", "SAOF4", "LALA4", "DAST", "CIIN", "BUDA2", "BUAR3",
+         "ARIT", "IPPU2", "VEBL", "EUFO5", "WIFL", "LIJA", "AKQU"]
 # Records left out after looking at the photos. Every first photo of a site-year more than 21 days ahead of the second was listed (nine, in three
 # species); four had openly licensed photos and were viewed. One was wrong: a privet dated 2 March whose flowering photo is from another season.
 EXCLUDE = {150085156}
-INAT = {'LISI': 128769, 'ORUM': 56137}
+INAT = {"LISI": 128769, "ORUM": 56137, "MEAZ": 53720, "PATO2": 119792, "CLTE4": 62776, "TOAR": 56846, "TRSE6": 79388, "NADO":
+        127010, "ALJU": 47443, "LECU": 164566, "PUMO": 62671, "PYCA80": 119793, "GLHE2": 55830, "VIMI2": 55844, "HEFU": 126583,
+        "BRPA4": 128032, "IMCY": 164056, "CRSP2": 161150, "SEPU7": 79065, "LEBI2": 129677,
+        "VETH": 59029, "SPJA": 125790, "SAOF4": 56154, "LALA4": 61009, "DAST": 55854, "CIIN": 52913, "BUDA2": 75916, "BUAR3": 135229,
+        "ARIT": 61168, "IPPU2": 52344, "VEBL": 59028, "EUFO5": 130893, "WIFL": 170331, "LIJA": 77739, "AKQU": 126249}
 GULF = {"AL", "MS", "LA", "AR", "TX"}
 
 
@@ -56,8 +90,8 @@ def network() -> dict:
     return out
 
 
-def onsets(key: str, last: int = 2025) -> pd.DataFrame:
-    files = [OUT / "tags" / f"{key}.csv"] + ([OUT / "tags" / f"{key}_2026.csv"] if last == 2026 else [])
+def onsets(key: str, last: int = 2025, new: str = "_2026") -> pd.DataFrame:
+    files = [OUT / "tags" / f"{key}.csv"] + ([OUT / "tags" / f"{key}{new}.csv"] if last == 2026 else [])
     d, rows = pd.concat([pd.read_csv(f, parse_dates=["observed_on"]) for f in files]).drop_duplicates("id"), []
     d = d[~d.id.isin(EXCLUDE)]
     for site, (lat, lon, region) in network().items():
@@ -101,18 +135,28 @@ def fit(key: str) -> dict:
     return {**row, "verdict": "accepted" if ok and f["loyo"] <= 10 else "typical dates" if broad else "rejected"}
 
 
-def test_2026(keys):
-    import spring_2026_test as st
+def fetch(key: str, first: str = "2017-01-01", last: str = "2025-12-31", name: str = ""):
+    """People's flowering tags across the East, from iNaturalist."""
     sys.path.insert(0, "label_flowers")
     from scale_lists import paged, row
 
+    f = OUT / "tags" / f"{key}{name}.csv"
+    if not f.exists():
+        got = [row(o) for o in paged({"taxon_id": INAT[key], "term_id": 12, "term_value_id": 13, "quality_grade": "research,needs_id", "photos": "true",
+                                      "d1": first, "d2": last, "swlat": 24, "swlng": -97, "nelat": 47, "nelng": -66})]
+        pd.DataFrame([g for g in got if g], columns=["id", "observed_on", "lat", "lng"]).to_csv(f, index=False)
+        print(SPECIES[key][0], len(got), "tags", flush=True)
+
+
+def test_2026(keys):
+    new = "_2026_labelled" if "labelled" in keys else "_2026"
+    keys = [k for k in keys if k != "labelled"]
+    import spring_2026_test as st
+
     fits = pd.read_csv(OUT / "summary.csv").set_index("key")
     for key in keys:
-        f = OUT / "tags" / f"{key}_2026.csv"
-        if not f.exists():
-            got = [row(o) for o in paged({"taxon_id": INAT[key], "term_id": 12, "term_value_id": 13, "quality_grade": "research,needs_id", "photos": "true",
-                                          "d1": "2026-01-01", "d2": "2026-12-10", "swlat": 24, "swlng": -97, "nelat": 47, "nelng": -66})]
-            pd.DataFrame([g for g in got if g], columns=["id", "observed_on", "lat", "lng"]).to_csv(f, index=False)
+        if new == "_2026":
+            fetch(key, "2026-01-01", "2026-12-10", new)
         d, fit = pd.read_csv(OUT / f"{key}_onsets.csv", parse_dates=["onset"]), fits.loc[key]
         sds = (0, 3, 4, 5, 6, 7)
         sk = rf.forecast_skill(d, fit.start, sds=sds, base=float(fit.base))
@@ -120,16 +164,27 @@ def test_2026(keys):
         sd = min(cover, key=lambda s: abs(cover[s] - 0.8) + (0.01 if cover[s] < 0.8 else 0))  # as in species_fit.py
         ahead = pd.Timestamp("2026-01-01") + pd.Timedelta(days=int(d.onset.dt.day_of_year.median()) - 1 - 28)
         st.run(key, {"fit": pd.Series({"base_F": fit.base, "threshold": fit.threshold, "start": fit.start, "model_sd_days": sd}), "fitted": d,
-                     "every": onsets(key, 2026).rename(columns={"site": "city", "n_obs": "n"}), "name": SPECIES[key][0],
+                     "every": onsets(key, 2026, new).rename(columns={"site": "city", "n_obs": "n"}), "name": SPECIES[key][0],
                      "dates": (ahead.strftime("%m-%d"), (ahead + pd.Timedelta(days=21)).strftime("%m-%d"))})
 
 
 def main(keys):
     with ProcessPoolExecutor(4) as ex:
         t = pd.DataFrame(ex.map(fit, keys))
-    t.to_csv(OUT / "summary.csv", index=False)
+    f = OUT / "summary.csv"
+    if f.exists():  # keep the other species' results
+        old = pd.read_csv(f)
+        pd.concat([old[~old.key.isin(t.key)], t], ignore_index=True).to_csv(f, index=False)
+    else:
+        t.to_csv(f, index=False)
     print(t.to_string(index=False))
 
 
 if __name__ == "__main__":
-    test_2026(sys.argv[2:]) if sys.argv[1:2] == ["2026"] else main(sys.argv[1:] or list(SPECIES))
+    if sys.argv[1:2] == ["2026"]:
+        test_2026(sys.argv[2:])
+    elif sys.argv[1:2] == ["fetch"]:
+        for species in sys.argv[2:] or SPECIES:
+            fetch(species)
+    else:
+        main(sys.argv[1:] or list(SPECIES))

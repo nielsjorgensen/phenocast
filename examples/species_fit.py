@@ -188,7 +188,14 @@ BATCH7 = [
     ("floating_primrose", "Floating primrose-willow", "Ludwigia peploides", 60220, None, "10-15"),
     ("european_privet", "European privet", "Ligustrum vulgare", 119805, None, "07-31"),
 ]
-for k, *_ in BATCH4 + BATCH5 + BATCH6 + BATCH7:
+# Chosen for the South by county records rather than by regulation (south_fit.py); too few people's tags to fit or test without classified photos.
+SOUTH = [
+    ("chinese_privet", "Chinese privet", "Ligustrum sinense", 128769, None, "07-15"),
+    ("chinaberry", "Chinaberry", "Melia azedarach", 53720, None, "06-30"),
+    ("nandina", "Nandina", "Nandina domestica", 127010, None, "07-31"),
+    ("princess_tree", "Princess tree", "Paulownia tomentosa", 119792, None, "06-30"),
+]
+for k, *_ in BATCH4 + BATCH5 + BATCH6 + BATCH7 + SOUTH:
     SETTINGS[k] = dict(DEFAULT, network="dense")
 LABELS_DIR = Path(os.environ.get("LABEL_DIR", cp.OUT / "label_flowers" / "scale")) / "labelled"
 # drop early strays: records more than this many days ahead of the rest (as in west_fit.py)
