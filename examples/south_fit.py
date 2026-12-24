@@ -69,7 +69,12 @@ WAVE3 = ["VETH", "SPJA", "SAOF4", "LALA4", "DAST", "CIIN", "BUDA2", "BUAR3",
          "ARIT", "IPPU2", "VEBL", "EUFO5", "WIFL", "LIJA", "AKQU"]
 # Records left out after looking at the photos. Every first photo of a site-year more than 21 days ahead of the second was listed (nine, in three
 # species); four had openly licensed photos and were viewed. One was wrong: a privet dated 2 March whose flowering photo is from another season.
-EXCLUDE = {150085156}
+# Species fitted on classified photos (2026-12-24): 23 first photos listed, all openly licensed and viewed, four left out: a bouncing bet without flowers
+# (10001546), one dated 1 January in Maine but photographed in full leaf (174008394), a spiraea that is a screenshot of a two-year-old post
+# (267470200) and a moth mullein dated 8 April in New York under trees in full leaf (112099489). Photos that look like another plant are kept: the
+# rule does not cover them (WRONG_PLANT, used only for a side calculation reported in VALIDATION.md).
+EXCLUDE = {150085156, 10001546, 174008394, 267470200, 112099489}
+WRONG_PLANT = {24275875, 219354625, 79192032, 161877633, 213241279, 281526095, 74305842, 216692787, 162133360, 218217915, 154428401}
 INAT = {"LISI": 128769, "ORUM": 56137, "MEAZ": 53720, "PATO2": 119792, "CLTE4": 62776, "TOAR": 56846, "TRSE6": 79388, "NADO":
         127010, "ALJU": 47443, "LECU": 164566, "PUMO": 62671, "PYCA80": 119793, "GLHE2": 55830, "VIMI2": 55844, "HEFU": 126583,
         "BRPA4": 128032, "IMCY": 164056, "CRSP2": 161150, "SEPU7": 79065, "LEBI2": 129677,
