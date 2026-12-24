@@ -1278,7 +1278,7 @@ The species were chosen because at least three states strictly regulate them. Ab
 | Meadow hawkweed | 110 | 6.2 | 6.3 | 7.3 | yes, by eye | 33, 6.1 v 6.3 d, 85 % | **confirmed**, barely better than the usual date |
 | Goutweed | 43 | 4.5 | 4.9 | 5.7 | yes, by eye | 15, 8.4 v 9.2 d, 60 % | fails 2026: range |
 | Chinese wisteria | 38 | 6.4 | 6.2 | 8.2 | yes | 8, 7.2 v 12.5 d, 38 % | fails 2026: too few cities, and range |
-| Moneywort | 53 | 5.1 | 5.1 | 8.5 | no, by eye (one stray photo; see below) | not tested | held back |
+| Moneywort | 53 | 5.1 | 5.1 | 8.5 | no, by eye (one stray photo; see below) | 11, 12.9 v 13.8 d, 82 % | not confirmed (see below) |
 | Water forget-me-not | 160 | 10.6 | 10.7 | 12.1 | yes, by eye | not tested | typical dates only |
 | Brown knapweed | 76 | 14.6 | 15.3 | 13.9 | no | not tested | rejected |
 | Floating primrose-willow | 25 | 16.7 | 16.6 | 18.0 | too few to compare | not tested | rejected |
@@ -1321,7 +1321,10 @@ The labels were assigned by Claude, not by a botanist (`examples/data/eye_check/
 - **2026 labels.** On the 2026 photos that people had tagged, the classifiers' flowering calls were right 99 to 100 % of the time, except false indigo-bush at 94 %, just under the 95 % it was held to.
 - **Moneywort fails on a single photo**, a golden-leaved plant without flowers dated 2 May 2021 in Ottawa, five weeks before the first real flowers. The model never used that date: the automatic stray rule had already dropped
   it. The check looks at one season at a time, and that rule compares seasons, so it could not act there. Without the photo the check gives +0.3 d and 0.6 d, a clear pass. This was only understood after the score was seen, so the
-  verdict stands as the rule was written and moneywort was not tested on 2026.
+  verdict stands as the rule was written, and moneywort was not tested on 2026 with the others.
+- **Moneywort was then tested on 2026 after all, once, as an exception** decided before its 2026 photos were fetched, because the photo that failed it was one the model never used. All 1,596 openly licensed photos were classified (precision 1.00, recall 0.90 on
+  2026's own tags). It meets the marks, 12.9 days against 13.8 at 11 cities with 82 % in range, but only because of one city: Minneapolis, where a photo the classifier calls flowering on 1 May, more than six weeks before the next, puts both 41 to 44 days
+  out. At the other ten cities the forecast misses by 3.9 days and the usual date by 3.8. So 2026 gives no evidence that the forecast is better than the usual date, and moneywort is not called confirmed.
 - **Early strays.** Six isolated first photos, all openly licensed, were viewed before looking at any model error. Four show no flowers and were left out: 42898726 (goutweed, Pittsburgh), 76728283 and 204449577 (moneywort,
   Ottawa and Chicago) and 146903538 (false indigo-bush, New York). No fit changed, because the automatic rule had already dropped all four.
 - **Two strays stay in, because the rule does not cover them.** 154742915 (meadow hawkweed, Asheville, 10 April 2023) is in flower but looks like another plant. 262665768 (Chinese wisteria, Raleigh, 19 February 2025) has open

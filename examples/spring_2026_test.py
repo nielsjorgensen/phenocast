@@ -118,8 +118,9 @@ def run(key: str, given: dict | None = None) -> pd.DataFrame:
                "inside": fitted.lat.min() - 0.05 <= c.lat <= fitted.lat.max() + 0.05,
                "usual": (usual - c.onset).days,
                "own_mean": round(seen.mean()) - c.onset.day_of_year if len(seen) >= 2 else np.nan}
-        for i, as_of in enumerate(dates):
-            cutoff = pd.Timestamp(f"2026-{as_of}") + pd.Timedelta(days=FORECAST_DAYS)
+        for i, as_of in enumerate(dates or ("own", "own+21")):
+            made = pd.Timestamp(f"2026-{as_of}") if dates else usual - pd.Timedelta(days=given["ahead"] - 21 * i)  # west_2026.py: each place's own date
+            cutoff = made + pd.Timedelta(days=FORECAST_DAYS)
             p = pc.project_event(this_year[this_year.index <= cutoff], history[history.index.year <= 2024], threshold, start,
                                  season=2026).with_model_error(sd)
             row |= {f"err{i}": (p.median - c.onset).days, f"in{i}": p.quantile(0.1) <= c.onset <= p.quantile(0.9)}
@@ -135,6 +136,7 @@ def run(key: str, given: dict | None = None) -> pd.DataFrame:
     marks = {"cities": len(s) >= MIN_CITIES, "beats usual date": e["err0"] < e["usual"], "range": s.in0.mean() >= MIN_COVERAGE}
     print(f"\n{given["name"] if given else SPECS[key][1]}: {threshold:g} F-days, base {base:g} F from {start}, model error ±{sd:g} d; "
           f"{len(s)} cities inside {fitted.lat.min():.1f}-{fitted.lat.max():.1f} N ({len(d) - len(s)} outside)")
+    dates = dates or ("four weeks before each place's usual date", "a week before it")
     print(f"  forecast {dates[0]}: RMSE {e['err0']:.1f} d, bias {s.err0.mean():+.1f}, in range {s.in0.mean():.0%}")
     print(f"  forecast {dates[1]}: RMSE {e['err1']:.1f} d, bias {s.err1.mean():+.1f}, in range {s.in1.mean():.0%}")
     print(f"  usual date: RMSE {e['usual']:.1f} d, bias {s.usual.mean():+.1f};  2026 weather in full: RMSE {e['full_weather']:.1f} d")
