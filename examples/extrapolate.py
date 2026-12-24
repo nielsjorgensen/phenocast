@@ -1,0 +1,166 @@
+"""How fast do first-flowering dates go wrong beyond the latitudes a model was fitted in?
+
+County dates stop at the northernmost and southernmost fitting sites, though many of these plants grow further out.
+To judge dates beyond the edge, the outer sites on one side are hidden, the threshold is refitted on the rest (start
+date and base stay as chosen on all sites, which flatters the test a little), and the hidden sites are predicted.
+Repeating this for every possible edge gives errors by distance beyond it, pooled over species with equal weight.
+
+Rules set before scoring: estimates are shown only where the expected error is at most 15 days (the typical-dates
+limit), and not in a direction where the models do worse than a straight line of date on latitude.
+
+Then dates are estimated for counties outside a species' tested latitudes where the plant is on record (three or more
+records, or listed as established), up to 6 degrees beyond the edge. Their ranges carry the larger of the model's
+leave-one-region-out error and its error in this test. A species that does worse than its own latitude line on a side, or
+misses by more than 15 days there, gets no estimates on that side (decided per species after seeing the pooled scores:
+it only removes estimates). Nor does a county where the date would fall within two weeks of the start of counting.
+
+Run:  cd examples && ../.venv/bin/python extrapolate.py        # writes output/extrapolation_errors.csv and _summary.csv
+      ... extrapolate.py estimate <registry.db>                # then writes output/extrapolated_dates.json
+"""
+
+from __future__ import annotations
+
+import json
+import sqlite3
+import sys
+from concurrent.futures import ProcessPoolExecutor
+from pathlib import Path
+
+import numpy as np
+import pandas as pd
+
+import broad_dates as bd
+import calibrate_plants as cp
+import phenocast as pc
+import range_fit as rf
+
+MIN_TRAIN, MIN_SITES = 15, 5
+BINS = [0, 1, 2, 3, 4, 6]
+MAX_ERROR, MAX_DISTANCE, MIN_HIDDEN_SITES, AFTER_START = 15.0, 6.0, 3, 14
+
+
+def beyond_edge(args) -> pd.DataFrame:
+    key, onsets, base, start, broad = args
+    d, cums = rf.add_weather(onsets, base, start)
+    day, rows = d.onset.dt.day_of_year, []
+    lats = np.sort(d.lat.unique())
+    for side in ("south", "north"):
+        for edge in lats:  # the outermost site kept
+            keep = d.lat >= edge if side == "south" else d.lat <= edge
+            if keep.all() or keep.sum() < MIN_TRAIN or d.site[keep].nunique() < MIN_SITES:
+                continue
+            threshold = d.dd_at_onset[keep].mean()
+            slope, at0 = np.polyfit(d.lat[keep], day[keep], 1)
+            for r in d[~keep].itertuples():
+                p = rf.predict(cums[r.site], r.season, threshold)
+                rows.append({"key": key, "broad": broad, "side": side, "edge": edge, "site": r.site, "lat": r.lat, "season": r.season,
+                             "distance": abs(edge - r.lat), "error": (p - r.onset).days if pd.notna(p) else np.nan,
+                             "line_error": at0 + slope * r.lat - r.onset.day_of_year})
+    return pd.DataFrame(rows)
+
+
+def pooled(e: pd.DataFrame) -> pd.DataFrame:
+    """By side and distance: bias and RMSE, each species weighing the same."""
+    e = e.dropna(subset=["error"]).assign(bin=lambda x: pd.cut(x.distance, BINS))
+    s = e.groupby(["side", "bin", "key"], observed=True).agg(n=("error", "size"), bias=("error", "mean"),
+                                                            mse=("error", lambda x: np.mean(x**2)), line=("line_error", lambda x: np.mean(x**2)))
+    s = s[s.n >= 3].reset_index()
+    return s.groupby(["side", "bin"], observed=True).agg(species=("key", "size"), bias=("bias", "mean"), rmse=("mse", lambda x: np.sqrt(x.mean())),
+                                                         median_rmse=("mse", lambda x: np.sqrt(x.median())), latitude_line=("line", lambda x: np.sqrt(x.mean())),
+                                                         line_median=("line", lambda x: np.sqrt(x.median()))).round(1).reset_index()
+
+
+def side_error(e: pd.DataFrame, key: str, side: str, broad: bool) -> tuple[float, str | None]:
+    """Expected error beyond this side's edge, and why no estimate is given, if so. Few hidden sites: use the group's worst distance band."""
+    own = e[(e.key == key) & (e.side == side)].dropna(subset=["error"])
+    if own.site.nunique() >= MIN_HIDDEN_SITES:
+        err, line = rf.rmse(own.error), rf.rmse(own.line_error)
+        return err, "a simple north-south rule does better there" if err > line else "the model misses by more than 15 days there" if err > MAX_ERROR else None
+    group = pooled(e[(e.broad == broad) & (e.side == side)])
+    return float(group.rmse.max()), None
+
+
+def recorded(db: sqlite3.Connection, inat_id: int, name: str) -> dict[str, tuple[int, bool]]:
+    """US counties with records of the plant: number of records, and whether that counts as a known location."""
+    tx = db.execute("SELECT taxon_id FROM taxon_identifier WHERE system = 'inaturalist' AND identifier = ?", (str(inat_id),)).fetchone() \
+        or db.execute("SELECT id FROM taxon WHERE scientific_name = ? AND rank = 'species'", (name,)).fetchone()
+    q = "SELECT county_id, sum(n_records), max(status = 'established') FROM county_status WHERE taxon_id = ? AND status <> 'eradicated' GROUP BY 1"
+    return {c[-5:]: (int(n or 0), bool((n or 0) >= 3 or est)) for c, n, est in db.execute(q, tx or ("",))}
+
+
+def estimate(registry: str):
+    import export_species_bundles as us
+    from species_explorer import species_list
+
+    e = pd.read_csv(cp.OUT / "extrapolation_errors.csv")
+    fit = {s["key"]: s["loro_rmse"] for s in e_summary()}
+    db = sqlite3.connect(f"file:{registry}?mode=ro", uri=True)
+    points = us.us_points().set_index("geoid")
+    wx = pd.read_csv(us.shared_weather(None), dtype={"geoid": str, "tmin_f": "float32", "tmax_f": "float32"}, parse_dates=["date"])
+    years, md = wx.date.dt.year.to_numpy(), (wx.date.dt.month * 100 + wx.date.dt.day).to_numpy()
+    doy = wx.date.dt.day_of_year.to_numpy()
+    rows_of = {g: np.asarray(i) for g, i in wx.groupby("geoid").indices.items()}
+    tmin, tmax = wx.tmin_f.to_numpy(), wx.tmax_f.to_numpy()
+    out = {}
+    for s in species_list():
+        ev, d = s["event"], s["onsets"]
+        spec = us.SPECS.get(ev.species)
+        known = recorded(db, spec[3] if spec else 56061, us.REGISTRY_NAMES.get(ev.species, ev.scientific_name))
+        lo, hi, dated = d.lat.min(), d.lat.max(), {c["geoid"] for c in s["counties"]}
+        start = int(ev.start.replace("-", ""))
+        start_day = pd.Timestamp(f"2001-{ev.start}").day_of_year
+        res = {"records": {g: n for g, (n, _) in known.items()}, "dates": {}, "no_date": {}, "sides": {}}
+        for side in ("south", "north"):
+            err, why = side_error(e, ev.species, side, s["broad"])
+            sd = max(err, fit[ev.species])
+            why = why or ("the model misses by more than 15 days there" if sd > MAX_ERROR else None)
+            res["sides"][side] = {"error": round(sd, 1), "excluded": why}
+            for g, (n, sure) in known.items():
+                if g in dated or g not in points.index or (points.lat[g] < lo) != (side == "south"):
+                    continue
+                away = lo - points.lat[g] if side == "south" else points.lat[g] - hi
+                reason = why or ("only one or two records" if not sure else "too far from the nearest fitting site" if away > MAX_DISTANCE else None)
+                if not reason and away <= 0:
+                    reason = "tested latitude, but no reliable date"
+                if not reason:
+                    i = rows_of[g]
+                    i = i[md[i] >= start]
+                    dd = pd.Series(pc.degree_days(tmin[i], tmax[i], base=float(ev.base), method="simple")).groupby(years[i]).cumsum().to_numpy()
+                    hit = pd.Series(doy[i][dd >= ev.threshold]).groupby(years[i][dd >= ev.threshold]).min()
+                    if len(hit) < 20:
+                        reason = "warmth needed is not reached by the end of August in most years"
+                    elif hit.median() < start_day + AFTER_START:
+                        reason = "date would fall too close to the start of counting"
+                    else:
+                        res["dates"][g] = bd.mixture_quantiles(hit, sd)
+                if reason:
+                    res["no_date"][g] = reason
+        out[ev.species] = res
+        print(f"{ev.species}: {len(res['dates'])} estimated, {len(res['no_date'])} recorded without a date; "
+              + ", ".join(f"{k} {v['error']} d{' (none: ' + v['excluded'] + ')' if v['excluded'] else ''}" for k, v in res["sides"].items()), flush=True)
+    (cp.OUT / "extrapolated_dates.json").write_text(json.dumps(out, separators=(",", ":")))
+
+
+def e_summary() -> list[dict]:
+    """Leave-one-region-out error of each species, from the same scoring the explorer shows."""
+    from species_explorer import observed_vs_predicted, species_list
+    return [{"key": s["event"].species, "loro_rmse": observed_vs_predicted(s)[2]} for s in species_list()]
+
+
+def main():
+    from species_explorer import species_list
+    jobs = [(s["event"].species, s["onsets"], float(s["event"].base), s["event"].start, s["broad"]) for s in species_list()]
+    with ProcessPoolExecutor(3) as ex:
+        e = pd.concat(ex.map(beyond_edge, jobs), ignore_index=True)
+    e.to_csv(cp.OUT / "extrapolation_errors.csv", index=False)
+    print("not reached in the year:", int(e.error.isna().sum()), "of", len(e))
+    for name, part in (("all species", e), ("weather models", e[~e.broad]), ("typical dates", e[e.broad])):
+        print(f"\n{name}\n{pooled(part).to_string(index=False)}")
+    pooled(e).to_csv(cp.OUT / "extrapolation_summary.csv", index=False)
+
+
+if __name__ == "__main__":
+    if sys.argv[1:2] == ["estimate"] and len(sys.argv) == 3:
+        estimate(str(Path(sys.argv[2]).resolve()))
+    else:
+        main()

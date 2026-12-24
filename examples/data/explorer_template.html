@@ -1,0 +1,111 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Species explorer — phenocast (local)</title>
+<style>
+:root{color-scheme:light;--bg:#fff;--panel:#f6f7f9;--ink:#1d1f23;--ink2:#5b616b;--line:#dfe2e7;--out:#e9ebee;--nod:#c3c7ce;--accent:#1757ac;--dot:#2370cd;--band:#a9cbf5;/*LIGHT*/}
+@media (prefers-color-scheme: dark){:root{color-scheme:dark;--bg:#191919;--panel:#222429;--ink:#eceef1;--ink2:#a7adb6;--line:#3a3d44;--out:#2a2c31;--nod:#5d626c;--accent:#cce3fd;--dot:#84b9f3;--band:#2c5a92;/*DARK*/}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif}
+main{max-width:1280px;margin:0 auto;padding:16px 20px 28px}
+header{display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center;margin-bottom:10px}h1{font-size:21px;margin:0 8px 0 0}
+select,input,button{font:inherit;color:var(--ink)}select,input{padding:7px 10px;border-radius:8px;border:1px solid var(--line);background:var(--panel);max-width:100%}
+.note{color:var(--ink2);font-size:13px;margin:4px 0}.badge{font-size:12.5px;border:1px solid var(--line);border-radius:99px;padding:2px 10px;color:var(--ink2)}
+[role=tablist]{display:flex;gap:4px;border-bottom:1px solid var(--line);margin-bottom:14px;overflow-x:auto}
+[role=tab]{border:0;background:none;padding:9px 14px;white-space:nowrap;color:var(--ink2);border-bottom:3px solid transparent;cursor:pointer}
+[role=tab][aria-selected=true]{color:var(--ink);font-weight:600;border-color:var(--dot)}
+button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid var(--dot);outline-offset:1px}
+.maprow{display:grid;grid-template-columns:minmax(0,1fr) 290px;gap:18px;align-items:start}
+#map{display:block;width:100%;height:auto;max-height:calc(100vh - 215px);min-height:260px}
+.c{fill:var(--out);stroke:var(--bg);stroke-width:.5}/*BINS*/.c.nod{fill:url(#pnod)}
+.stb{fill:none;stroke:var(--ink);stroke-width:1.1;opacity:.7;pointer-events:none}.c.picked{stroke:var(--ink);stroke-width:2.4}
+.stl{font-size:20px;font-weight:700;fill:var(--ink);text-anchor:middle;pointer-events:none;paint-order:stroke;stroke:var(--bg);stroke-width:4px}
+.legend{display:flex;flex-wrap:wrap;gap:4px 14px;color:var(--ink2);font-size:13px;margin-bottom:6px}.key{display:inline-flex;align-items:center;gap:6px}.key svg{width:18px;height:14px;border-radius:3px}
+.card{background:var(--panel);border-radius:12px;padding:14px 16px}.card h2{font-size:16px;margin:0 0 6px}.big{font-size:25px;font-weight:650;margin:2px 0}
+.link{border:1px solid var(--line);background:var(--bg);border-radius:8px;padding:7px 12px;cursor:pointer;margin-top:10px}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin-bottom:14px}.stat{background:var(--panel);border-radius:8px;padding:9px 12px}.stat b{display:block;font-size:19px}.stat span{color:var(--ink2);font-size:12.5px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:18px;align-items:start}h3{font-size:14.5px;margin:0 0 6px}
+.two svg{width:100%;height:auto;display:block}.axis text,.ax{font-size:10.5px;fill:var(--ink2)}.axis line{stroke:var(--line)}
+.pt{fill:var(--dot);fill-opacity:.75;stroke:var(--bg);stroke-width:1.2}.diag{stroke:var(--ink2);stroke-dasharray:4 3}
+#cal{display:block;width:100%;height:auto;max-width:1000px}.bar{fill:var(--band)}.bar.est{fill:url(#pband)}.bar.typ{stroke:var(--ink2);stroke-width:1.2;stroke-dasharray:4 3}.med{stroke:var(--accent);stroke-width:3}
+#cal text{font-size:12px;fill:var(--ink)}#cal .ax{font-size:11px;fill:var(--ink2)}#cal .cur{font-weight:700}
+#tip{position:fixed;pointer-events:none;background:var(--bg);border:1px solid var(--line);border-radius:7px;padding:6px 9px;font-size:13px;display:none;box-shadow:0 3px 10px rgba(0,0,0,.2);max-width:280px}
+#about{max-width:760px}#about li{margin:6px 0}
+@media (max-width:980px){.maprow{grid-template-columns:minmax(0,1fr) 205px;gap:12px}.card{padding:12px}.stats{grid-template-columns:repeat(auto-fit,minmax(125px,1fr))}.stat b{font-size:16px}}
+@media (max-width:620px){.maprow,.two{grid-template-columns:1fr}#map{max-height:none}main{padding:12px}}
+</style></head><body><main>
+<header><h1>Species explorer</h1><label for="sp" class="note">Species</label><select id="sp"><!--OPTIONS--></select><i id="sci" class="note"></i><span id="kind" class="badge"></span></header>
+<div role="tablist" aria-label="Views">
+<button role="tab" id="t-map" aria-controls="map-p">Map</button><button role="tab" id="t-county" aria-controls="county-p">County calendar</button><button role="tab" id="t-model" aria-controls="model-p">Model check</button><button role="tab" id="t-about" aria-controls="about-p">How to read this</button></div>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><!--PATTERNS--></defs></svg>
+<section role="tabpanel" id="map-p" aria-labelledby="t-map"><div class="legend" id="legend"></div>
+<div class="maprow"><svg viewBox="<!--VIEWBOX-->" id="map" role="img" aria-label="County map of the usual first-flowering date"><!--MAP--></svg><div class="card" id="card" aria-live="polite"></div></div></section>
+<section role="tabpanel" id="county-p" aria-labelledby="t-county" hidden>
+<label for="cty" class="note">County </label><input id="cty" list="ctys" placeholder="Type a county, e.g. Dane, WI" size="30"><datalist id="ctys"></datalist>
+<h3 id="calh" style="margin-top:14px"></h3><div class="legend" id="callegend"></div><svg id="cal" role="img" aria-label="First-flowering dates of every species in the selected county"></svg><p class="note" id="calmiss"></p></section>
+<section role="tabpanel" id="model-p" aria-labelledby="t-model" hidden><div class="stats" id="stats"></div>
+<div class="two"><div class="card"><h3>Observed and predicted first flowering, each year predicted without itself</h3><svg id="scatter" viewBox="0 0 460 340" role="img" aria-label="Observed versus predicted first flowering"></svg></div>
+<div class="card"><h3>Error in days by count start and base temperature</h3><svg id="heat" viewBox="0 0 460 150" role="img" aria-label="Error grid"></svg><p class="note" id="notes"></p></div></div></section>
+<section role="tabpanel" id="about-p" aria-labelledby="t-about" hidden><div id="about">
+<p>The map shows when a plant usually starts flowering: the middle date across 2001–2024 weather. It is a local working page and has not been published.</p>
+<ul><li><b>Tested:</b> plain colour. The county lies between the northernmost and southernmost places the model was fitted in.</li>
+<li><b>Estimated, not tested here:</b> striped. The plant is on record in the county, but no photo site that far north or south was used. Estimates reach up to 6° of latitude past the tested area, and their ranges include the model's full error.</li>
+<li><b>Recorded, no date:</b> dotted. There are records, but no date we would stand behind. Hover to see why.</li>
+<li><b>Plain grey:</b> no records we hold, and no date. In Ontario and Quebec we hold no county records, so nothing is estimated there.</li></ul>
+<p>Colour does not mean the plant grows in a county: tested areas are coloured whether or not it is on record there. Hover or click to see the number of records.</p>
+<p>Estimates were checked by hiding the outer sites, refitting, and predicting them. Beyond the edge, weather models missed by about 6–7 days and typical dates by about 10–13. All of that was between 35° and 47° N, so nothing here is known for the Deep South.</p></div></section>
+</main><div id="tip"></div>
+<script>
+const D=/*DATA*/;
+const $=i=>document.getElementById(i),tip=$('tip'),sel=$('sp'),paths=[...document.querySelectorAll('#map .c')],byG=Object.fromEntries(paths.map(p=>[p.dataset.g,p]));
+const fmt=d=>new Date(2025,0,d).toLocaleDateString('en-GB',{day:'numeric',month:'short'}),name=g=>D.names[g]||g;
+const show=(t,e)=>{tip.innerHTML=t;tip.style.display='block';tip.style.left=Math.max(4,Math.min(e.clientX+12,innerWidth-tip.offsetWidth-8))+'px';tip.style.top=Math.min(e.clientY+12,innerHeight-tip.offsetHeight-8)+'px'},hide=()=>tip.style.display='none';
+const doy=m=>Math.round((new Date(2025,m-1,1)-new Date(2025,0,1))/864e5)+1;
+let picked='55025';
+function look(s,g){const n=s.rec[g]||0,v=s.counties[g]||s.est[g];return{v,kind:s.counties[g]?'tested':s.est[g]?'est':s.nod[g]?'nod':'out',n,why:s.nod[g]}}
+function recText(s,g,n){return g.startsWith('CA')?'No county records held for Canada':n?n.toLocaleString()+' record'+(n>1?'s':'')+' in this county':'No records held for this county'}
+const kindText={tested:'Tested at this latitude',est:'Estimated, not tested here',nod:'Recorded, but no date',out:'No date'};
+const sw=c=>'<svg aria-hidden="true"><rect width="18" height="14" class="c '+c+'"/></svg>';
+function render(){
+  const s=D.species[sel.value];$('sci').textContent=s.sci;$('kind').textContent=s.broad?'Typical dates only, not a forecast':'Weather model';
+  const meds=Object.values(s.counties).concat(Object.values(s.est)).map(v=>v[1]),lo=Math.min(...meds),hi=Math.max(...meds),w=Math.max(1,Math.ceil((hi-lo+1)/5));
+  const edges=[1,2,3,4].map(i=>lo+w*i),bin=d=>{const i=edges.findIndex(e=>d<e);return i<0?4:i};
+  for(const p of paths){const k=look(s,p.dataset.g);p.setAttribute('class','c'+(k.v?' '+(k.kind==='est'?'e':'b')+bin(k.v[1]):k.kind==='nod'?' nod':'')+(p.dataset.g===picked?' picked':''))}
+  const labs=['by '+fmt(edges[0]-1),...[0,1,2].map(i=>fmt(edges[i])+'–'+fmt(edges[i+1]-1)),'from '+fmt(edges[3])];
+  $('legend').innerHTML=labs.map((l,i)=>'<span class="key">'+sw('b'+i)+l+'</span>').join('')+(Object.keys(s.est).length?'<span class="key">'+sw('e2')+'striped: estimated, not tested here</span>':'')+
+    (Object.keys(s.nod).length?'<span class="key">'+sw('nod')+'recorded, no date</span>':'')+'<span class="key">'+sw('')+'no records or date</span>';
+  card();model(s);calendar();
+}
+function card(){const s=D.species[sel.value],k=look(s,picked);
+  $('card').innerHTML='<h2>'+name(picked)+'</h2>'+(k.v?'<div class="note">'+s.name+' usually starts flowering</div><div class="big">'+fmt(k.v[1])+'</div><div>8 years in 10: '+fmt(k.v[0])+' to '+fmt(k.v[2])+'</div>':'<div>No date for '+s.name+'</div>')+
+    '<p class="note">'+kindText[k.kind]+(k.why?': '+k.why:'')+'<br>'+recText(s,picked,k.n)+'</p><button class="link" id="go">See every species here</button>';
+  $('go').onclick=()=>tab('county')}
+function pick(g){byG[picked]?.classList.remove('picked');picked=g;const p=byG[g];if(p){p.classList.add('picked');p.parentNode.insertBefore(p,document.querySelector('#map .stb'))}$('cty').value=name(g);card();calendar()}
+function calendar(){
+  const g=picked,all=Object.entries(D.species).map(([k,s])=>({k,s,...look(s,g)})),rows=all.filter(r=>r.v).sort((a,b)=>a.v[1]-b.v[1]);
+  $('calh').textContent='First flowering in '+name(g)+(rows.length?'':': no dates');
+  $('callegend').innerHTML='<span class="key"><svg><rect width="18" height="14" class="bar"/></svg>weather model</span><span class="key"><svg><rect x="1" y="1" width="16" height="12" class="bar typ"/></svg>typical dates only</span><span class="key"><svg><rect width="18" height="14" class="bar est"/></svg>striped: estimated, not tested here</span><span class="key">line: middle date; bar: 8 years in 10</span>';
+  const W=1000,L=190,R=14,rh=22,T=6,H=T+rows.length*rh+24,x0=Math.min(60,...rows.map(r=>r.v[0]-3)),x1=Math.max(200,...rows.map(r=>r.v[2]+3)),X=v=>L+(v-x0)/(x1-x0)*(W-L-R);let h='';
+  for(let m=1;m<=12;m++){const v=doy(m);if(v>=x0&&v<=x1)h+='<line x1="'+X(v)+'" x2="'+X(v)+'" y1="'+T+'" y2="'+(H-20)+'" style="stroke:var(--line)"/><text class="ax" x="'+X(v)+'" y="'+(H-6)+'" text-anchor="middle">'+fmt(v)+'</text>'}
+  rows.forEach((r,i)=>{const y=T+i*rh,v=r.v;h+='<g data-t="<b>'+r.s.name.replace(/"/g,'')+'</b><br>middle '+fmt(v[1])+'<br>8 years in 10: '+fmt(v[0])+' to '+fmt(v[2])+'<br>'+kindText[r.kind]+'"><rect x="0" y="'+y+'" width="'+W+'" height="'+rh+'" fill="transparent"/><text class="'+(r.k===sel.value?'cur':'')+'" x="'+(L-10)+'" y="'+(y+15)+'" text-anchor="end">'+r.s.name+'</text><rect class="bar'+(r.kind==='est'?' est':'')+(r.s.broad?' typ':'')+'" x="'+X(v[0])+'" y="'+(y+4)+'" width="'+Math.max(3,X(v[2])-X(v[0]))+'" height="14" rx="4"/><line class="med" x1="'+X(v[1])+'" x2="'+X(v[1])+'" y1="'+(y+2)+'" y2="'+(y+20)+'"/></g>'});
+  const c=$('cal');c.setAttribute('viewBox','0 0 '+W+' '+H);c.innerHTML=h;hover(c.querySelectorAll('g'));
+  const miss=all.filter(r=>r.kind==='nod');$('calmiss').textContent=miss.length?'Also recorded here, without a date: '+miss.map(r=>r.s.name+' ('+r.why+')').join('; ')+'.':'';
+}
+function hover(l){l.forEach(c=>{c.onmousemove=e=>show(c.dataset.t,e);c.onmouseleave=hide})}
+function model(s){
+  const st=[[s.threshold.toLocaleString()+' °F-days','from '+{'01-01':'1 Jan','02-01':'1 Feb','03-01':'1 Mar','04-01':'1 Apr'}[s.start]+', base '+s.base+' °F'],[s.loyo+' days','error in years left out'],[s.loro+' days','error in regions left out'],[s.calendar+' days',"error of each site's usual date"],[s.n+' site-years',s.sites+' sites, '+s.seasons+' seasons']];
+  for(const d of['south','north']){const x=s.sides[d];if(x)st.push([x.excluded?'none':'±'+x.error+' days','estimates to the '+d+(x.excluded?': '+x.excluded:'')])}
+  $('stats').innerHTML=st.map(x=>'<div class="stat"><b>'+x[0]+'</b><span>'+x[1]+'</span></div>').join('');
+  const P=s.points,all=P.flatMap(p=>[p[0],p[1]]),a=Math.min(...all)-5,b=Math.max(...all)+5,L=54,R=12,T=8,B=36,W=460,H=340,X=v=>L+(v-a)/(b-a)*(W-L-R),Y=v=>H-B-(v-a)/(b-a)*(H-T-B);let g='<g class="axis">';
+  for(let m=1;m<=12;m++){const v=doy(m);if(v>=a&&v<=b)g+='<line x1="'+X(v)+'" x2="'+X(v)+'" y1="'+T+'" y2="'+(H-B)+'"/><text x="'+X(v)+'" y="'+(H-B+14)+'" text-anchor="middle">'+fmt(v)+'</text><line x1="'+L+'" x2="'+(W-R)+'" y1="'+Y(v)+'" y2="'+Y(v)+'"/><text x="'+(L-5)+'" y="'+(Y(v)+3)+'" text-anchor="end">'+fmt(v)+'</text>'}
+  g+='</g><text class="ax" x="'+((L+W-R)/2)+'" y="'+(H-4)+'" text-anchor="middle">observed</text><text class="ax" text-anchor="middle" transform="translate(10 '+((H-B)/2)+') rotate(-90)">predicted</text><line class="diag" x1="'+X(a)+'" y1="'+Y(a)+'" x2="'+X(b)+'" y2="'+Y(b)+'"/>';
+  g+=P.map(p=>'<circle class="pt" r="4.5" cx="'+X(p[0])+'" cy="'+Y(p[1])+'" data-t="'+p[2]+': observed '+fmt(p[0])+', predicted '+fmt(p[1])+'"/>').join('');$('scatter').innerHTML=g;hover($('scatter').querySelectorAll('.pt'));
+  const starts=['01-01','02-01','03-01','04-01'],bases=[...new Set(s.scan.map(r=>r[1]))].sort((x,y)=>x-y),vals=s.scan.map(r=>r[2]),mn=Math.min(...vals),mx=Math.max(...vals),cw=(460-64)/bases.length,ch=30,best=s.scan.find(r=>r[2]===mn);let h='<g class="axis">'+bases.map((v,i)=>'<text x="'+(64+i*cw+cw/2)+'" y="'+(4*ch+15)+'" text-anchor="middle">'+v+' °F</text>').join('')+starts.map((v,j)=>'<text x="58" y="'+(j*ch+19)+'" text-anchor="end">from '+['1 Jan','1 Feb','1 Mar','1 Apr'][j]+'</text>').join('')+'</g>';
+  for(const r of s.scan){const i=bases.indexOf(r[1]),j=starts.indexOf(r[0]),q=(r[2]-mn)/Math.max(1e-9,mx-mn);h+='<rect x="'+(64+i*cw+1)+'" y="'+(j*ch+1)+'" width="'+(cw-2)+'" height="'+(ch-2)+'" rx="4" style="fill:var(--dot);fill-opacity:'+(.38*(1-q)+.04).toFixed(2)+(r===best?';stroke:var(--ink);stroke-width:2':'')+'"/><text x="'+(64+i*cw+cw/2)+'" y="'+(j*ch+19)+'" text-anchor="middle" style="font-size:11px;fill:var(--ink)">'+r[2].toFixed(1)+'</text>'}
+  starts.forEach((v,j)=>{if(!s.scan.some(r=>r[0]===v))h+='<text class="ax" x="68" y="'+(j*ch+19)+'">ruled out: some plants flower before this date</text>'});$('heat').innerHTML=h;$('notes').textContent=s.notes;
+}
+const tabs=[...document.querySelectorAll('[role=tab]')];
+function tab(k,focus){tabs.forEach(t=>{const on=t.id==='t-'+k;t.setAttribute('aria-selected',on);t.tabIndex=on?0:-1;$(t.getAttribute('aria-controls')).hidden=!on;if(on&&focus)t.focus()});hide();history.replaceState(null,'','#'+k)}
+tabs.forEach((t,i)=>{t.onclick=()=>tab(t.id.slice(2));t.onkeydown=e=>{const d={ArrowRight:1,ArrowLeft:-1}[e.key];if(d)tab(tabs[(i+d+tabs.length)%tabs.length].id.slice(2),true)}});
+paths.forEach(p=>{const g=p.dataset.g;p.onmousemove=e=>{const s=D.species[sel.value],k=look(s,g);show('<b>'+name(g)+'</b><br>'+(k.v?'usually '+fmt(k.v[1])+' ('+fmt(k.v[0])+' to '+fmt(k.v[2])+')<br>':'')+kindText[k.kind]+(k.why?': '+k.why:'')+'<br>'+recText(s,g,k.n),e)};p.onmouseleave=hide;p.onclick=()=>pick(g)});
+const ids=Object.fromEntries(Object.entries(D.names).map(([g,n])=>[n,g]));$('ctys').innerHTML=Object.keys(ids).sort().map(n=>'<option value="'+n.replace(/"/g,'&quot;')+'">').join('');
+$('cty').onchange=e=>{const q=e.target.value.trim().toLowerCase(),n=Object.keys(ids).find(n=>n.toLowerCase()===q)||(q&&Object.keys(ids).find(n=>n.toLowerCase().replace(' county','').startsWith(q)));if(n)pick(ids[n]);else e.target.value=name(picked)};
+sel.onchange=render;render();pick(picked);tab(['map','county','model','about'].includes(location.hash.slice(1))?location.hash.slice(1):'map');
+</script></body></html>

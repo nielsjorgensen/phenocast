@@ -1129,6 +1129,28 @@ forecast; viper's bugloss and hoary alyssum were given typical dates afterwards 
 **Decision (2026-12-23):** viper's bugloss and hoary alyssum get typical dates (added to the table above). Common tansy keeps its
 dates, with a caution and low confidence. Burning bush is left out.
 
+## Dates beyond the tested latitudes (2026-12-23)
+
+County dates stop at the northernmost and southernmost sites a species was fitted at. Those edges are limits of the photo
+data, not of the plants: 23 % of the eastern US counties where these species are on record had no date. `examples/extrapolate.py` asks
+how wrong a date gets past the edge. It hides the outer sites on one side, refits the threshold on the rest and predicts the hidden sites,
+for every possible edge. Errors by distance past it, each species weighing the same:
+
+| Degrees of latitude past the edge | Weather models, south / north (d) | Latitude line (d) | Typical dates, south / north (d) | Latitude line (d) |
+|---|---|---|---|---|
+| 0-1 | 6.3 / 5.8 | 8.2 / 7.8 | 10.4 / 9.9 | 12.7 / 11.7 |
+| 2-3 | 7.0 / 5.7 | 14.8 / 9.9 | 10.8 / 10.3 | 22.2 / 18.6 |
+| 4-6 | 6.8 / 5.8 | 20.3 / 13.6 | 13.0 / 11.8 | 33.8 / 51.2 |
+
+- **Used for estimates, always marked as such:** 2,846 species-county dates in US counties outside the tested latitudes with three or more records
+  (or listed as established), at most 6° past the edge, with ranges that carry the model's full error. 2,923 more have records but no
+  estimate, 2,593 of them because there are only one or two records. They appear only in the local species explorer, not in the catalogue, the public forecast or the registry.
+- **Rules:** set before scoring, estimates needed an expected error of 15 days or less and a better score than the latitude line. Applying both
+  species by species was decided after seeing the pooled scores. It only removes estimates: cypress spurge, lesser celandine and spotted knapweed get none to the south.
+- **Limits:** start date and base were chosen with the hidden sites included, which flatters the test a little. Every site lies between 35° and
+  47° N, so nothing is shown about the Deep South, where mild winters could change the timing. Common tansy and Japanese honeysuckle have too few hidden sites and use
+  the pooled error.
+
 ## Caveats
 
 - Sample sizes are small (10–58 site-years); several stages span few seasons.
