@@ -23,6 +23,9 @@ KEYS = ["callery_pear", "tatarian_honeysuckle", "japanese_barberry", "oriental_b
         "norway_maple", "glossy_buckthorn", "yellow_flag_iris", "wild_parsnip", "japanese_knotweed", "bells_honeysuckle"]
 SPEC = {s[0]: s for s in spf.SPECIES + spf.BATCH2 + spf.BATCH4 + spf.BATCH5 + spf.BATCH6 + spf.BATCH7 + spf.SOUTH}
 SPEC["bells_honeysuckle"] = ("bells_honeysuckle", "Bell's honeysuckle", "Lonicera x bella", 170851, None, "07-15")
+import south_fit  # noqa: E402
+for k, (common, sci, end) in south_fit.SPECIES.items():  # the southern species, unless an earlier batch has them
+    SPEC.setdefault(south_fit.slug(k), (south_fit.slug(k), common, sci, south_fit.INAT[k], None, end))
 FIELDS = ["id", "observed_on", "lat", "lng", "site", "region", "photo", "tagged", "flowering", "values"]
 
 

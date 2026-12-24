@@ -1,7 +1,9 @@
-# Chinese privet's 2026 photos: list those near the southern network's sites, and label them with a classifier that has
-# seen only 2017-2025 tags, at the cutoff screen.py chose on those years. People's tags are kept where they exist.
-#   LABEL_DIR=<folder> south_label.py list     (phenocast's environment)
-#   LABEL_DIR=<folder> south_label.py label    (labelling environment, after scale_embed.py and screen.py)
+# Photo lists and spring 2026 labels for the southern species (south_fit.py). Set SITES=south and LABEL_DIR=<folder>.
+#   south_label.py lists <key ...>   (phenocast's environment) every photo within 50 km of a site: lists/<key>.csv for 2017-2025 and, kept
+#                                    apart so that no classifier or cutoff sees it, lists/<key>_2026.csv
+#   south_label.py 2026 <key ...>    (labelling environment, after scale_embed.py and scale_label.py) labels 2026 with a classifier
+#                                    trained on 2017-2025 tags, at the cutoff chosen on them; people's tags are kept where they exist
+# Chinese privet, fitted on tags, takes its cutoff from screen.py.
 import os, sys
 
 import numpy as np
@@ -10,45 +12,50 @@ import pandas as pd
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(HERE, ".."))
 sys.path.insert(0, HERE)
+import species_fit as spf  # noqa: E402
 from scale_lists import SPEC, WORK, paged, row, save  # noqa: E402
 
-KEY, TAGS = "chinese_privet", "LISI"
-NEW = os.path.join(WORK, "lists", f"{KEY}_2026.csv")
 
-
-def listing():
-    from south_fit import km, network
-
-    sites, out = list(network().values()), []
-    for o in paged({"taxon_id": SPEC[KEY][3], "quality_grade": "research,needs_id", "photos": "true", "d1": "2026-01-01", "d2": f"2026-{SPEC[KEY][5]}",
-                    "swlat": 24, "swlng": -97, "nelat": 47, "nelng": -66}):
+def listing(key):
+    end, old, new = SPEC[key][5], [], []
+    for o in paged({"taxon_id": SPEC[key][3], "quality_grade": "research,needs_id", "photos": "true", "d1": "2017-01-01", "d2": "2026-12-10",
+                    "month": ",".join(map(str, range(1, int(end[:2]) + 1))), "swlat": 24, "swlng": -97.5, "nelat": 47.5, "nelng": -66}):
         r = row(o)
-        if r and min(km(r["lat"], r["lng"], a, b) for a, b, _ in sites) <= 50:
-            out.append(r)
-    os.makedirs(os.path.dirname(NEW), exist_ok=True)
-    save(out, NEW)
-    print(len(out), "photos near sites;", sum("inaturalist-open-data" in r["photo"] for r in out), "openly licensed;", sum(r["tagged"] for r in out), "tagged")
+        if r and r["observed_on"][5:] <= end:
+            for site, (lat, lon, region) in spf.sites("south").items():
+                if spf._km(r["lat"], r["lng"], lat, lon) <= 50:
+                    (new if r["observed_on"] >= "2026" else old).append({**r, "site": site, "region": region})
+    save(old, os.path.join(WORK, "lists", f"{key}.csv"))
+    save(new, os.path.join(WORK, "lists", f"{key}_2026.csv"))
+    n = len({r["id"] for r in old + new if "inaturalist-open-data" in r["photo"]})
+    print(f"{key}: {len({r['id'] for r in old})} photos to 2025, {len({r['id'] for r in new})} in 2026; {n} openly licensed, about {n * 46e3 / 1e9:.2f} GB", flush=True)
 
 
-def label():
+def label(key):
     from label_2026 import embeddings
     from sklearn.linear_model import LogisticRegression
 
-    old, new = pd.read_csv(os.path.join(WORK, "train", f"{KEY}.csv")), pd.read_csv(NEW).drop_duplicates("id")
+    fitted = pd.read_csv(os.path.join(WORK, "classifier_summary.csv")).set_index("key") if key != "chinese_privet" else None
+    cut = float((pd.read_csv(os.path.join(WORK, "screen_first4.csv")).set_index("key") if fitted is None else fitted).cutoff[key])
+    parts = [f for f in (os.path.join(WORK, s, f"{key}.csv") for s in ("lists", "train")) if os.path.exists(f)]
+    old, new = pd.concat([pd.read_csv(f) for f in parts]), pd.read_csv(os.path.join(WORK, "lists", f"{key}_2026.csv")).drop_duplicates("id")
+    old = old[old.tagged == 1].drop_duplicates("id")
+    assert old.observed_on.max() < "2026"
     emb = embeddings(WORK, [*old.id, *new.id])
     old = old[old.id.isin(emb)]
     m = LogisticRegression(max_iter=3000, class_weight="balanced").fit(np.stack([emb[i] for i in old.id]), old.flowering)
-    cut = float(pd.read_csv(os.path.join(WORK, "screen.csv")).set_index("key").cutoff[KEY])
     has = new.id.isin(emb).to_numpy()
     new["p"] = np.nan
-    new.loc[has, "p"] = m.predict_proba(np.stack([emb[i] for i in new.id[has]]))[:, 1]
+    if has.any():
+        new.loc[has, "p"] = m.predict_proba(np.stack([emb[i] for i in new.id[has]]))[:, 1]
     new["label"] = np.where(new.tagged == 1, new.flowering, (new.p >= cut).astype(int))
     t = new[(new.tagged == 1) & has]
     hit = ((t.p >= cut) & (t.flowering == 1)).sum()
-    print(f"cutoff {cut}; {has.sum()} of {len(new)} embedded, {int(new.label.sum())} in flower; on {len(t)} tags of 2026 "
+    print(f"{key}: cutoff {cut}; {has.sum()} of {len(new)} embedded, {int(new.label.sum())} in flower; on {len(t)} tags of 2026 "
           f"({int(t.flowering.sum())} flowering) precision {hit / max((t.p >= cut).sum(), 1):.3f}, recall {hit / max(t.flowering.sum(), 1):.3f}")
-    new[new.label == 1][["id", "observed_on", "lat", "lng"]].to_csv(os.path.join(HERE, "..", "output", "south_fit", "tags", f"{TAGS}_2026_labelled.csv"), index=False)
+    new.drop(columns=["photo"]).to_csv(os.path.join(WORK, f"{key}_2026_labelled.csv"), index=False)
 
 
 if __name__ == "__main__":
-    {"list": listing, "label": label}[sys.argv[1]]()
+    for k in sys.argv[2:]:
+        {"lists": listing, "2026": label}[sys.argv[1]](k)

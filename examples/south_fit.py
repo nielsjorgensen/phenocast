@@ -16,6 +16,8 @@ Run:  cd examples && ../.venv/bin/python south_fit.py fetch  # tags from iNatura
       cd examples && ../.venv/bin/python south_fit.py        # reads output/south_fit/tags/<key>.csv
       cd examples && ../.venv/bin/python south_fit.py 2026 LISI ORUM
       cd examples && ../.venv/bin/python south_fit.py 2026 labelled LISI
+      cd examples && ../.venv/bin/python south_fit.py labelled <key ...>          # fits on photos classified by label_flowers/
+      cd examples && ../.venv/bin/python south_fit.py 2026 classified <key ...>
 """
 
 from __future__ import annotations
@@ -28,7 +30,6 @@ import pandas as pd
 
 import calibrate_plants as cp
 import range_fit as rf
-import south_check as sc
 import species_fit as spf
 from phenocast.validate import observed_onsets
 
@@ -74,25 +75,31 @@ INAT = {"LISI": 128769, "ORUM": 56137, "MEAZ": 53720, "PATO2": 119792, "CLTE4": 
         "BRPA4": 128032, "IMCY": 164056, "CRSP2": 161150, "SEPU7": 79065, "LEBI2": 129677,
         "VETH": 59029, "SPJA": 125790, "SAOF4": 56154, "LALA4": 61009, "DAST": 55854, "CIIN": 52913, "BUDA2": 75916, "BUAR3": 135229,
         "ARIT": 61168, "IPPU2": 52344, "VEBL": 59028, "EUFO5": 130893, "WIFL": 170331, "LIJA": 77739, "AKQU": 126249}
-GULF = {"AL", "MS", "LA", "AR", "TX"}
 
 
-def km(lat, lon, lat2, lon2):
-    a = np.sin(np.radians(lat2 - lat) / 2) ** 2 + np.cos(np.radians(lat)) * np.cos(np.radians(lat2)) * np.sin(np.radians(lon2 - lon) / 2) ** 2
-    return 2 * 6371 * np.arcsin(np.sqrt(a))
+def _flowering(f) -> pd.DataFrame:
+    d = pd.read_csv(f, parse_dates=["observed_on"])
+    return d[d.label == 1] if "label" in d else d
+
+
+def slug(key: str) -> str:
+    """The name the labelling scripts use for a species."""
+    return SPECIES[key][0].lower().replace(" ", "_").replace("-", "_")
+
+
+km = spf._km
 
 
 def network() -> dict:
-    out = dict(spf.sites("dense"))
-    for city, (lat, lon) in sc.CITIES.items():
-        if min(km(lat, lon, a, b) for a, b, _ in out.values()) >= 70:
-            out[city] = (lat, lon, "Gulf South" if city[-2:] in GULF else "Atlantic South")
-    return out
+    return spf.sites("south")
 
 
-def onsets(key: str, last: int = 2025, new: str = "_2026") -> pd.DataFrame:
+def onsets(key: str, last: int = 2025, new: str = "_2026", labelled: bool = False) -> pd.DataFrame:
     files = [OUT / "tags" / f"{key}.csv"] + ([OUT / "tags" / f"{key}{new}.csv"] if last == 2026 else [])
-    d, rows = pd.concat([pd.read_csv(f, parse_dates=["observed_on"]) for f in files]).drop_duplicates("id"), []
+    if labelled:  # photos classified by label_flowers/, people's tags kept where they exist
+        folder = cp.OUT / "label_flowers" / "south"
+        files = [folder / "labelled" / f"{slug(key)}.csv"] + ([folder / f"{slug(key)}_2026_labelled.csv"] if last == 2026 else [])
+    d, rows = pd.concat([_flowering(f) for f in files]).drop_duplicates("id"), []
     d = d[~d.id.isin(EXCLUDE)]
     for site, (lat, lon, region) in network().items():
         near = d[km(lat, lon, d.lat, d.lng) <= rf.RADIUS_KM]
@@ -114,10 +121,10 @@ def latitude_line(d: pd.DataFrame) -> float:
     return rf.rmse(err)
 
 
-def fit(key: str) -> dict:
-    d = onsets(key)
+def fit(key: str, labelled: bool = False) -> dict:
+    d = onsets(key, labelled=labelled)
     south = d.region.isin(["Gulf South", "Atlantic South"])
-    row = {"key": key, "name": SPECIES[key][0], "site_years": len(d), "south": int(south.sum()), "sites": d.site.nunique(), "seasons": d.season.nunique()}
+    row = {"key": key, "name": SPECIES[key][0], "source": "classified" if labelled else "tags", "site_years": len(d), "south": int(south.sum()), "sites": d.site.nunique(), "seasons": d.season.nunique()}
     if len(d) < 20 or row["seasons"] < 5 or d.region.nunique() < 2:
         return {**row, "verdict": "too little data"}
     d.to_csv(OUT / f"{key}_onsets.csv", index=False)
@@ -150,12 +157,13 @@ def fetch(key: str, first: str = "2017-01-01", last: str = "2025-12-31", name: s
 
 def test_2026(keys):
     new = "_2026_labelled" if "labelled" in keys else "_2026"
-    keys = [k for k in keys if k != "labelled"]
+    classified = "classified" in keys  # species fitted on classified photos
+    keys = [k for k in keys if k not in ("labelled", "classified")]
     import spring_2026_test as st
 
     fits = pd.read_csv(OUT / "summary.csv").set_index("key")
     for key in keys:
-        if new == "_2026":
+        if new == "_2026" and not classified:
             fetch(key, "2026-01-01", "2026-12-10", new)
         d, fit = pd.read_csv(OUT / f"{key}_onsets.csv", parse_dates=["onset"]), fits.loc[key]
         sds = (0, 3, 4, 5, 6, 7)
@@ -164,13 +172,14 @@ def test_2026(keys):
         sd = min(cover, key=lambda s: abs(cover[s] - 0.8) + (0.01 if cover[s] < 0.8 else 0))  # as in species_fit.py
         ahead = pd.Timestamp("2026-01-01") + pd.Timedelta(days=int(d.onset.dt.day_of_year.median()) - 1 - 28)
         st.run(key, {"fit": pd.Series({"base_F": fit.base, "threshold": fit.threshold, "start": fit.start, "model_sd_days": sd}), "fitted": d,
-                     "every": onsets(key, 2026, new).rename(columns={"site": "city", "n_obs": "n"}), "name": SPECIES[key][0],
+                     "every": onsets(key, 2026, new, labelled=classified).rename(columns={"site": "city", "n_obs": "n"}), "name": SPECIES[key][0],
                      "dates": (ahead.strftime("%m-%d"), (ahead + pd.Timedelta(days=21)).strftime("%m-%d"))})
 
 
 def main(keys):
+    labelled, keys = "labelled" in keys, [k for k in keys if k != "labelled"]
     with ProcessPoolExecutor(4) as ex:
-        t = pd.DataFrame(ex.map(fit, keys))
+        t = pd.DataFrame(ex.map(fit, keys, [labelled] * len(keys)))
     f = OUT / "summary.csv"
     if f.exists():  # keep the other species' results
         old = pd.read_csv(f)

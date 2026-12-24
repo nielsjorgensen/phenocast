@@ -205,9 +205,20 @@ for k in ("norway_maple_leafout", "common_buckthorn_leafout"):
 OUT = cp.OUT / "species_fit"
 
 
+def _km(lat, lon, lat2, lon2):
+    a = np.sin(np.radians(lat2 - lat) / 2) ** 2 + np.cos(np.radians(lat)) * np.cos(np.radians(lat2)) * np.sin(np.radians(lon2 - lon) / 2) ** 2
+    return 2 * 6371 * np.arcsin(np.sqrt(a))
+
+
 def sites(network: str) -> dict:
     base = {k: v for k, v in rf.SITES.items() if v[2] != "West"}
-    return {**base, **EXTRA_SITES} if network == "dense" else base
+    out = {**base, **EXTRA_SITES} if network in ("dense", "south") else base
+    if network == "south" or (network == "dense" and os.environ.get("SITES") == "south"):  # SITES=south: the labelling scripts, for southern species
+        from south_check import CITIES
+        for city, (lat, lon) in CITIES.items():
+            if min(_km(lat, lon, a, b) for a, b, _ in out.values()) >= 70:
+                out[city] = (lat, lon, "Gulf South" if city[-2:] in {"AL", "MS", "LA", "AR", "TX"} else "Atlantic South")
+    return out
 
 
 def inat_onsets(inat_id: int, window_end: str, annotation: str = "flowers", network: str = "base") -> pd.DataFrame:
