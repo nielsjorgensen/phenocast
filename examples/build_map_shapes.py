@@ -16,7 +16,8 @@ Needs the optional tools `pyshp` and `shapely` (only for this script).
 With a Statistics Canada census division file (lcd_000b21a_e.shp), Ontario and Quebec
 divisions inside BBOX are drawn too (see canada_divisions.py).
 
-Run:  cd examples && ../.venv/bin/python build_map_shapes.py <cb_2024_us_county_500k.shp> [lcd_000b21a_e.shp]
+Run:  cd examples && ../.venv/bin/python build_map_shapes.py <cb_2024_us_county_500k.shp> [lcd_000b21a_e.shp] [--south]
+With --south the map runs down to the Gulf and Florida and goes to map_shapes_south.json, for the local species explorer.
 """
 
 from __future__ import annotations
@@ -74,7 +75,9 @@ def path_d(geom, fx, fy) -> str:
     return "".join(parts)
 
 
-def main(shp: Path, canada_shp: Path | None = None):
+def main(shp: Path, canada_shp: Path | None = None, south: bool = False):
+    if south:
+        BBOX["lat"] = (24.0, BBOX["lat"][1])
     in_range = set(
         line.split(",")[1] for line in (HERE / "data" / "counties_garlic_mustard.csv").read_text().splitlines()[1:]
     )
@@ -115,7 +118,7 @@ def main(shp: Path, canada_shp: Path | None = None):
         g = unary_union(members).buffer(0)
         g = g.simplify(SIMPLIFY_M * 1.5, preserve_topology=True)
         out["states"][st] = path_d(g, fx, fy)
-        n_in = sum(1 for gid, (_, s, _) in counties.items() if s == st and gid in in_range)
+        n_in = sum(1 for gid, (_, s, _) in counties.items() if s == st and (south or gid in in_range))
         if n_in < MIN_LABEL_COUNTIES or g.area / 1e6 < MIN_LABEL_AREA_KM2:
             continue
         # label at the largest piece's representative point (Michigan's lower peninsula, not the UP)
@@ -123,7 +126,7 @@ def main(shp: Path, canada_shp: Path | None = None):
         pt = biggest.representative_point()
         out["labels"][st] = [round(fx(pt.x), 1), round(fy(pt.y), 1)]
 
-    dest = HERE / "data" / "map_shapes.json"
+    dest = HERE / "data" / ("map_shapes_south.json" if south else "map_shapes.json")
     dest.write_text(json.dumps(out, separators=(",", ":")))
     n_in = sum(c["in_range"] for c in out["counties"].values())
     print(f"{len(out['counties'])} counties ({n_in} in range), {len(out['states'])} states, "
@@ -131,6 +134,7 @@ def main(shp: Path, canada_shp: Path | None = None):
 
 
 if __name__ == "__main__":
-    if len(sys.argv) not in (2, 3):
+    args = [a for a in sys.argv[1:] if a != "--south"]
+    if len(args) not in (1, 2):
         sys.exit(__doc__)
-    main(Path(sys.argv[1]), Path(sys.argv[2]) if len(sys.argv) == 3 else None)
+    main(Path(args[0]), Path(args[1]) if len(args) == 2 else None, "--south" in sys.argv)

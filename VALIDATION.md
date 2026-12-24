@@ -1142,14 +1142,33 @@ for every possible edge. Errors by distance past it, each species weighing the s
 | 2-3 | 7.0 / 5.7 | 14.8 / 9.9 | 10.8 / 10.3 | 22.2 / 18.6 |
 | 4-6 | 6.8 / 5.8 | 20.3 / 13.6 | 13.0 / 11.8 | 33.8 / 51.2 |
 
-- **Used for estimates, always marked as such:** 2,846 species-county dates in US counties outside the tested latitudes with three or more records
-  (or listed as established), at most 6° past the edge, with ranges that carry the model's full error. 2,923 more have records but no
-  estimate, 2,593 of them because there are only one or two records. They appear only in the local species explorer, not in the catalogue, the public forecast or the registry.
+- **Used for estimates, always marked as such:** 3,298 species-county dates in US counties outside the tested latitudes with three or more records
+  (or listed as established), at most 6° past the edge, with ranges that carry the model's full error. 5,494 more have records but no
+  estimate, 3,910 of them because there are only one or two records. They appear only in the local species explorer, not in the catalogue, the public forecast or the registry.
 - **Rules:** set before scoring, estimates needed an expected error of 15 days or less and a better score than the latitude line. Applying both
   species by species was decided after seeing the pooled scores. It only removes estimates: cypress spurge, lesser celandine and spotted knapweed get none to the south.
 - **Limits:** start date and base were chosen with the hidden sites included, which flatters the test a little. Every site lies between 35° and
-  47° N, so nothing is shown about the Deep South, where mild winters could change the timing. Common tansy and Japanese honeysuckle have too few hidden sites and use
+  47° N, so this test says nothing about the Deep South; see the next section. Common tansy and Japanese honeysuckle have too few hidden sites and use
   the pooled error.
+
+## South of 35° N: most dates do not hold (2026-12-23)
+
+No species has a fitting site south of Chattanooga. `examples/south_check.py` compares unchanged thresholds with people's flowering tags within
+50 km of 34 southern cities, using the same first-flowering rule as the fits. Marks set before scoring: five or more southern site-years, an error (RMSE) of
+15 days or less and a mean error within 7 days; species with fewer than five are judged pooled, by the same marks.
+
+| Species | Southern site-years (cities) | Mean error (d) | RMSE (d) | Keeps southern estimates |
+|---|---|---|---|---|
+| Horsenettle | 11 (4) | +5.7 | 9.1 | yes, 420 counties |
+| Amur honeysuckle | 7 (3) | +5.3 | 9.9 | yes, 32 counties |
+| Field bindweed | 6 (1) | +13.5 | 15.6 | no |
+| Lesser celandine (typical dates) | 6 (2) | -10.2 | 15.1 | no |
+| Japanese honeysuckle (typical dates) | 13 (7) | -5.6 | 29.7 | no |
+| Multiflora rose; musk thistle, wild carrot (typical dates) | 1; 2, 2 | | | no: too few, alone or pooled |
+
+The other 27 species have no southern site-year at all, so they get no dates there. Weather models run late in the South (positive errors), so even the two
+that pass tend to give dates about five days late. The first run let a pooled group pass on a single site-year, against the marks; this was corrected before any
+estimate was committed. A southern site network and southern species are the next step.
 
 ## Caveats
 

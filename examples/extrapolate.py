@@ -12,7 +12,8 @@ Then dates are estimated for counties outside a species' tested latitudes where 
 records, or listed as established), up to 6 degrees beyond the edge. Their ranges carry the larger of the model's
 leave-one-region-out error and its error in this test. A species that does worse than its own latitude line on a side, or
 misses by more than 15 days there, gets no estimates on that side (decided per species after seeing the pooled scores:
-it only removes estimates). Nor does a county where the date would fall within two weeks of the start of counting.
+it only removes estimates). South of 35 N, where nothing was fitted, estimates must also pass a
+check against southern photos (south_check.py). Nor does a county where the date would fall within two weeks of the start of counting.
 
 Run:  cd examples && ../.venv/bin/python extrapolate.py        # writes output/extrapolation_errors.csv and _summary.csv
       ... extrapolate.py estimate <registry.db>                # then writes output/extrapolated_dates.json
@@ -80,6 +81,18 @@ def side_error(e: pd.DataFrame, key: str, side: str, broad: bool) -> tuple[float
     return float(group.rmse.max()), None
 
 
+def all_points() -> tuple[pd.DataFrame, pd.DataFrame]:
+    """County points and January-August weather for the forecast domain and, once fetched, the counties south of it."""
+    import export_species_bundles as us
+    import south_counties as so
+    pts, files = [us.us_points()], [us.shared_weather(None)]
+    if so.WEATHER.exists():
+        pts.append(so.points())
+        files.append(so.WEATHER)
+    wx = pd.concat([pd.read_csv(f, dtype={"geoid": str, "tmin_f": "float32", "tmax_f": "float32"}, parse_dates=["date"]) for f in files], ignore_index=True)
+    return pd.concat(pts, ignore_index=True).set_index("geoid"), wx
+
+
 def recorded(db: sqlite3.Connection, inat_id: int, name: str) -> dict[str, tuple[int, bool]]:
     """US counties with records of the plant: number of records, and whether that counts as a known location."""
     tx = db.execute("SELECT taxon_id FROM taxon_identifier WHERE system = 'inaturalist' AND identifier = ?", (str(inat_id),)).fetchone() \
@@ -90,17 +103,19 @@ def recorded(db: sqlite3.Connection, inat_id: int, name: str) -> dict[str, tuple
 
 def estimate(registry: str):
     import export_species_bundles as us
+    import south_check
     from species_explorer import species_list
 
     e = pd.read_csv(cp.OUT / "extrapolation_errors.csv")
     fit = {s["key"]: s["loro_rmse"] for s in e_summary()}
     db = sqlite3.connect(f"file:{registry}?mode=ro", uri=True)
-    points = us.us_points().set_index("geoid")
-    wx = pd.read_csv(us.shared_weather(None), dtype={"geoid": str, "tmin_f": "float32", "tmax_f": "float32"}, parse_dates=["date"])
+    points, wx = all_points()
     years, md = wx.date.dt.year.to_numpy(), (wx.date.dt.month * 100 + wx.date.dt.day).to_numpy()
     doy = wx.date.dt.day_of_year.to_numpy()
     rows_of = {g: np.asarray(i) for g, i in wx.groupby("geoid").indices.items()}
     tmin, tmax = wx.tmin_f.to_numpy(), wx.tmax_f.to_numpy()
+    deep = south_check.verdicts() if (cp.OUT / "south_check.csv").exists() else {}
+    domain_south = us.us_points().lat.min()
     out = {}
     for s in species_list():
         ev, d = s["event"], s["onsets"]
@@ -120,6 +135,11 @@ def estimate(registry: str):
                     continue
                 away = lo - points.lat[g] if side == "south" else points.lat[g] - hi
                 reason = why or ("only one or two records" if not sure else "too far from the nearest fitting site" if away > MAX_DISTANCE else None)
+                spread = sd
+                if not reason and points.lat[g] < domain_south:  # south of every fitting site: judged on southern photos (south_check.py)
+                    keep, southern, own = deep.get(ev.species, (False, 0.0, False))
+                    spread = max(sd, southern)
+                    reason = None if keep and spread <= MAX_ERROR else ("dates did not hold up against photos this far south" if own else "too few photos this far south to check a date")
                 if not reason and away <= 0:
                     reason = "tested latitude, but no reliable date"
                 if not reason:
@@ -132,7 +152,7 @@ def estimate(registry: str):
                     elif hit.median() < start_day + AFTER_START:
                         reason = "date would fall too close to the start of counting"
                     else:
-                        res["dates"][g] = bd.mixture_quantiles(hit, sd)
+                        res["dates"][g] = bd.mixture_quantiles(hit, spread)
                 if reason:
                     res["no_date"][g] = reason
         out[ev.species] = res

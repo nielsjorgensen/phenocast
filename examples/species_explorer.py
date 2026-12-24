@@ -96,7 +96,7 @@ def observed_vs_predicted(sp) -> tuple[list, float, float, float]:
 
 def build():
     OUT.mkdir(parents=True, exist_ok=True)
-    shapes = json.loads((Path(__file__).parent / "data" / "map_shapes.json").read_text())
+    shapes = json.loads((Path(__file__).parent / "data" / "map_shapes_south.json").read_text())  # build_map_shapes.py --south
     extra = cp.OUT / "extrapolated_dates.json"  # extrapolate.py estimate: dates past the tested latitudes, where the plant is on record
     extra = json.loads(extra.read_text()) if extra.exists() else {}
     payload, options = {}, []
