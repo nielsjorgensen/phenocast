@@ -27,3 +27,10 @@ date,species,saved,places,threshold_F,base_F,start,model_sd_days,commit
 2026-12-24,tatarian-honeysuckle,0,787,432,41,02-01,4.0,b6099e32cdda
 2026-12-24,yellow-flag-iris,0,1560,1041,35,03-01,5.0,b6099e32cdda
 2026-12-24,st-johns-wort,0,52,1675,35,03-01,8.0,b6099e32cdda
+2026-12-25,garlic-mustard,0,1690,647,32,03-01,4.5,06ebccd8d5d7
+2026-12-25,autumn-olive,0,1258,835,35,02-01,6.0,06ebccd8d5d7
+2026-12-25,amur-honeysuckle,0,1275,1155,35,01-01,6.0,06ebccd8d5d7
+2026-12-25,morrows-honeysuckle,0,837,440,41,02-01,4.0,06ebccd8d5d7
+2026-12-25,tatarian-honeysuckle,0,787,432,41,02-01,4.0,06ebccd8d5d7
+2026-12-25,yellow-flag-iris,0,1560,1041,35,03-01,5.0,06ebccd8d5d7
+2026-12-25,st-johns-wort,0,52,1675,35,03-01,8.0,06ebccd8d5d7
