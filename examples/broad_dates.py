@@ -12,7 +12,7 @@ the range is the 10th-90th percentile of the mixture. They are typical dates, no
 Run:  cd examples && ../.venv/bin/python broad_dates.py            # which species qualify
       RUN_DATE=YYYY-MM-DD ../.venv/bin/python broad_dates.py export <2024_Gaz_counties_national.txt> <lcd_000b21a_e.zip> [key ...]
 The second writes registry bundles (run tags "broad-<key>" and, for Ontario and Quebec,
-"broad-<key>-canada"). These thresholds are deliberately not in phenocast's catalogue.
+"broad-<key>-canada"). These thresholds are deliberately not in phenocast's catalogue. Species fitted in the West are in west_dates.py.
 """
 
 from __future__ import annotations
@@ -37,6 +37,9 @@ EXCEPTIONS = {
     "musk_thistle": "Exception made by hand on 2026-12-23: its photo labels failed the onset check. First-flowering dates from the "
                     "classifier ran 7.2 d late against people's tags in 2017-2025 (6 site-years) and 10.8 d early in 2026 "
                     "(5 cities), against a limit of 3 d",
+    "moneywort": "Exception made by hand on 2026-12-24: its photo labels failed the check of first-flowering dates against dates read by eye "
+                 "(6 site-years, RMSE 15.5 d against a limit of 5 d), because of one photo without flowers that the model never used; without it "
+                 "the check gives 0.6 d. On spring 2026 it did no better than the usual date (3.9 d vs 3.8 d at ten cities, one more left out for a bad record)",
 }
 # Species that met the rule when added, but whose later evidence is weaker. Like the exceptions, the registry marks them low confidence.
 CAVEATS = {
@@ -44,7 +47,8 @@ CAVEATS = {
                     "date on latitude misses by 10.1 d, so the advantage over latitude seen on the 25 site-years fitted here does not hold up",
 }
 # Fits from labelled photos (species_fit.py --labels) rather than tags alone: the folder under output/label_flowers.
-LABELLED = {"musk_thistle": "scale", "flowering_rush": "batch4", "vipers_bugloss": "batch6", "hoary_alyssum": "batch6", "water_forgetmenot": "batch7"}
+LABELLED = {"musk_thistle": "scale", "flowering_rush": "batch4", "vipers_bugloss": "batch6", "hoary_alyssum": "batch6", "water_forgetmenot": "batch7",
+            "moneywort": "batch7", "chinaberry": "texas"}
 NOTES = {
     "flowering_rush": "The photo classifier was trained on 381 photos labelled by eye by an AI model (Claude) and 228 tagged by people",
     "vipers_bugloss": "Not offered as a forecast by choice: on unseen years it only ties with each site's usual date (7.13 d vs 7.17 d). The photo "
@@ -52,7 +56,12 @@ NOTES = {
     "water_forgetmenot": "The photo classifier was trained on 200 photos labelled by eye by an AI model (Claude) as well as people's tags; the same reader "
                          "checked its first-flowering dates",
     "ground_ivy": "From people's tags only, no classifier",
+    "moneywort": "First-flowering dates from the classifier were checked by eye by an AI model (Claude)",
+    "chinaberry": "Mostly a Texas model: 26 of the 32 site-years are in Texas, the other six in Georgia and the Carolinas. Only 4 cities could be tested on "
+                  "spring 2026 (10 needed), so it is not confirmed as a forecast. Its ranges held 72 % of past first-flowering dates, short of the 80 % they aim for. First-flowering dates from the classifier were checked by eye by an AI model (Claude)",
 }
+# Chinaberry was fitted mostly outside the forecast domain, so it brings its own counties, no further west than it was tested.
+WEST_EDGE = -99.0  # its westernmost site is San Antonio, 98.5 W
 
 
 def onsets(key: str) -> pd.DataFrame:
@@ -120,20 +129,102 @@ def candidates() -> pd.DataFrame:
     return pd.DataFrame(rows)
 
 
-def export(gazetteer: Path, boundaries: Path, keys: list[str] | None = None):
-    import export_canada_county_dates as ca
+def county_rows(s, pts: pd.DataFrame, weather: dict, stage: str = STAGE) -> list[dict]:
+    """Typical dates at each point: the day the threshold is reached each year, plus the model's error."""
+    rows = []
+    for c in pts.itertuples():
+        t = weather[c.geoid]
+        t = t[t.index.strftime("%m-%d") >= s.start]
+        dd = pd.Series(pc.degree_days(t.tmin_f.to_numpy(), t.tmax_f.to_numpy(), base=s.base_F, method="simple"), index=t.index)
+        over = dd.groupby(dd.index.year).cumsum() >= s.threshold
+        first = over[over].groupby(over[over].index.year).apply(lambda x: x.index[0].day_of_year)
+        if len(first) < 20:  # not reached by the end of the weather file's season in most years: no reliable date
+            continue
+        p10, p50, p90 = mixture_quantiles(first, s.loro)
+        rows.append({"stage": stage, "threshold": s.threshold, "state": c.state, "geoid": c.geoid, "name": c.name,
+                     "lat": c.lat, "lon": c.lon, "n_years": len(first), "doy_p10": p10, "doy_p50": p50, "doy_p90": p90,
+                     "doy_min": int(first.min()), "year_min": int(first.idxmin()), "doy_max": int(first.max()),
+                     "year_max": int(first.idxmax())})
+    return rows
+
+
+def read_weather(file: Path) -> dict:
+    return {g: d.set_index("date")[["tmin_f", "tmax_f"]] for g, d in
+            pd.read_csv(file, dtype={"geoid": str, "tmin_f": "float32", "tmax_f": "float32"}, parse_dates=["date"]).groupby("geoid")}
+
+
+def write_county_bundle(s, rows: list[dict], *, tag: str, rule: str, caveat: str | None, stage: str, wx: Path, months: str, where: str,
+                        domain: str, kind: str, points_file: Path, extra: dict | None = None) -> Path:
     import export_species_bundles as us
     from phenocast.sources import daymet
 
+    bundle = {
+        **({"caveat": caveat} if caveat else {}), **(extra or {}),
+        "format": "phenocast-county-dates/1", "generated": us.RUN_DATE, "run_tag": tag,
+        "phenocast_version": pc.__version__, "scientific_name": s.scientific_name, "inaturalist_taxon_id": s.inat_id,
+        "period": [2001, 2024],
+        "method": {
+            "weather": f"Daymet V4 R1 single-pixel daily tmin/tmax at each {where}, {months} 2001-2024",
+            "dates": f"first day each year that cumulative simple degree-days (base {s.base_F:g} F, from {s.start}) reach {s.threshold:g}",
+            "summary": f"10th, 50th and 90th percentiles across years after adding the model's error (sd {s.loro} d) to every "
+                       "year's date, so the range is where the first flowers fall about 8 years in 10; doy_min and doy_max "
+                       "are the weather-only extremes",
+            "counties": domain, "acceptance": rule, "daymet_citation": daymet.CITATION,
+        },
+        "thresholds": {stage: {"stage": stage, "threshold": s.threshold, "units": "F", "base": s.base_F}},
+        "inputs": [
+            {"kind": "daymet", "label": f"{months} 2001-2024 (shared)", "file": str(wx.resolve()), "sha256": us.sha256(wx),
+             "url": daymet.API_URL, "params": {"vars": "tmax,tmin", "start": "2001-01-01", "end": "2025-12-31"}},
+            {"kind": kind, "label": points_file.name, "file": str(points_file.resolve()), "sha256": us.sha256(points_file)}],
+        "counties": rows,
+    }
+    out = cp.OUT / f"county_bundle_{tag}_{us.RUN_DATE}.json"
+    out.write_text(json.dumps(bundle, indent=1))
+    return out
+
+
+def fetch_weather(pts: pd.DataFrame, file: Path, last_month: int) -> Path:
+    """Daymet at every point, January to last_month of 2001-2024, in one file (finished points are cached)."""
+    import gzip
+    from concurrent.futures import ThreadPoolExecutor
+
+    import export_species_bundles as us
+
+    if file.exists() and set(pd.read_csv(file, usecols=["geoid"], dtype=str).geoid) == set(pts.geoid):
+        return file
+
+    def one(c) -> bytes:
+        d = us.raw_daymet(c).to_dataframe()
+        d = d[(d.index.month <= last_month) & (d.index.year <= 2024)]
+        return "".join(f"{c.geoid},{t:%Y-%m-%d},{a:.2f},{b:.2f}\n" for t, a, b in zip(d.index, d.tmin, d.tmax)).encode()
+
+    with ThreadPoolExecutor(4) as ex:
+        parts = list(ex.map(one, pts.sort_values("geoid").itertuples()))
+    with open(file, "wb") as fh, gzip.GzipFile(fileobj=fh, mode="wb", compresslevel=9, mtime=0) as gz:
+        gz.write(b"geoid,date,tmin_f,tmax_f\n" + b"".join(parts))
+    return file
+
+
+def chinaberry_points(gazetteer: Path, lat0: float, lat1: float) -> pd.DataFrame:
+    from county_dates import load_counties
+
+    c = load_counties(gazetteer)
+    return c[c.lat.between(lat0, lat1) & (c.lon >= WEST_EDGE)].reset_index(drop=True)
+
+
+def export(gazetteer: Path, boundaries: Path, keys: list[str] | None = None):
+    import export_canada_county_dates as ca
+    import export_species_bundles as us
+
     table = pd.read_csv(cp.OUT / "broad_dates_species.csv")
     summary = fits()
-    areas = {"": (us.us_points(), us.shared_weather(None), "census_gazetteer", gazetteer, "county's Census interior point"),
+    interior = "county's Census interior point"
+    areas = {"": (us.us_points(), us.shared_weather(None), "census_gazetteer", gazetteer, interior),
              "-canada": (ca.canada_points(), ca.shared_weather(None), "statcan_divisions", boundaries,
                          "census division's representative point")}
     weather = {}  # January-August temperatures, read once from the shared files the bundles cite
     for suffix, (_, wx, *_) in areas.items():
-        weather |= {g: d.set_index("date")[["tmin_f", "tmax_f"]] for g, d in
-                    pd.read_csv(wx, dtype={"geoid": str, "tmin_f": "float32", "tmax_f": "float32"}, parse_dates=["date"]).groupby("geoid")}
+        weather |= read_weather(wx)
     for s in table[table.qualifies & (table.key.isin(keys) if keys else True)].itertuples():
         e = SimpleNamespace(stage=STAGE, threshold=s.threshold, base=s.base_F, method="simple", start=s.start)
         tag = f"broad-{s.key}{us.TAG_SUFFIX}"
@@ -145,43 +236,16 @@ def export(gazetteer: Path, boundaries: Path, keys: list[str] | None = None):
         if us.LABELS:
             us.spf.LABELS_DIR = cp.OUT / "label_flowers" / LABELLED[s.key] / "labelled"
         us.threshold_bundle(s.key, summary.loc[s.key], e=e, tag=tag, acceptance=rule, caveat=caveat, note=NOTES.get(s.key))
-        for suffix, (pts, wx, kind, points_file, where) in areas.items():
-            rows = []
-            for c in pts[pts.lat.between(s.lat0, s.lat1)].itertuples():
-                t = weather[c.geoid]
-                t = t[t.index.strftime("%m-%d") >= s.start]
-                dd = pd.Series(pc.degree_days(t.tmin_f.to_numpy(), t.tmax_f.to_numpy(), base=s.base_F, method="simple"), index=t.index)
-                over = dd.groupby(dd.index.year).cumsum() >= s.threshold
-                first = over[over].groupby(over[over].index.year).apply(lambda x: x.index[0].day_of_year)
-                if len(first) < 20:  # not reached by the end of August in most years: no reliable date
-                    continue
-                p10, p50, p90 = mixture_quantiles(first, s.loro)
-                rows.append({"stage": STAGE, "threshold": s.threshold, "state": c.state, "geoid": c.geoid, "name": c.name,
-                             "lat": c.lat, "lon": c.lon, "n_years": len(first), "doy_p10": p10, "doy_p50": p50, "doy_p90": p90,
-                             "doy_min": int(first.min()), "year_min": int(first.idxmin()), "doy_max": int(first.max()),
-                             "year_max": int(first.idxmax())})
-            bundle = {
-                **({"caveat": caveat} if caveat else {}),
-                "format": "phenocast-county-dates/1", "generated": us.RUN_DATE, "run_tag": tag + suffix,
-                "phenocast_version": pc.__version__, "scientific_name": s.scientific_name, "inaturalist_taxon_id": s.inat_id,
-                "period": [2001, 2024],
-                "method": {
-                    "weather": f"Daymet V4 R1 single-pixel daily tmin/tmax at each {where}, January-August 2001-2024",
-                    "dates": f"first day each year that cumulative simple degree-days (base {s.base_F:g} F, from {s.start}) reach {s.threshold:g}",
-                    "summary": f"10th, 50th and 90th percentiles across years after adding the model's error (sd {s.loro} d) to every "
-                               "year's date, so the range is where the first flowers fall about 8 years in 10; doy_min and doy_max "
-                               "are the weather-only extremes",
-                    "counties": f"points in the forecast domain within the fitted latitudes ({s.lat0:.1f}-{s.lat1:.1f} N)",
-                    "acceptance": rule, "daymet_citation": daymet.CITATION,
-                },
-                "thresholds": {STAGE: {"stage": STAGE, "threshold": s.threshold, "units": "F", "base": s.base_F}},
-                "inputs": [
-                    {"kind": "daymet", "label": "January-August 2001-2024 (shared)", "file": str(wx.resolve()), "sha256": us.sha256(wx),
-                     "url": daymet.API_URL, "params": {"vars": "tmax,tmin", "start": "2001-01-01", "end": "2025-12-31"}},
-                    {"kind": kind, "label": points_file.name, "file": str(points_file.resolve()), "sha256": us.sha256(points_file)}],
-                "counties": rows,
-            }
-            (cp.OUT / f"county_bundle_{tag}{suffix}_{us.RUN_DATE}.json").write_text(json.dumps(bundle, indent=1))
+        mine, wx_of, domain = areas, weather, f"points in the forecast domain within the fitted latitudes ({s.lat0:.1f}-{s.lat1:.1f} N)"
+        if s.key == "chinaberry":
+            pts = chinaberry_points(gazetteer, s.lat0, s.lat1)
+            wx = fetch_weather(pts, cp.OUT / "chinaberry_daymet_jan-aug_2001-2024.csv.gz", 8)
+            mine, wx_of = {"": (pts, wx, "census_gazetteer", gazetteer, interior)}, read_weather(wx)
+            domain = f"counties east of {-WEST_EDGE:g} W within the fitted latitudes ({s.lat0:.1f}-{s.lat1:.1f} N)"
+        for suffix, (pts, wx, kind, points_file, where) in mine.items():
+            rows = county_rows(s, pts[pts.lat.between(s.lat0, s.lat1)], wx_of)
+            write_county_bundle(s, rows, tag=tag + suffix, rule=rule, caveat=caveat, stage=STAGE, wx=wx, months="January-August", where=where,
+                                domain=domain, kind=kind, points_file=points_file)
             print(f"{tag}{suffix}: {len(rows)} counties", flush=True)
 
 

@@ -482,7 +482,9 @@ since 2026-12-23, so `broad_dates.py` no longer lists it.
 | Species | Site-years (seasons) | Threshold, unseen regions (d) | Latitude line, unseen regions (d) | Site's own usual date (d) | Observed onsets inside the range |
 |---|---|---|---|---|---|
 | Norway maple | 20 (9) | 2.7 | 10.0 | 5.8 | 90% |
+| Moneywort (exception, see below; from labelled photos) | 53 (7) | 5.1 | 7.8 | 8.5 | 83% |
 | Multiflora rose | 76 (8) | 5.2 | 6.4 | 7.0 | 87% |
+| Chinaberry (Texas and the Southeast; from labelled photos) | 32 (9) | 5.4 | 10.7 | 10.0 | 72% |
 | Yellow rocket | 49 (8) | 5.7 | 7.7 | 5.0 | 86% |
 | Common St. John's wort | 45 (8) | 7.3 | 8.2 | 9.8 | 84% |
 | Viper's bugloss (from labelled photos) | 134 (9) | 7.7 | 8.1 | 7.2 | 89% |
@@ -513,6 +515,10 @@ since 2026-12-23, so `broad_dates.py` no longer lists it.
 - Japanese honeysuckle, common tansy and Norway maple rest on 20-25 site-years. For common tansy, 112 site-years from
   labelled photos (2026-12-23) show no advantage over a latitude line, so its dates now carry a caution.
 - Viper's bugloss passes the catalogue rule but only ties with the calendar, so by choice it gets typical dates instead of a forecast entry.
+- **Moneywort and chinaberry** were added on 2026-12-24. Both fit past years well enough for a forecast, but spring 2026 did not confirm either (sections below). Moneywort is a second exception made by hand: its photo labels failed
+  the check of first-flowering dates because of one photo the model never used. Chinaberry's dates cover counties from Texas (east of 99° W) to the Carolinas, 29.4-35.8° N, although only six of its 32 site-years are outside Texas, and
+  its ranges are somewhat too narrow: they held 72 % of past dates, where about 80 % is intended.
+- The West has its own list, [at the end of the western section](#typical-dates-for-the-west-2026-12-24).
 
 ## The West, first attempt (2026-12-21)
 
@@ -1374,7 +1380,7 @@ elevation. Errors are in days; "geography" is a line on latitude and elevation, 
 | Puncturevine | 36 | 30.6 | 30.2 | 38.6 | 31.1 | no: error over 10 days | no |
 | Scotch thistle | – | – | – | – | – | not fitted: its classifier was not precise enough | no |
 
-"Qualify" means the marks for typical dates are met. None of these species has been added to the catalogue.
+"Qualify" means the marks for typical dates are met. None of these species has been added to the catalogue; the five that qualify were given typical dates the same day (below).
 
 **Spring 2026, one test each.** The forecast was made four weeks before each place's own usual date.
 
@@ -1402,6 +1408,27 @@ elevation. Errors are in days; "geography" is a line on latitude and elevation, 
 - **Classifiers.** Houndstongue and musk thistle only reached the lower precision mark (95 %). Purple loosestrife, butter-and-eggs and orange hawkweed were trained partly on photos labelled by eye by Claude; for orange hawkweed that includes 100
   chosen because a first model found them least flower-like, used for training only.
 - **Early strays.** The automatic rule left no isolated first photo in the dates of the five species that qualify for something.
+
+### Typical dates for the West (2026-12-24)
+
+The five species that qualify have typical first-flowering dates for western counties (`examples/west_dates.py`). They say when a plant usually starts flowering, not how this year differs.
+
+| Species | Threshold | Error carried by the range (d) | Observed onsets inside the range | US counties | Elevation of the dated spots (ft) | Median date, earliest to latest county |
+|---|---|---|---|---|---|---|
+| Orange hawkweed | 1,238.5 °F-days, base 32 °F from 1 April | 5.6 | 77 % | 8 | 150-4,810 | 1 Jun - 27 Jun |
+| Houndstongue | 819.2, base 32 °F from 1 April | 6.7 | 89 % | 26 | 1,930-8,960 | 13 May - 11 Jun |
+| Sulphur cinquefoil | 1,406.3, base 32 °F from 1 April | 6.9 | 95 % | 8 | 1,140-5,780 | 3 Jun - 18 Jun |
+| Musk thistle | 1,760.2, base 32 °F from 1 April | 9.7 | 87 % | 46 | 3,000-9,050 | 31 May - 25 Jul |
+| Purple loosestrife | 3,380.5, base 32 °F from 1 January | 12.9 | 84 % | 25 | 0-2,930 | 21 Jun - 23 Jul |
+
+- **A date is for a spot, not for the whole county.** A western county's centre can lie thousands of feet above where a plant grows, so the weather is taken where the species has been seen flowering most: at least eight sightings within
+  20 km and 150 m of elevation. Higher ground in the same county flowers later, lower ground earlier.
+- **Few counties, by design.** Counties without such a spot get no date, and neither do spots outside what was tested: regions with fewer than five fitted site-years (for purple loosestrife the Great Basin and the Rockies), or more than
+  half a degree of latitude or 150 m of elevation beyond the fitted sites. These limits were set before any date was computed.
+- **Houndstongue and orange hawkweed can miss by more than their range says.** On spring 2026 they missed by 11.7 and 8.9 days, more than the 6.7 and 5.6 their dates carry. Houndstongue flowered about ten days earlier than usual that year.
+- **Purple loosestrife is the least precise,** and sulphur cinquefoil rests on the least data: 21 site-years at six places in two regions.
+- **Kept apart from the East.** Musk thistle, purple loosestrife and sulphur cinquefoil have separate eastern thresholds, which differ from these and should not be used in the West. British Columbia and Alberta supplied some of the
+  fitted sites but get no dates.
 
 ## Caveats
 

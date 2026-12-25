@@ -127,6 +127,7 @@ examples/
   west_data.py, west_fit.py # western sightings with elevations, and thresholds fitted to them; west_page.py is the local map
   build_west_points.py     # places for the western forecast -> data/counties_st_johns_wort.csv, map_shapes_west.json
   broad_dates.py            # wide typical dates for species too imprecise to forecast (registry only)
+  west_dates.py             # the same for western species, dated where each has been seen in a county, not at its centre (registry only)
   county_dates.py           # typical county dates for calibrated thresholds
   archive_forecast.py       # adds each day's published dates to the forecast-archive branch, for scoring later
   season_forecast.py        # live daily county forecasts, one weather fetch shared by all species

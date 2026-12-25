@@ -60,7 +60,7 @@ NOTES = {
 REGISTRY_NAMES = {"leafy_spurge_virgata": "Euphorbia esula", "meadow_hawkweed": "Hieracium caespitosum"}  # the name in the registry and on state lists, where iNaturalist's differs
 CHECKS = Path(__file__).parent / "data"  # labels by eye: eye_check/<key>.csv and <key>_hand_labels.csv
 NETWORKS = {"base": "range-wide sites", "dense": "dense network: range-wide sites plus smaller cities",
-            "south": "dense network plus southern cities"}
+            "south": "dense network plus southern cities", "texas": "dense network plus southern cities and the larger cities of Texas and Oklahoma"}
 LABELS = False  # set by --labels: fits from photos labelled by examples/label_flowers
 
 

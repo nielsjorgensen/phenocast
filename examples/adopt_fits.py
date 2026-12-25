@@ -1,4 +1,4 @@
-"""Put the fits of south_fit.py and north_fit.py that enter the catalogue, or get typical dates, where the exports look for them.
+"""Put the fits of south_fit.py (southern and Texas networks) and north_fit.py that enter the catalogue, or get typical dates, where the exports look for them.
 
 The exports (export_species_bundles.py, export_canada_county_dates.py, broad_dates.py, species_explorer.py) read species_fit.py's files:
 output/species_fit/<key>[_labelled]_onsets.csv and _scan.csv, and a row in species_fit[_labelled]_summary.csv. Nothing is fitted again. For the southern
@@ -21,19 +21,23 @@ import south_fit as sf
 import species_fit as spf
 
 SOUTH = {"star_of_bethlehem": "ORUM", "bouncing_bet": "SAOF4", "moth_mullein": "VEBL", "everlasting_pea": "LALA4", "ground_ivy": "GLHE2"}
-NORTH = ["black_locust", "false_indigo", "meadow_hawkweed", "water_forgetmenot"]
+TEXAS = {"chinaberry": "MEAZ"}  # fitted by south_fit.py with SITES=texas
+NORTH = ["black_locust", "false_indigo", "meadow_hawkweed", "water_forgetmenot", "moneywort"]
 FROM_TAGS = {"star_of_bethlehem", "ground_ivy"}  # people's tags only; the others also use classified photos
-SPECS = {k: (k, *sf.SPECIES[c][:2], sf.INAT[c], None, sf.SPECIES[c][2]) for k, c in SOUTH.items()}  # as in species_fit.SPECIES
+SPECS = {k: (k, *sf.SPECIES[c][:2], sf.INAT[c], None, sf.SPECIES[c][2]) for k, c in (SOUTH | TEXAS).items()}  # as in species_fit.SPECIES
 for _k in SOUTH:
     spf.SETTINGS[_k] = dict(spf.DEFAULT, network="south")
+for _k in TEXAS:
+    spf.SETTINGS[_k] = dict(spf.DEFAULT, network="texas")
 SDS = (0, 3, 4, 5, 6, 7)
 
 
 def south_row(key: str) -> dict:
-    code = SOUTH[key]
-    s = pd.read_csv(sf.OUT / "summary.csv").set_index("key").loc[code]
-    d = pd.read_csv(sf.OUT / f"{code}_onsets.csv", parse_dates=["onset"])
-    scan = pd.read_csv(sf.OUT / f"{code}_scan.csv")
+    network = "texas" if key in TEXAS else "south"
+    code, folder = (SOUTH | TEXAS)[key], cp.OUT / f"{network}_fit"
+    s = pd.read_csv(folder / "summary.csv").set_index("key").loc[code]
+    d = pd.read_csv(folder / f"{code}_onsets.csv", parse_dates=["onset"])
+    scan = pd.read_csv(folder / f"{code}_scan.csv")
     f = spf.evaluate(d, s.start, float(s.base))
     if (f["threshold"], f["loyo"], f["loro"]) != (s.threshold, s.loyo, s.loro):
         raise SystemExit(f"{key}: the saved onsets do not give the saved scores: {f}")
@@ -46,7 +50,7 @@ def south_row(key: str) -> dict:
     scan.to_csv(spf.OUT / f"{name}_scan.csv", index=False)
     _, common, sci, inat, npn, end = SPECS[key]
     return {"key": name, "source": "tags" if key in FROM_TAGS else "labels", "common_name": common, "scientific_name": sci, "inaturalist_taxon_id": inat,
-            "npn_species_id": npn, "window_end": end, "stage": "flowering_onset_range", "annotation": "flowers", "network": "south", "site_years": len(d),
+            "npn_species_id": npn, "window_end": end, "stage": "flowering_onset_range", "annotation": "flowers", "network": network, "site_years": len(d),
             "sites": d.site.nunique(), "seasons": d.season.nunique(), "calendar_rmse": s.calendar, "start": s.start, "base_F": float(s.base),
             "threshold": s.threshold, "loyo_rmse": s.loyo, "loro_rmse": s.loro, "lat_r": s.lat_r, "bias": f["bias"],
             "near_starts": ",".join(sorted(near.start.unique())), "near_bases": f"{near.base_F.min():.0f}-{near.base_F.max():.0f}",
@@ -57,7 +61,7 @@ def south_row(key: str) -> dict:
 
 def main():
     with ProcessPoolExecutor(3) as ex:
-        rows = list(ex.map(south_row, SOUTH))
+        rows = list(ex.map(south_row, SOUTH | TEXAS))
     north = pd.read_csv(nf.SUMMARY).set_index("key").loc[NORTH].reset_index()
     rows = pd.concat([pd.DataFrame(rows), north.assign(key=north.key + "_labelled")], ignore_index=True)
     for file, new in (("species_fit_summary.csv", rows[rows.source == "tags"]), ("species_fit_labelled_summary.csv", rows[rows.source == "labels"])):
