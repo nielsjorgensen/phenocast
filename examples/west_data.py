@@ -9,7 +9,7 @@ invasive-plant registry) with 200 or more flowering-tagged observations west of 
 
 Run:  cd examples && ../.venv/bin/python west_data.py observations     # iNaturalist, resumes per species
       cd examples && ../.venv/bin/python west_data.py elevation        # Open Topo Data elevation, resumes
-WEST_SET=2 does the same for the ten species of docs/WEST_TEXAS_PROTOCOL.md, in output/west2.
+WEST_SET=2 does the same for the ten species of docs/WEST_TEXAS_PROTOCOL.md, in output/west2, and WEST_SET=3 for the ten of docs/WEST_PROTOCOL_2.md, in output/west3.
 """
 
 from __future__ import annotations
@@ -56,11 +56,21 @@ SPECIES = [  # key, common name, scientific name, iNaturalist taxon
     ("sulphur_cinquefoil", "Sulphur cinquefoil", "Potentilla recta", 62211),
     ("scotch_thistle", "Scotch thistle", "Onopordum acanthium", 78259),
 ]
-if os.environ.get("WEST_SET") == "2":  # the ten species of docs/WEST_TEXAS_PROTOCOL.md, on sites built from their own sightings
+SET = os.environ.get("WEST_SET", "1")
+if SET == "2":  # the ten species of docs/WEST_TEXAS_PROTOCOL.md, on sites built from their own sightings
     TEN = {"musk_thistle", "houndstongue", "puncturevine", "perennial_pepperweed", "butter_and_eggs", "scotch_thistle", "purple_loosestrife", "sulphur_cinquefoil"}
     SPECIES = [s for s in SPECIES if s[0] in TEN] + [("tansy_ragwort", "Tansy ragwort", "Jacobaea vulgaris", 62498),
                                                      ("orange_hawkweed", "Orange hawkweed", "Pilosella aurantiaca", 711103)]
-    OUT, LABELS = cp.OUT / "west2", cp.OUT / "label_flowers" / "west2" / "labelled"
+elif SET == "3":  # the ten species of docs/WEST_PROTOCOL_2.md, on sites built from their own sightings
+    AGAIN = {"diffuse_knapweed", "rush_skeletonweed", "black_henbane", "yellow_flag_iris", "hoary_alyssum", "common_tansy"}  # tried on tags alone
+    SPECIES = [s for s in SPECIES if s[0] in AGAIN] + [
+        ("russian_knapweed", "Russian knapweed", "Rhaponticum repens", 339502),
+        ("dyers_woad", "Dyer's woad", "Isatis tinctoria", 77509),
+        ("whitetop", "Whitetop", "Lepidium draba", 63352),
+        ("japanese_knotweed", "Japanese knotweed", "Reynoutria japonica", 914922),
+    ]
+if SET != "1":
+    OUT, LABELS = cp.OUT / f"west{SET}", cp.OUT / "label_flowers" / f"west{SET}" / "labelled"
 UA = {"User-Agent": "phenocast/0.1 (open-source phenology research)"}
 
 

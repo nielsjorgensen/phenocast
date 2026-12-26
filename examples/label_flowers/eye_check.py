@@ -10,7 +10,7 @@
 #          eye_check.py score <key> <folder> [more folders]
 # Each site-year is scored on its own season, so the stray rule, which compares seasons, never acts here: a stray that the
 # fit drops still counts as an error (moneywort, 2026-12-24, in VALIDATION.md).
-# With WEST_SET=2 the site-years are those of west_fit.py (same sites, season end and stray rule), and SEED, marks and sheets are unchanged.
+# With WEST_SET=2 or 3 the site-years are those of west_fit.py (same sites, season end and stray rule), and SEED, marks and sheets are unchanged.
 # "sample" needs Pillow (the labelling environment). LABEL_DIR names the folder with this species' labelled/ and lists/, as for the other scripts here.
 import os, sys, time, urllib.request
 from concurrent.futures import ThreadPoolExecutor
@@ -28,7 +28,7 @@ from scale_lists import SPEC  # noqa: E402
 SEED, PER_SHEET, CELL = 20261223, 20, 300
 
 
-WEST = os.environ.get("WEST_SET") == "2"
+WEST = os.environ.get("WEST_SET") in ("2", "3")
 
 
 def west_photos(key, lookup=None):

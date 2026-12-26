@@ -7,21 +7,21 @@
 #   python west_label.py lists     # observation lists (openly licensed photos only), resumable
 #   python scale_embed.py          # stream the photos through the model (can run at the same time)
 #   python west_label.py label     # classifiers -> labelled/<key>.csv, classifier_summary.csv
-# WEST_SET=2 runs the ten species of docs/WEST_TEXAS_PROTOCOL.md, in label_flowers/west2.
+# WEST_SET=2 runs the ten species of docs/WEST_TEXAS_PROTOCOL.md, in label_flowers/west2; WEST_SET=3 the ten of docs/WEST_PROTOCOL_2.md, in west3.
 import os, sys, time
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(HERE, ".."))
-os.environ.setdefault("LABEL_DIR", os.path.join(HERE, "..", "output", "label_flowers", "west2" if os.environ.get("WEST_SET") == "2" else "west"))
+os.environ.setdefault("LABEL_DIR", os.path.join(HERE, "..", "output", "label_flowers", "west" + os.environ.get("WEST_SET", "1").replace("1", "")))
 import scale_lists as sl  # noqa: E402
-from west_data import BOX, SPECIES  # noqa: E402
+from west_data import BOX, SET, SPECIES  # noqa: E402
 
 WORK = os.environ["LABEL_DIR"]
 KEYS = ["canada_thistle", "st_johns_wort", "dalmatian_toadflax", "yellow_star_thistle", "spotted_knapweed", "scotch_broom"]
-if os.environ.get("WEST_SET") == "2":  # docs/WEST_TEXAS_PROTOCOL.md
+if SET != "1":  # docs/WEST_TEXAS_PROTOCOL.md, docs/WEST_PROTOCOL_2.md
     KEYS = [k for k, *_ in SPECIES]
 # too few "not in flower" tags to train on: labels by eye (hand_sample.py) are added, precision is taken at the random photos' flowering rate (hand_label.py)
-BY_EYE = {"purple_loosestrife", "butter_and_eggs", "orange_hawkweed"} if os.environ.get("WEST_SET") == "2" else set()
+BY_EYE = {"2": {"purple_loosestrife", "butter_and_eggs", "orange_hawkweed"}}.get(SET, set())
 TAXON = {k: t for k, _, _, t in SPECIES}
 OPEN = "cc0,cc-by,cc-by-nc,cc-by-sa,cc-by-nd,cc-by-nc-sa,cc-by-nc-nd"
 

@@ -4,7 +4,7 @@ Written before any of their fits were seen. Places are west_fit.py's sites with 
 within 50 km and 200 m of elevation; early strays dropped by its rule). The forecast is made four weeks before each place's own usual date (the model's
 median over 2001-2024). Weather and marks are spring_2026_test.py's, with 15 places instead of 10. A region passes on its own with 10 or more places.
 
-Run, with WEST_SET=2:  cd examples
+Run, with WEST_SET=2 (or 3, and west3 below):  cd examples
   ../.venv/bin/python west_2026.py lists <key ...>        # 2026 photos; then label_flowers/scale_embed.py with LABEL_DIR=.../west2_2026
   <labelling environment> west_2026.py label <key ...>    # classifier trained on 2017-2025 tags, at the cutoff chosen on them
   ../.venv/bin/python west_2026.py test <key ...>         # looks up elevations, scores, writes output/west2/spring_2026_<key>.csv
