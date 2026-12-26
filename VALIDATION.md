@@ -1175,6 +1175,13 @@ v4.0 habitat model finds suitable now get them too, if that model also finds sui
   or lack the check against southern photos (next section).
 - They are shown only in the local species explorer, fading with distance.
 
+### A climate envelope for the species the habitat model cannot serve (2026-12-26): not used
+
+For the 22 species left out above, a simple envelope from January lows, July highs and warmth (rules 6-9 in the same document, set first) was checked by hiding one state at a time. **None passed, so no dates were
+added.** Four could not be checked properly: meadow hawkweed and lesser celandine have no known counties past the edge, Tatarian honeysuckle and
+water forget-me-not fewer than ten. The best found 79 % (common tansy) and 75 % (musk thistle) of the known counties, where 80 % was needed; most found far fewer.
+Past the edge the plants are often on record in climates their other records do not cover, so temperature alone, with this method, does not say where they stop.
+
 ## South of 35° N: most dates do not hold (2026-12-23)
 
 No species has a fitting site south of Chattanooga. `examples/south_check.py` compares unchanged thresholds with people's flowering tags within
@@ -1568,6 +1575,16 @@ Rules were written first: [docs/PIXEL_PILOT_PROTOCOL.md](docs/PIXEL_PILOT_PROTOC
 - **gridMET against Daymet:** county dates differ by 2.4 days (root mean square, 25 species with dates here), usually earlier with gridMET, so changing weather source matters less than place.
 
 Under the rules, pixels are not built further on this evidence. The map stays a local page (`output/explorer/pixels.html`).
+
+### The repeat in the New England hills (2026-12-26): passed
+
+Same method and marks, with the rules for the repeat set before its weather was downloaded (42.5-45.0° N, 70.5-73.5° W).
+
+- **r = 0.99 (95 % 0.47 to 1.64)**, inside 0.5 to 1.5 with the interval above 0: **passed**. It rests on 961 photos of eight species, 69 of them where pixel and county differ by 5 days or more. Without black locust r is 0.98.
+- That interval is wide, and few photos carry the contrast. The first area's result stays "not passed". Both areas together, which decides nothing: r = 1.26 (0.78 to 1.80) from 1,810 photos.
+- Pixels in a county span 8.5 days in the median species, more than the model's own error in 57 % of county and species pairs.
+
+Under the rules, pixel dates are worth building for hilly areas, and are shown as unconfirmed in the southern Appalachians.
 
 ## Caveats
 

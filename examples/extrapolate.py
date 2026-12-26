@@ -16,7 +16,8 @@ it only removes estimates). South of 35 N, where nothing was fitted, estimates m
 check against southern photos (south_check.py). Nor does a county where the date would fall within two weeks of the start of counting.
 
 Since 2026-12-26 counties without enough records also get estimates where the USGS INHABIT habitat model finds them suitable, and ranges
-widen with distance past the edge (rules in docs/EXTENSION_PROTOCOL.md).
+widen with distance past the edge (rules in docs/EXTENSION_PROTOCOL.md). Species that model cannot serve get a simple climate envelope instead
+(climate_envelope.py), if it passes its check on hidden states.
 
 Run:  cd examples && ../.venv/bin/python extrapolate.py        # writes output/extrapolation_errors.csv and _summary.csv
       ... extrapolate.py estimate <registry.db>                # then writes output/extrapolated_dates.json
@@ -35,6 +36,7 @@ import pandas as pd
 
 import broad_dates as bd
 import calibrate_plants as cp
+import climate_envelope as ce
 import phenocast as pc
 import range_fit as rf
 
@@ -135,12 +137,15 @@ def estimate(registry: str):
     tmin, tmax = wx.tmin_f.to_numpy(), wx.tmax_f.to_numpy()
     deep = south_check.verdicts() if (cp.OUT / "south_check.csv").exists() else {}
     domain_south = us.us_points().lat.min()
-    out = {}
-    for s in species_list():
+    out, listed = {}, species_list()
+    ids_of = {s["event"].species: (us.SPECS[s["event"].species][3] if s["event"].species in us.SPECS else 56061,
+                                   us.REGISTRY_NAMES.get(s["event"].species, s["event"].scientific_name)) for s in listed}
+    records = {k: recorded(db, *i) for k, i in ids_of.items()}
+    everything = pd.DataFrame({k: pd.Series({g: n for g, (n, _) in v.items()}, dtype=float) for k, v in records.items()}).fillna(0)
+    climate, km = ce.climate(wx), ce.distances(points)
+    for s in listed:
         ev, d = s["event"], s["onsets"]
-        spec = us.SPECS.get(ev.species)
-        ids = (spec[3] if spec else 56061, us.REGISTRY_NAMES.get(ev.species, ev.scientific_name))
-        known, suits = recorded(db, *ids), suitable(db, *ids)
+        known, suits = records[ev.species], suitable(db, *ids_of[ev.species])
         bands = pooled(e[e.broad == s["broad"]])
         lo, hi, dated = d.lat.min(), d.lat.max(), {c["geoid"] for c in s["counties"]}
         start = int(ev.start.replace("-", ""))
@@ -150,6 +155,12 @@ def estimate(registry: str):
         agree = len(beyond & suits) / len(beyond) if suits is not None and beyond else None
         extend = agree is not None and len(beyond) >= MIN_KNOWN and agree >= MIN_AGREE
         res["habitat"] = {"model": suits is not None, "recorded_beyond": len(beyond), "agree": None if agree is None else round(agree, 3), "used": extend}
+        if not extend:  # second step: the climate envelope
+            away_ = np.maximum(lo - points.lat, points.lat - hi).to_numpy()
+            sure_ = {g for g, (_, sure) in known.items() if sure}
+            suits, res["envelope"] = ce.envelope(points, climate, km, sure_, set(known), everything.drop(columns=ev.species).sum(axis=1), (away_ > 0) & (away_ <= MAX_DISTANCE))
+            extend = res["envelope"]["used"]
+            print("  envelope", res["envelope"])
         places = {**{g: (0, False) for g in (suits if extend else ())}, **known}
         for side in ("south", "north"):
             err, why = side_error(e, ev.species, side, s["broad"])

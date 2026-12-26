@@ -6,6 +6,7 @@ University of Idaho's subset service (thredds.northwestknowledge.net, north=37.3
 Run:  cd examples && ../.venv-label/bin/python pixel_pilot.py convert                  # NetCDF to output/gridmet/pilot.npz (needs scipy)
       cd examples && ../.venv/bin/python pixel_pilot.py <cb_2024_us_county_500k.shp>   # dates, spread within counties, photo test
       cd examples && ../.venv/bin/python pixel_pilot.py page <the same file>           # local map, output/explorer/pixels.html
+      ... with --newengland for the repeat there (files in output/gridmet/newengland), and pixel_pilot.py together for both areas
 """
 
 from __future__ import annotations
@@ -18,6 +19,9 @@ import pandas as pd
 
 HERE = Path(__file__).parent
 FOLDER = HERE / "output" / "gridmet"
+if "--newengland" in sys.argv:  # the repeat: 42.5-45.0 N, 70.5-73.5 W
+    sys.argv.remove("--newengland")
+    FOLDER = FOLDER / "newengland"
 YEARS = range(2001, 2025)
 # model key: folder of its classified photos
 PHOTOS = {"black_locust": "batch7", "false_indigo": "batch7", "meadow_hawkweed": "batch7", "water_forgetmenot": "batch7", "bouncing_bet": "south",
@@ -173,6 +177,18 @@ def main(shp: str):
     print(f"  without {top}: r {ratio(u[u.key != top].reset_index(drop=True)):.2f}")
 
 
+def together():
+    """Both areas in one regression, a level for each species in each area. Reported only; it decides nothing."""
+    base = HERE / "output" / "gridmet"
+    t = pd.concat([pd.read_csv(f / "pilot_photos.csv").assign(area=a) for a, f in (("south", base), ("new england", base / "newengland"))])
+    u = t[t.since.between(-BEFORE, AFTER)].reset_index(drop=True)
+    u["key"] = u.area + " " + u.key
+    rng = np.random.default_rng(1)
+    code, blocks = pd.factorize(u.block)
+    boot = [ratio(u, np.bincount(rng.integers(0, len(blocks), len(blocks)), minlength=len(blocks))[code].astype(float)) for _ in range(RESAMPLES)]
+    print(f"both areas: {len(u)} photos, {(u.offset.abs() >= 5).sum()} apart, r = {ratio(u):.2f} (95 % {np.percentile(boot, 2.5):.2f} to {np.percentile(boot, 97.5):.2f})")
+
+
 def page(shp: str):
     """Side-by-side map, county dates and pixel dates from the same weather."""
     import json
@@ -206,4 +222,4 @@ def page(shp: str):
 
 
 if __name__ == "__main__":
-    convert() if sys.argv[1:] == ["convert"] else page(sys.argv[2]) if sys.argv[1] == "page" else main(sys.argv[1])
+    convert() if sys.argv[1:] == ["convert"] else together() if sys.argv[1:] == ["together"] else page(sys.argv[2]) if sys.argv[1] == "page" else main(sys.argv[1])
