@@ -16,8 +16,9 @@ Needs the optional tools `pyshp` and `shapely` (only for this script).
 With a Statistics Canada census division file (lcd_000b21a_e.shp), Ontario and Quebec
 divisions inside BBOX are drawn too (see canada_divisions.py).
 
-Run:  cd examples && ../.venv/bin/python build_map_shapes.py <cb_2024_us_county_500k.shp> [lcd_000b21a_e.shp] [--south]
-With --south the map runs down to the Gulf and Florida and goes to map_shapes_south.json, for the local species explorer.
+Run:  cd examples && ../.venv/bin/python build_map_shapes.py <cb_2024_us_county_500k.shp> [lcd_000b21a_e.shp] [--south | --us]
+With --south the map runs down to the Gulf and Florida and goes to map_shapes_south.json; with --us it covers the lower 48 states and
+goes to map_shapes_us.json, for the local species explorer.
 """
 
 from __future__ import annotations
@@ -40,7 +41,9 @@ HERE = Path(__file__).parent
 
 # Albers equal-area conic (sphere), standard parallels 37 and 45 N, centred at 83 W.
 R = 6371000.0
-PHI1, PHI2, PHI0, LAM0 = map(math.radians, (37.0, 45.0, 38.0, -83.0))
+US = "--us" in sys.argv  # the lower 48 states: a wider box, and the projection usual for the whole country
+PARALLELS = (29.5, 45.5, 37.5, -96.0) if US else (37.0, 45.0, 38.0, -83.0)
+PHI1, PHI2, PHI0, LAM0 = map(math.radians, PARALLELS)
 N = (math.sin(PHI1) + math.sin(PHI2)) / 2
 C = math.cos(PHI1) ** 2 + 2 * N * math.sin(PHI1)
 RHO0 = R * math.sqrt(C - 2 * N * math.sin(PHI0)) / N
@@ -78,6 +81,8 @@ def path_d(geom, fx, fy) -> str:
 def main(shp: Path, canada_shp: Path | None = None, south: bool = False):
     if south:
         BBOX["lat"] = (24.0, BBOX["lat"][1])
+    if US:
+        BBOX.update(lat=(24.0, 49.6), lon=(-125.0, -66.5))
     in_range = set(
         line.split(",")[1] for line in (HERE / "data" / "counties_garlic_mustard.csv").read_text().splitlines()[1:]
     )
@@ -109,7 +114,7 @@ def main(shp: Path, canada_shp: Path | None = None, south: bool = False):
     out = {"viewBox": f"0 0 {WIDTH:.0f} {height:.0f}", "counties": {}, "states": {}, "labels": {},
            "source": "U.S. Census Bureau, 2024 cartographic boundary file, counties 1:500,000 (public domain); "
                      "Statistics Canada, 2021 census division boundary file (Open Government Licence - Canada)",
-           "projection": "Albers equal-area conic, standard parallels 37N and 45N, central meridian 83W"}
+           "projection": f"Albers equal-area conic, standard parallels {PARALLELS[0]:g}N and {PARALLELS[1]:g}N, central meridian {-PARALLELS[3]:g}W"}
     for geoid, (name, st, geom) in sorted(counties.items()):
         g = geom.simplify(SIMPLIFY_M, preserve_topology=True)
         out["counties"][geoid] = {"d": path_d(g, fx, fy), "name": name, "state": st, "in_range": geoid in in_range}
@@ -118,7 +123,7 @@ def main(shp: Path, canada_shp: Path | None = None, south: bool = False):
         g = unary_union(members).buffer(0)
         g = g.simplify(SIMPLIFY_M * 1.5, preserve_topology=True)
         out["states"][st] = path_d(g, fx, fy)
-        n_in = sum(1 for gid, (_, s, _) in counties.items() if s == st and (south or gid in in_range))
+        n_in = sum(1 for gid, (_, s, _) in counties.items() if s == st and (south or US or gid in in_range))
         if n_in < MIN_LABEL_COUNTIES or g.area / 1e6 < MIN_LABEL_AREA_KM2:
             continue
         # label at the largest piece's representative point (Michigan's lower peninsula, not the UP)
@@ -126,7 +131,7 @@ def main(shp: Path, canada_shp: Path | None = None, south: bool = False):
         pt = biggest.representative_point()
         out["labels"][st] = [round(fx(pt.x), 1), round(fy(pt.y), 1)]
 
-    dest = HERE / "data" / ("map_shapes_south.json" if south else "map_shapes.json")
+    dest = HERE / "data" / ("map_shapes_us.json" if US else "map_shapes_south.json" if south else "map_shapes.json")
     dest.write_text(json.dumps(out, separators=(",", ":")))
     n_in = sum(c["in_range"] for c in out["counties"].values())
     print(f"{len(out['counties'])} counties ({n_in} in range), {len(out['states'])} states, "
@@ -134,7 +139,7 @@ def main(shp: Path, canada_shp: Path | None = None, south: bool = False):
 
 
 if __name__ == "__main__":
-    args = [a for a in sys.argv[1:] if a != "--south"]
+    args = [a for a in sys.argv[1:] if a not in ("--south", "--us")]
     if len(args) not in (1, 2):
         sys.exit(__doc__)
     main(Path(args[0]), Path(args[1]) if len(args) == 2 else None, "--south" in sys.argv)

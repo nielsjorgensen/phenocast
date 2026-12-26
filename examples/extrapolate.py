@@ -139,7 +139,8 @@ def estimate(registry: str):
                 if not reason and points.lat[g] < domain_south:  # south of every fitting site: judged on southern photos (south_check.py)
                     keep, southern, own = deep.get(ev.species, (False, 0.0, False))
                     spread = max(sd, southern)
-                    reason = None if keep and spread <= MAX_ERROR else ("dates did not hold up against photos this far south" if own else "too few photos this far south to check a date")
+                    reason = None if keep and spread <= MAX_ERROR else ("dates did not hold up against photos this far south" if own else "too few photos this far south to check a date"
+                                                                                       if (south_check.OUT / f"{ev.species}.csv").exists() else "dates this far south have not been checked")
                 if not reason and away <= 0:
                     reason = "tested latitude, but no reliable date"
                 if not reason:

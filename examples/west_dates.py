@@ -1,7 +1,7 @@
-"""Typical first-flowering dates in the West, for the species of docs/WEST_TEXAS_PROTOCOL.md that meet its marks for them.
+"""Typical first-flowering dates in the West, for the species of docs/WEST_TEXAS_PROTOCOL.md and docs/WEST_PROTOCOL_2.md that meet the marks for them.
 
 The rule is the protocol's: 20 or more site-years over 5 seasons, regions left out missed by at most 15 days and by no more than half a
-day above a line on latitude and elevation (west_fit.py writes it to output/west2/summary_labelled.csv), and first-flowering dates from
+day above a line on latitude and elevation (west_fit.py writes it to output/west2/summary_labelled.csv, or west3), and first-flowering dates from
 classified photos that agree with people's tags or with dates read by eye. As in broad_dates.py, each date carries the model's full error.
 
 A county's centre can sit thousands of feet above where a plant grows, so a county's date is for the spot in it where the species has
@@ -10,12 +10,13 @@ build_west_points.py. A county without such a spot gets no date. Neither does a 
 MIN_REGION site-years in the fit, and latitude and elevation must be within TOL_LAT and TOL_M of the fitted sites', which is less than
 the reach of a site (50 km, 200 m). These limits were set on 2026-12-24 before any date was computed.
 
-The stage is flowering_onset_broad_west, so that a species' eastern dates (musk thistle, purple loosestrife, sulphur cinquefoil) stay apart.
+The stage is flowering_onset_broad_west, so that a species' eastern dates (musk thistle, purple loosestrife, sulphur cinquefoil, yellow flag iris, hoary alyssum) stay apart.
 Only US counties: the registry has no areas for British Columbia and Alberta, although some fitted sites are there.
 
-Run:  cd examples && ../.venv/bin/python west_dates.py points <cb_2024_us_county_500k.shp> <lcd_000b21a_e.shp>
+Run, with WEST_SET=3 for the species of WEST_PROTOCOL_2.md:
+      cd examples && ../.venv/bin/python west_dates.py points <cb_2024_us_county_500k.shp> <lcd_000b21a_e.shp>
       cd examples && RUN_DATE=YYYY-MM-DD ../.venv/bin/python west_dates.py export <2024_Gaz_counties_national.txt>
-The first writes output/west2/points_<key>.csv, the second registry bundles with run tags "broad-west-<key>".
+The first writes output/west2/points_<key>.csv (or west3), the second registry bundles with run tags "broad-west-<key>".
 """
 
 from __future__ import annotations
@@ -26,7 +27,7 @@ import sys
 from pathlib import Path
 from types import SimpleNamespace
 
-os.environ["WEST_SET"] = "2"  # read by west_data.py: the ten species of the protocol
+os.environ.setdefault("WEST_SET", "2")  # read by west_data.py: which ten species
 
 import pandas as pd  # noqa: E402
 
@@ -41,7 +42,8 @@ from west_data import LABELS, OUT, SPECIES  # noqa: E402
 STAGE = "flowering_onset_broad_west"
 RADIUS_KM, BAND_M, MIN_SEEN = 20.0, 150.0, 8  # as in build_west_points.py
 MIN_REGION, TOL_LAT, TOL_M = 5, 0.5, 150.0
-KEYS = ["houndstongue", "orange_hawkweed", "musk_thistle", "sulphur_cinquefoil", "purple_loosestrife"]
+KEYS = {"2": ["houndstongue", "orange_hawkweed", "musk_thistle", "sulphur_cinquefoil", "purple_loosestrife"],
+        "3": ["yellow_flag_iris", "diffuse_knapweed", "hoary_alyssum"]}[os.environ["WEST_SET"]]
 CHECKED = "first-flowering dates from the classifier were checked by eye by an AI model (Claude)"
 NOTES = {
     "houndstongue": f"For the West only; {CHECKED}",
@@ -50,13 +52,19 @@ NOTES = {
     "sulphur_cinquefoil": f"For the West only; the eastern threshold is separate. Rests on 21 site-years at six places in two regions; {CHECKED}",
     "purple_loosestrife": "For the West only; the eastern dates are a separate threshold. The least precise of the western dates. The photo classifier was trained "
                           "partly on photos labelled by eye by an AI model (Claude)",
+    "yellow_flag_iris": "For the West only; the eastern threshold is separate. On spring 2026, which the fit had not seen, forecasts from this threshold missed by 9.5 d at 22 places, "
+                        "against 16.9 d for each place's usual date",
+    "diffuse_knapweed": f"For the West only. Rests on 22 site-years at ten places, one of them on the Northwest coast; {CHECKED}",
+    "hoary_alyssum": f"For the West only; the eastern dates are a separate threshold. The photo classifier was trained partly on photos labelled by eye by an AI model (Claude), and {CHECKED}",
 }
-# The registry marks these low confidence: spring 2026, which the fit had not seen, went worse than the error its dates carry.
+# The registry marks these low confidence: spring 2026, which the fit had not seen, went worse than the error its dates carry, or the error is close to the limit.
 CAVEATS = {
     "houndstongue": "On spring 2026 forecasts from this threshold missed by 11.7 d at 12 places, against the 6.7 d these dates carry, and it flowered about "
                     "10 days earlier than usual, so real dates can fall outside the range",
     "orange_hawkweed": "On spring 2026 forecasts from this threshold missed by 8.9 d at 13 places, against the 5.6 d these dates carry, and by 11.7 d on the "
                        "Northwest coast, so real dates can fall outside the range",
+    "hoary_alyssum": "Rough dates: on unseen years and in new regions the threshold misses by about 14.5 d, just under the limit of 15, and no less than each place's own "
+                     "usual date",
 }
 
 

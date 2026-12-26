@@ -1151,6 +1151,7 @@ for every possible edge. Errors by distance past it, each species weighing the s
 - **Used for estimates, always marked as such:** 3,298 species-county dates in US counties outside the tested latitudes with three or more records
   (or listed as established), at most 6° past the edge, with ranges that carry the model's full error. 5,494 more have records but no
   estimate, 3,910 of them because there are only one or two records. They appear only in the local species explorer, not in the catalogue, the public forecast or the registry.
+  Those counts are for the 35 species of that day. Re-run on 2026-12-26 for all 46 eastern species: 3,776 estimates, and 7,563 counties with records but none.
 - **Rules:** set before scoring, estimates needed an expected error of 15 days or less and a better score than the latitude line. Applying both
   species by species was decided after seeing the pooled scores. It only removes estimates: cypress spurge, lesser celandine and spotted knapweed get none to the south.
 - **Limits:** start date and base were chosen with the hidden sites included, which flatters the test a little. Every site lies between 35° and
@@ -1447,7 +1448,7 @@ The rules ([docs/WEST_PROTOCOL_2.md](docs/WEST_PROTOCOL_2.md)) were written befo
 | Russian knapweed | 1 | – | – | – | – | too little data to fit | no |
 | Japanese knotweed | – | – | – | – | – | not fitted: its classifier was not precise enough | no |
 
-"Qualify" means the marks for typical dates are met. None of these species has been added to the catalogue.
+"Qualify" means the marks for typical dates are met. None of these species has been added to the catalogue; the three that qualify were given typical dates the same day (below).
 
 **Spring 2026, one test.** The forecast was made four weeks before each place's own usual date.
 
@@ -1480,6 +1481,21 @@ The rules ([docs/WEST_PROTOCOL_2.md](docs/WEST_PROTOCOL_2.md)) were written befo
   alyssum that includes 100 chosen because a first model found them least flower-like, used for training only.
 - **Early strays.** The automatic rule left no isolated first photo in the dates of the three species that qualify for something.
 - **Tally for the West.** Of 26 species tried on classified photos, four fitted past years. Two of those, St. John's wort and yellow flag iris, passed the test on spring 2026.
+
+### Typical dates for three more western species (2026-12-26)
+
+Made like those of 24 December (`examples/west_dates.py`), with the same limits: a date is for the spot in each county where the species has been seen flowering most, and only in regions with at least five fitted site-years.
+
+| Species | Threshold | Error carried by the range (d) | Observed onsets inside the range | US counties | Elevation of the dated spots (ft) | Median date, earliest to latest county |
+|---|---|---|---|---|---|---|
+| Yellow flag iris | 1,457.5 °F-days, base 32 °F from 1 February | 8.6 | 87 % | 42 | 0-4,970 | 28 Mar - 7 Jun |
+| Diffuse knapweed | 2,893.8, base 32 °F from 1 March | 7.8 | 86 % | 9 | 910-7,540 | 3 Jul - 4 Aug |
+| Hoary alyssum | 1,361.8, base 32 °F from 1 April | 14.6 | 85 % | 21 | 1,890-8,450 | 1 Jun - 3 Jul |
+
+- **Yellow flag iris** missed by 9.5 days on spring 2026, close to the 8.6 its dates carry. The Rockies get no dates: only four fitted site-years are there.
+- **Diffuse knapweed** rests on 22 site-years, and its counties are in Colorado, Washington and Oregon only.
+- **Hoary alyssum's ranges are wide,** about five and a half weeks, and it is marked low confidence.
+- **Kept apart from the East.** Yellow flag iris and hoary alyssum have separate eastern thresholds, which should not be used in the West.
 
 ## Caveats
 

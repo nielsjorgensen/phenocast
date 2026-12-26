@@ -1,10 +1,12 @@
-"""A local page for looking at every range-wide species side by side: weather models and typical dates (broad_dates.py).
+"""A local page for looking at every species side by side, across the lower 48 states: the eastern weather models and typical dates
+(broad_dates.py), and the western ones (west_dates.py, and St. John's wort on the Northwest coast). A species fitted in both has two
+thresholds; its map shows both sets of dates.
 
 Four tabs: a county map of the usual first-flowering date (median over 2001-2024), marking which counties were tested, which are
 estimated past the tested latitudes (extrapolate.py) and which have records but no date; every species' dates in one county; how
 well the model fits (observed vs predicted, error by start date and base); and how to read it. Page: data/explorer_template.html.
 
-Run:  cd examples && ../.venv/bin/python species_explorer.py
+Run:  cd examples && ../.venv/bin/python species_explorer.py <registry.db>
 Writes examples/output/explorer/index.html (self-contained; open it in a browser).
 """
 
@@ -12,6 +14,8 @@ from __future__ import annotations
 
 import html
 import json
+import sqlite3
+import sys
 from pathlib import Path
 from types import SimpleNamespace
 
@@ -22,10 +26,12 @@ import broad_dates as bd
 import calibrate_plants as cp
 import phenocast as pc
 import range_fit as rf
+import species_fit as spf
 
 OUT = cp.OUT / "explorer"
 LIGHT = ["#84b9f3", "#338ced", "#2370cd", "#1757ac", "#0e3d7e"]
 DARK = ["#cce3fd", "#84b9f3", "#519ced", "#2370cd", "#1757ac"]
+WEST = {"WA", "OR", "CA", "ID", "NV", "UT", "AZ", "NM", "CO", "WY", "MT"}
 
 
 def county_dates(key: str, e, broad: bool = False) -> list[dict]:
@@ -94,34 +100,94 @@ def observed_vs_predicted(sp) -> tuple[list, float, float, float]:
     return pts, rf.rmse(loyo), rf.rmse(loro), float(loyo.mean())
 
 
-def build():
+def scored(e, onsets, scan, calendar) -> dict:
+    """The numbers and points of the Model check tab."""
+    pts, loyo, loro, bias = observed_vs_predicted({"event": e, "onsets": onsets})
+    scan = scan[["start", "base_F", "loyo"]].dropna()
+    return {"threshold": e.threshold, "base": e.base, "start": e.start, "n": len(onsets), "seasons": int(onsets.season.nunique()),
+            "sites": int(onsets.site.nunique()), "loyo": round(loyo, 1), "loro": round(loro, 1), "bias": round(bias, 1), "calendar": round(calendar, 1),
+            "points": pts, "scan": [[r.start, int(r.base_F), round(float(r.loyo), 2)] for r in scan.itertuples()], "notes": e.notes or ""}
+
+
+def western(shapes: dict) -> dict:
+    """The western thresholds: typical dates for the densest spot in a county (newest bundle per species), and St. John's wort's live forecast."""
+    import west_fit as wf
+
+    def grid(o):
+        return pd.DataFrame([spf.evaluate(o, a, b, loro=False) for a in wf.STARTS for b in spf.BASES])
+
+    out = {}
+    for f in sorted(cp.OUT.glob("registry_bundle_broad-west-*.json")):  # by date within a species, so the newest wins
+        key = f.stem.split("broad-west-")[1].rsplit("_", 1)[0]
+        b = json.loads(f.read_text())
+        t = b["thresholds"][0]
+        folder = next(d for d in (cp.OUT / "west3", cp.OUT / "west2") if (d / f"points_{key}.csv").exists())
+        o = pd.read_csv(folder / f"{key}_labelled_onsets.csv", parse_dates=["onset"])
+        name = pd.read_csv(folder / "summary_labelled.csv").set_index("key").common_name[key]
+        e = SimpleNamespace(threshold=t["threshold"], base=t["base"], start=t["season_start"], notes=". ".join(x for x in (
+            f"Typical dates, not a forecast: the ranges include the model's full error ({t['loro_rmse_days']} d in unseen regions)", t["note"], t.get("caveat")) if x))
+        rows = json.loads((cp.OUT / f.name.replace("registry_", "county_")).read_text())["counties"]
+        out[key] = {**scored(e, o, grid(o), t["baseline_rmse_days"]), "broad": True, "name": name, "sci": t["scientific_name"], "inat": t["inaturalist_taxon_id"],
+                    "counties": {c["geoid"]: [round(c[p]) for p in ("doy_p10", "doy_p50", "doy_p90")] for c in rows}, "ft": {c["geoid"]: c["elev_ft"] for c in rows}}
+    e = next(e for e in pc.catalog.events() if e.stage == "flowering_onset_west")
+    o = pd.read_csv(cp.OUT / "west" / "st_johns_wort_labelled_onsets.csv", parse_dates=["onset"])
+    calendar = pd.read_csv(cp.OUT / "west" / "summary_labelled.csv").set_index("key").calendar[e.species]
+    ids = {(c["name"], c["state"]): g for g, c in shapes["counties"].items()}
+    places = pd.read_csv(Path(__file__).parent / "data" / "counties_st_johns_wort.csv")
+    out[e.species] = {**scored(SimpleNamespace(threshold=e.threshold, base=e.base, start=e.start, notes=e.notes), o, grid(o), float(calendar)), "broad": False, "counties": {}, "ft": {},
+                      "live": sorted({ids[k] for k in zip(places.name, places.state) if k in ids})}
+    return out
+
+
+def tried_in_west() -> set[str]:
+    """The species whose western results are in, whatever they were (keys are the same as in the East)."""
+    return {k for d in ("west", "west2", "west3", "west4") for f in (cp.OUT / d).glob("summary*.csv") for k in pd.read_csv(f).key}
+
+
+def western_gaps(s: dict, records: dict, states: dict, tried: bool) -> dict:
+    """Why a western county with records of the species has no date."""
+    w = s.get("west") or (s if s.get("only") else None)
+    live = set((w or {}).get("live", []))
+    why = ("no spot here with enough flowering sightings in the tested area; a neighbouring county may have one" if w and w["counties"] else
+           "tested only for the Northwest coast's live forecast" if w else "tested in the West, without dates good enough to show" if tried else "not tested in the West")
+    return {g: "in this year's live forecast for the Northwest coast; no typical date worked out" if g in live else why
+            for g in {*records, *live} if states.get(g) in WEST and g not in s["counties"] and g not in (w or s)["counties"]}
+
+
+def build(registry: str):
+    from extrapolate import recorded
+
     OUT.mkdir(parents=True, exist_ok=True)
-    shapes = json.loads((Path(__file__).parent / "data" / "map_shapes_south.json").read_text())  # build_map_shapes.py --south
+    shapes = json.loads((Path(__file__).parent / "data" / "map_shapes_us.json").read_text())  # build_map_shapes.py --us
+    states = {g: c["state"] for g, c in shapes["counties"].items()}
+    west, tried = western(shapes), tried_in_west()
     extra = cp.OUT / "extrapolated_dates.json"  # extrapolate.py estimate: dates past the tested latitudes, where the plant is on record
     extra = json.loads(extra.read_text()) if extra.exists() else {}
     payload, options = {}, []
     for sp in species_list():
         e = sp["event"]
         counties = {c["geoid"]: [round(c["doy_p10"]), round(c["doy_p50"]), round(c["doy_p90"])] for c in sp["counties"]}
-        pts, loyo, loro, bias = observed_vs_predicted(sp)
-        scan = sp["scan"][["start", "base_F", "loyo"]].dropna()
-        payload[e.species] = {
-            "name": e.common_name, "sci": e.scientific_name, "threshold": e.threshold, "base": e.base,
-            "start": e.start, "n": len(sp["onsets"]), "seasons": int(sp["onsets"].season.nunique()),
-            "sites": int(sp["onsets"].site.nunique()), "loyo": round(loyo, 1), "loro": round(loro, 1),
-            "bias": round(bias, 1), "calendar": round(sp["calendar"], 1),
-            "sd": e.extra.get("forecast_model_sd_days"), "counties": counties, "points": pts,
-            "scan": [[r.start, int(r.base_F), round(float(r.loyo), 2)] for r in scan.itertuples()],
-            "notes": e.notes or "", "broad": sp["broad"],
+        s = payload[e.species] = {
+            **scored(e, sp["onsets"], sp["scan"], sp["calendar"]), "name": e.common_name, "sci": e.scientific_name, "counties": counties, "broad": sp["broad"],
             **{short: extra.get(e.species, {}).get(k, {}) for short, k in (("est", "dates"), ("nod", "no_date"), ("rec", "records"), ("sides", "sides"))},
         }
-        options.append((e.species, e.common_name, sp["broad"]))
+        if e.species in west:
+            s["west"] = west.pop(e.species)
+        s["nod"] = {**{g: "between the areas tested in the East and the West" if states[g] not in WEST else "" for g in s["rec"]
+                       if g in states and g not in s["est"] and g not in counties}, **s["nod"], **western_gaps(s, s["rec"], states, e.species in tried)}
+        options.append((e.species, e.common_name, "Typical dates only" if sp["broad"] else "Weather models"))
+    db = sqlite3.connect(f"file:{Path(registry).resolve()}?mode=ro", uri=True)
+    for key, w in sorted(west.items(), key=lambda x: x[1]["name"]):  # fitted in the West only
+        rec = {g: n for g, (n, _) in recorded(db, w["inat"], w["sci"]).items()}
+        s = payload[key] = {**w, "only": True, "est": {}, "rec": rec, "sides": {}}
+        s["nod"] = {**{g: "not tested in the East" for g in rec if g in states and states[g] not in WEST}, **western_gaps(s, rec, states, True)}
+        options.append((key, w["name"], "West only, typical dates"))
     county_paths = "".join(f'<path class="c" data-g="{g}" d="{c["d"]}"/>' for g, c in shapes["counties"].items())
     state_paths = "".join(f'<path class="stb" d="{d}"/>' for d in shapes["states"].values())
     labels = "".join(f'<text class="stl" x="{x}" y="{y}">{st}</text>' for st, (x, y) in shapes["labels"].items())
     names = {g: f'{c["name"].split(" (")[0]}, {c["state"]}' for g, c in shapes["counties"].items()}
-    sel = "".join(f'<optgroup label="{lab}">' + "".join(f'<option value="{k}">{html.escape(n)}</option>' for k, n, b in options if b == broad)
-                  + "</optgroup>" for lab, broad in (("Weather models", False), ("Typical dates only", True)))
+    sel = "".join(f'<optgroup label="{lab}">' + "".join(f'<option value="{k}">{html.escape(n)}</option>' for k, n, g in options if g == lab)
+                  + "</optgroup>" for lab in ("Weather models", "Typical dates only", "West only, typical dates"))
     data = json.dumps({"species": payload, "names": names}, separators=(",", ":"))
     colours = lambda ramp: "".join(f"--c{i}:{c};" for i, c in enumerate(ramp))  # noqa: E731
     stripe = ('<pattern id="{0}" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">'
@@ -140,4 +206,4 @@ def build():
 
 
 if __name__ == "__main__":
-    build()
+    build(sys.argv[1]) if len(sys.argv) == 2 else sys.exit(__doc__)
