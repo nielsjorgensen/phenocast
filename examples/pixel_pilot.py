@@ -189,36 +189,71 @@ def together():
     print(f"both areas: {len(u)} photos, {(u.offset.abs() >= 5).sum()} apart, r = {ratio(u):.2f} (95 % {np.percentile(boot, 2.5):.2f} to {np.percentile(boot, 97.5):.2f})")
 
 
+AREAS = {"newengland": ("New England hills", True, "r = 0.99, 95 % range 0.47 to 1.64, 961 photos",
+                        [("Burlington", 44.48, -73.21), ("Rutland", 43.61, -72.97), ("Hanover", 43.70, -72.29), ("Concord", 43.21, -71.54), ("Berlin", 44.47, -71.18)]),
+         "south": ("Southern Appalachians", False, "r = 1.54, 95 % range 0.81 to 2.41, 849 photos",
+                   [("Asheville", 35.60, -82.55), ("Knoxville", 35.96, -83.92), ("Johnson City", 36.31, -82.35), ("London KY", 37.13, -84.08)])}
+
+
+def area_data(folder: Path, shp: str, m: pd.DataFrame) -> dict:
+    """One area for the map page: outlines, which county each pixel is in, and every species' middle date per pixel (one byte each, 0 = none)."""
+    import base64
+
+    from shapely.geometry import box
+    from shapely.ops import unary_union
+
+    W, s = np.load(folder / "pilot_dates.npz"), pd.read_csv(folder / "pilot_summary.csv").set_index("key")
+    lat, lon, grid = W["lat"], W["lon"], W["county"]
+    step, cell = abs(lat[1] - lat[0]), 10.0
+    cw = cell * np.cos(np.radians(lat.mean()))
+    west, north = lon.min() - step / 2, lat.max() + step / 2
+    frame = box(west, lat.min() - step / 2, lon.max() + step / 2, north)
+    recs = [(g, n, p.intersection(frame)) for g, n, p in counties(shp, lat, lon)[0]]
+    recs = [r for r in recs if not r[2].is_empty]
+    centre, codes = centres(recs, lat, lon), [g for g, *_ in recs]
+
+    def path(poly):
+        parts = [q for q in getattr(poly, "geoms", [poly]) if q.geom_type == "Polygon"]
+        return "".join("M" + "L".join(f"{(x - west) / step * cw:.1f},{(north - y) / step * cell:.1f}" for x, y, *_ in q.simplify(0.004).exterior.coords) + "Z" for q in parts)
+
+    states = {}
+    for _, n, p in recs:
+        states.setdefault(n[-2:], []).append(p.buffer(1e-5))
+    species = {}
+    for key, r in m.iterrows():
+        med = np.nanmedian(np.where(np.isnan(W[key]).mean(axis=0) > 1 / 6, np.nan, W[key]), axis=0)
+        med[grid == ""] = np.nan  # Canada and open water
+        species[key] = {"spread": round(float(s.spread_median[key]), 1), "tested": bool(r.lo <= lat.min() and r.hi >= lat.max()),
+                        "px": base64.b64encode(np.nan_to_num(np.round(med), nan=0).astype("uint8").ravel().tobytes()).decode()}
+    return {"nx": len(lon), "ny": len(lat), "w": round(cw * len(lon), 1), "h": cell * len(lat), "names": [n for _, n, _ in recs], "shapes": [path(p) for *_, p in recs],
+            "states": [path(unary_union(p)) for p in states.values()], "of": [codes.index(g) if g in codes else -1 for g in grid.ravel()],
+            "centre": [centre[g][0] * len(lon) + centre[g][1] if g in centre else -1 for g in codes], "species": species}
+
+
 def page(shp: str):
-    """Side-by-side map, county dates and pixel dates from the same weather."""
+    """Local map page, both areas: dates by pixel, by county, and the difference."""
     import json
 
     from species_explorer import DARK, LIGHT
 
-    W, s, m = np.load(FOLDER / "pilot_dates.npz"), pd.read_csv(FOLDER / "pilot_summary.csv").set_index("key"), models()
-    lat, lon, grid = W["lat"], W["lon"], W["county"]
-    recs, *_ = counties(shp, lat, lon)
-    centre, codes = centres(recs, lat, lon), [g for g, *_ in recs]
-    k, step, cell = np.cos(np.radians(lat.mean())), abs(lat[1] - lat[0]), 10.0
-    cw, w, h = cell * k, cell * k * len(lon), cell * len(lat)
-    def xy(x, y):
-        return (x - lon.min() + step / 2) / step * cw, (lat.max() + step / 2 - y) / step * cell
-    shapes = []
-    for _, _, poly in recs:
-        parts = poly.geoms if hasattr(poly, "geoms") else [poly]
-        shapes.append("".join("M" + "L".join("%.1f,%.1f" % xy(*q[:2]) for q in part.simplify(0.004).exterior.coords) + "Z" for part in parts))
-    dates_ = {}
-    for key, r in m.sort_values("name").iterrows():
-        med = np.nanmedian(np.where(np.isnan(W[key]).mean(axis=0) > 1 / 6, np.nan, W[key]), axis=0)
-        dates_[key] = {"name": r["name"], "broad": bool(r.broad), "err": round(float(s.model_error[key]), 1), "spread": round(float(s.spread_median[key]), 1), "tested": bool(r.lo <= lat.min() and r.hi >= lat.max()),
-                       "px": [None if np.isnan(v) else round(float(v)) for v in med.ravel()], "ct": [None if g not in centre or np.isnan(med[centre[g]]) else round(float(med[centre[g]])) for g in codes]}
-    data = {"nx": len(lon), "ny": len(lat), "cw": cw, "ch": cell, "names": [n for _, n, _ in recs], "shapes": shapes, "of": [codes.index(g) if g in codes else -1 for g in grid.ravel()], "species": dates_}
+    m, areas = models().sort_values("name"), {}
+    folders = {"newengland": HERE / "output" / "gridmet" / "newengland", "south": HERE / "output" / "gridmet"}
+    for k, (name, passed, score, cities) in AREAS.items():
+        a = area_data(folders[k], shp, m)
+        W = np.load(folders[k] / "pilot_dates.npz")
+        half = abs(W["lat"][1] - W["lat"][0]) / 2
+        x = lambda v: round((v - W["lon"].min() + half) / (2 * half) * a["w"] / a["nx"], 1)  # noqa: E731
+        y = lambda v: round((W["lat"].max() + half - v) / (2 * half) * a["h"] / a["ny"], 1)  # noqa: E731
+        areas[k] = a | {"name": name, "passed": passed, "score": score, "cities": [(n, x(lo), y(la)) for n, la, lo in cities]}
+    err = pd.read_csv(folders["south"] / "pilot_summary.csv").set_index("key").model_error
+    data = {"areas": areas, "species": {k: {"name": r["name"], "broad": bool(r.broad), "err": round(float(err[k]), 1)} for k, r in m.iterrows()}}
     html = (HERE / "data" / "pixel_template.html").read_text()
-    for a, b in {"/*DATA*/": json.dumps(data, separators=(",", ":")), "/*LIGHT*/": json.dumps(LIGHT), "/*DARK*/": json.dumps(DARK), "<!--W-->": f"{w:.0f}", "<!--H-->": f"{h:.0f}"}.items():
+    for a, b in {"/*DATA*/": json.dumps(data, separators=(",", ":")), "/*LIGHT*/": json.dumps(LIGHT), "/*DARK*/": json.dumps(DARK)}.items():
+        assert html.count(a) == 1, a
         html = html.replace(a, b)
     out = HERE / "output" / "explorer" / "pixels.html"
     out.write_text(html)
-    print(len(dates_), "species ->", out.name, round(len(html) / 1e6, 1), "MB")
+    print(len(m), "species,", len(areas), "areas ->", out.name, round(len(html) / 1e6, 1), "MB")
 
 
 if __name__ == "__main__":
