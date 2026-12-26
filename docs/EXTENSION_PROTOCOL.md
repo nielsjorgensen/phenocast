@@ -19,3 +19,17 @@ or the registry.
 5. **They look different.** Estimates fade with distance past the edge, and a county without enough records says so. Nothing beyond the tested area is drawn like a tested county.
 
 Suitable means the plant could live there, not that it does.
+
+## Second step: a climate envelope for species the habitat model cannot serve
+
+Written on 2026-12-26, after the first step's results and before any envelope was fitted. It was known that 14 species have no INHABIT model, that five failed rule 2 and three could not be checked, and how many
+recorded counties each has past the edge. So this is a second try for the species that failed; it uses different information and has to pass its own, stricter check.
+
+6. **Envelope.** From the 2001-2024 county weather already used for dates: mean daily low in January, mean daily high in July, and degree days above 50 °F from January to August. A county is suitable if each of
+   the three lies between the 2.5th and 97.5th percentile of the counties where the plant is on record (three or more records, or listed as established), east of 97° W up to 47° N. It knows nothing of rain,
+   soil or land use.
+7. **Near known places.** The county must also be within 150 km of a county where the plant is on record (between interior points).
+8. **Check on hidden states.** Each state's counties are left out in turn, from both the percentiles and the distances, and judged by the rest. Of the recorded counties past the tested edge (up to 6°, at
+   least 10 of them), at least 80 % must come out suitable. Among well-surveyed counties past the edge without a single record of the plant (at least as many records of the other modelled species as the median
+   county there, and at least 10 such counties), the suitable share must be at least 20 points lower. An envelope that lets nearly everything in says nothing, and gives nothing new.
+9. **Everything else is unchanged:** rules 3 to 5, the check against southern photos, and the label "no or few records here". The card names the envelope as the reason. The first step's species are left as they are.
