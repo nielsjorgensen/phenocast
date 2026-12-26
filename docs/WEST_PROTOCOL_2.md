@@ -40,3 +40,11 @@ All ten are reported, with their outcome.
    within 15 days and no worse than latitude and elevation by more than half a day; agreement with tags or a check by eye; one test on spring 2026 with 15 or more places, 70 % of dates in the 10-90 % range, and a smaller error than the usual date.
 
 2026 photos are listed only for species whose fits are final.
+
+## Notes added while running it (26 December 2026)
+
+- **Labels by eye.** Four species had too few tags of one kind: dyer's woad, Russian knapweed, whitetop and hoary alyssum. 200 random photos of each were labelled by eye by Claude, from sheets that show no date, place, tag or score, before their
+  classifiers were trained. Hoary alyssum still had only 31 photos without flowers, so 100 more, picked by a first model's score, were added for training only.
+- **Western fits final.** Only yellow flag iris meets the marks for a forecast. Its dates agree with people's tags (10 site-years), and the rule for early strays left no isolated first photo in them. This was written before any 2026 photo was listed.
+  No other species goes to the 2026 test.
+- **Checks by eye.** Hoary alyssum and diffuse knapweed meet the marks for typical dates but have only four and two site-years to compare with tags, so eight site-years of each are drawn at random and labelled by eye.

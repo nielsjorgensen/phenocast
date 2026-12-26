@@ -118,3 +118,5 @@ def test(key: str):
 if __name__ == "__main__":
     for k in sys.argv[2:]:
         {"lists": lists, "label": label, "test": test}[sys.argv[1]](k)
+    if sys.argv[1] == "lists":
+        (NEW / "lists.done").touch()  # tells scale_embed.py that no more lists are coming

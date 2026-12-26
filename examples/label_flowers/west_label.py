@@ -21,7 +21,7 @@ KEYS = ["canada_thistle", "st_johns_wort", "dalmatian_toadflax", "yellow_star_th
 if SET != "1":  # docs/WEST_TEXAS_PROTOCOL.md, docs/WEST_PROTOCOL_2.md
     KEYS = [k for k, *_ in SPECIES]
 # too few "not in flower" tags to train on: labels by eye (hand_sample.py) are added, precision is taken at the random photos' flowering rate (hand_label.py)
-BY_EYE = {"2": {"purple_loosestrife", "butter_and_eggs", "orange_hawkweed"}}.get(SET, set())
+BY_EYE = {"2": {"purple_loosestrife", "butter_and_eggs", "orange_hawkweed"}, "3": {"hoary_alyssum", "dyers_woad", "russian_knapweed", "whitetop"}}.get(SET, set())
 TAXON = {k: t for k, _, _, t in SPECIES}
 OPEN = "cc0,cc-by,cc-by-nc,cc-by-sa,cc-by-nd,cc-by-nc-sa,cc-by-nc-nd"
 

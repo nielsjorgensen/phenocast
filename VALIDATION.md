@@ -1430,6 +1430,57 @@ The five species that qualify have typical first-flowering dates for western cou
 - **Kept apart from the East.** Musk thistle, purple loosestrife and sulphur cinquefoil have separate eastern thresholds, which differ from these and should not be used in the West. British Columbia and Alberta supplied some of the
   fitted sites but get no dates.
 
+### Ten more species for the West (2026-12-26): yellow flag iris is confirmed on spring 2026
+
+The rules ([docs/WEST_PROTOCOL_2.md](docs/WEST_PROTOCOL_2.md)) were written before the photos were listed. 31,063 openly licensed photos from 2017-2025 were classified. Columns are as in the table for the first ten species above.
+
+| Species | Site-years | Years left out | Regions left out | Site's usual date | Geography | Forecast | Typical dates |
+|---|---|---|---|---|---|---|---|
+| Yellow flag iris | 86 | 8.7 | 8.6 | 10.4 | 9.1 | fits past years, **confirmed on 2026** | qualify |
+| Hoary alyssum | 72 | 14.4 | 14.6 | 14.4 | 33.9 | no: error over 10 days, and no better than the usual date | qualify, narrowly |
+| Diffuse knapweed | 22 | 7.5 | 7.8 | 7.9 | 11.6 | too few site-years (30 needed) | qualify |
+| Common tansy | 88 | 8.3 | 8.2 | 9.0 | 9.2 | no: classified photos disagree with people's tags | no, for the same reason |
+| Whitetop | 18 | 7.4 | 8.3 | 7.7 | 120.1 | too few site-years | too few site-years (20 needed) |
+| Rush skeletonweed | 15 | 20.8 | 24.9 | 27.3 | 620.0 | too few site-years, and error over 10 days | no |
+| Dyer's woad | 11 | – | – | – | – | too little data to fit | no |
+| Black henbane | 8 | – | – | – | – | too little data to fit | no |
+| Russian knapweed | 1 | – | – | – | – | too little data to fit | no |
+| Japanese knotweed | – | – | – | – | – | not fitted: its classifier was not precise enough | no |
+
+"Qualify" means the marks for typical dates are met. None of these species has been added to the catalogue.
+
+**Spring 2026, one test.** The forecast was made four weeks before each place's own usual date.
+
+| Yellow flag iris | Places | Forecast | Usual date | Inside the 10-90 % range |
+|---|---|---|---|---|
+| Whole West (marks: 15 places, better than the usual date, 70 % inside) | 22 | 9.5 | 16.9 | 91 % |
+| Northwest coast | 9 | 7.8 | 12.4 | 89 % |
+| Inland Northwest | 5 | 13.8 | 21.0 | 80 % |
+| California | 4 | 5.5 | 17.1 | 100 % |
+| Rockies | 2 | 12.0 | 18.1 | 100 % |
+| Southwest | 2 | 6.4 | 20.9 | 100 % |
+
+- **Confirmed for the West as a whole.** It is the second western species to pass on 2026, after St. John's wort, which passed at 37 places and was published for the Northwest coast only.
+- **No region passes on its own.** The rules only propose a region for use if it has ten places itself. The Northwest coast has nine. The forecast beat the usual date in all five, but by the rules none can go into the live forecast yet.
+- **2026 was an unusual year.** Iris flowered about 15 days earlier than usual, which is hard on the usual date and favours any model that follows the weather. The forecast still ran 3.6 days late on average. Its range is wide (about 10 days
+  of error), which is why so many dates fall inside it.
+- **The eastern iris threshold** misses by 10.1 days on the western site-years, against 8.7 for the western one. The two should not be mixed.
+- **Common tansy** misses on one mark. Over the 17 site-years that people tagged densely enough, dates from classified photos are 3.6 days earlier on average, and the limit is 3.
+- **Hoary alyssum's dates are rough.** Its error with regions left out, 14.6 days, is just under the 15-day limit. It was found in two regions only, so the line on latitude and elevation, fitted on one and scored on the other, is a weak rival.
+- **Dates checked by eye.** Hoary alyssum and diffuse knapweed had four and two site-years to compare with people's tags, so eight site-years of each were drawn at random and all 383 photos labelled by eye by Claude, from sheets without date,
+  place or score (`examples/data/eye_check/`). Both pass:
+
+  | Species | Site-years compared | Mean difference | RMSE | Photo precision | Photo recall |
+  |---|---|---|---|---|---|
+  | Hoary alyssum | 8 | 0.0 | 0.0 | 0.99 | 0.99 |
+  | Diffuse knapweed | 8 | −1.1 | 2.4 | 0.93 | 0.93 |
+
+  Nearly every hoary alyssum photo shows open flowers, so its check says little about telling flowers from leaves. 42 of the 228 diffuse knapweed photos could not be judged by eye and were left out.
+- **Classifiers.** Common tansy, diffuse knapweed and rush skeletonweed only reached the lower precision mark (95 %). Dyer's woad, Russian knapweed, whitetop and hoary alyssum were trained partly on photos labelled by eye by Claude; for hoary
+  alyssum that includes 100 chosen because a first model found them least flower-like, used for training only.
+- **Early strays.** The automatic rule left no isolated first photo in the dates of the three species that qualify for something.
+- **Tally for the West.** Of 26 species tried on classified photos, four fitted past years. Two of those, St. John's wort and yellow flag iris, passed the test on spring 2026.
+
 ## Caveats
 
 - Sample sizes are small (10–58 site-years); several stages span few seasons.
