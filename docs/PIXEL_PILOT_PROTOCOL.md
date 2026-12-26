@@ -22,3 +22,13 @@ model, it does not matter that people visit high places later in the year. Uncer
 - r is also reported by species, and without the most numerous species, but neither changes the outcome.
 
 Also reported: how much dates vary inside counties, against each model's own error, and how many counties vary by more than that error.
+
+## One repeat, in the New England hills
+
+Written on 2026-12-26, after the first area narrowly missed its mark (r = 1.54, 95 % 0.81 to 2.41) and before any New England weather was downloaded. Only the number of photos there, by species, had been counted
+(about 1,390 before the window is applied).
+
+- **Area:** 42.5-45.0° N, 70.5-73.5° W (Vermont, New Hampshire, western Maine, northern Massachusetts). Same weather source, years, eight species, models, photo window, regression, resampling and marks as above.
+- **It stands alone.** The outcome is New England's own r against the same marks. The first result stays "not passed" whatever happens here.
+- Both areas together are also reported, with a level for each species in each area, but that number decides nothing.
+- **What follows:** a pass means pixel dates are worth building for hilly areas, shown as unconfirmed in the southern Appalachians. Anything else means county dates stay. There is no third area on these photos.
