@@ -67,6 +67,8 @@ SPECIES = {
     "WIFL": ("Japanese wisteria", "Wisteria floribunda", "06-30"),
     "LIJA": ("Japanese privet", "Ligustrum japonicum", "07-31"),
     "AKQU": ("Chocolate vine", "Akebia quinata", "06-15"),
+    # docs/WEST_SOUTH_PROTOCOL_3.md, with SITES=texas
+    "ALPH": ("Alligatorweed", "Alternanthera philoxeroides", "09-30"), "EICR": ("Common water hyacinth", "Pontederia crassipes", "10-31"),
 }
 WAVE2 = ["ALJU", "LECU", "PUMO", "PYCA80", "GLHE2", "VIMI2", "HEFU", "BRPA4", "IMCY", "CRSP2", "SEPU7", "LEBI2"]
 WAVE3 = ["VETH", "SPJA", "SAOF4", "LALA4", "DAST", "CIIN", "BUDA2", "BUAR3",
@@ -83,7 +85,7 @@ INAT = {"LISI": 128769, "ORUM": 56137, "MEAZ": 53720, "PATO2": 119792, "CLTE4": 
         127010, "ALJU": 47443, "LECU": 164566, "PUMO": 62671, "PYCA80": 119793, "GLHE2": 55830, "VIMI2": 55844, "HEFU": 126583,
         "BRPA4": 128032, "IMCY": 164056, "CRSP2": 161150, "SEPU7": 79065, "LEBI2": 129677,
         "VETH": 59029, "SPJA": 125790, "SAOF4": 56154, "LALA4": 61009, "DAST": 55854, "CIIN": 52913, "BUDA2": 75916, "BUAR3": 135229,
-        "ARIT": 61168, "IPPU2": 52344, "VEBL": 59028, "EUFO5": 130893, "WIFL": 170331, "LIJA": 77739, "AKQU": 126249}
+        "ARIT": 61168, "IPPU2": 52344, "VEBL": 59028, "EUFO5": 130893, "WIFL": 170331, "LIJA": 77739, "AKQU": 126249, "ALPH": 75386, "EICR": 962637}
 
 
 def _flowering(f) -> pd.DataFrame:

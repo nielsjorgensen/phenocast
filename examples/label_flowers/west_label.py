@@ -7,7 +7,7 @@
 #   python west_label.py lists     # observation lists (openly licensed photos only), resumable
 #   python scale_embed.py          # stream the photos through the model (can run at the same time)
 #   python west_label.py label     # classifiers -> labelled/<key>.csv, classifier_summary.csv
-# WEST_SET=2 runs the ten species of docs/WEST_TEXAS_PROTOCOL.md, in label_flowers/west2; WEST_SET=3 the ten of docs/WEST_PROTOCOL_2.md, in west3.
+# WEST_SET=2 runs the ten species of docs/WEST_TEXAS_PROTOCOL.md, in label_flowers/west2; WEST_SET=3 the ten of docs/WEST_PROTOCOL_2.md, in west3; WEST_SET=4 the seven of docs/WEST_SOUTH_PROTOCOL_3.md, in west4.
 import os, sys, time
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -18,7 +18,7 @@ from west_data import BOX, SET, SPECIES  # noqa: E402
 
 WORK = os.environ["LABEL_DIR"]
 KEYS = ["canada_thistle", "st_johns_wort", "dalmatian_toadflax", "yellow_star_thistle", "spotted_knapweed", "scotch_broom"]
-if SET != "1":  # docs/WEST_TEXAS_PROTOCOL.md, docs/WEST_PROTOCOL_2.md
+if SET != "1":  # docs/WEST_TEXAS_PROTOCOL.md, docs/WEST_PROTOCOL_2.md, docs/WEST_SOUTH_PROTOCOL_3.md
     KEYS = [k for k, *_ in SPECIES]
 # too few "not in flower" tags to train on: labels by eye (hand_sample.py) are added, precision is taken at the random photos' flowering rate (hand_label.py)
 BY_EYE = {"2": {"purple_loosestrife", "butter_and_eggs", "orange_hawkweed"}, "3": {"hoary_alyssum", "dyers_woad", "russian_knapweed", "whitetop"}}.get(SET, set())

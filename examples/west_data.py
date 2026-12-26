@@ -9,7 +9,8 @@ invasive-plant registry) with 200 or more flowering-tagged observations west of 
 
 Run:  cd examples && ../.venv/bin/python west_data.py observations     # iNaturalist, resumes per species
       cd examples && ../.venv/bin/python west_data.py elevation        # Open Topo Data elevation, resumes
-WEST_SET=2 does the same for the ten species of docs/WEST_TEXAS_PROTOCOL.md, in output/west2, and WEST_SET=3 for the ten of docs/WEST_PROTOCOL_2.md, in output/west3.
+WEST_SET=2 does the same for the ten species of docs/WEST_TEXAS_PROTOCOL.md, in output/west2, WEST_SET=3 for the ten of docs/WEST_PROTOCOL_2.md, in output/west3,
+and WEST_SET=4 for the seven of docs/WEST_SOUTH_PROTOCOL_3.md, in output/west4.
 """
 
 from __future__ import annotations
@@ -68,6 +69,16 @@ elif SET == "3":  # the ten species of docs/WEST_PROTOCOL_2.md, on sites built f
         ("dyers_woad", "Dyer's woad", "Isatis tinctoria", 77509),
         ("whitetop", "Whitetop", "Lepidium draba", 63352),
         ("japanese_knotweed", "Japanese knotweed", "Reynoutria japonica", 914922),
+    ]
+elif SET == "4":  # the seven western species of docs/WEST_SOUTH_PROTOCOL_3.md, on sites built from their own sightings
+    SPECIES = [
+        ("sticky_snakeroot", "Sticky snakeroot", "Ageratina adenophora", 64114),
+        ("maltese_star_thistle", "Maltese star-thistle", "Centaurea melitensis", 57922),
+        ("shining_geranium", "Shining geranium", "Geranium lucidum", 77255),
+        ("french_broom", "French broom", "Genista monspessulana", 53403),
+        ("italian_thistle", "Italian plumeless thistle", "Carduus pycnocephalus", 52990),
+        ("sahara_mustard", "Sahara mustard", "Brassica tournefortii", 75870),
+        ("yellow_archangel", "Yellow archangel", "Lamium galeobdolon", 204339),
     ]
 if SET != "1":
     OUT, LABELS = cp.OUT / f"west{SET}", cp.OUT / "label_flowers" / f"west{SET}" / "labelled"
