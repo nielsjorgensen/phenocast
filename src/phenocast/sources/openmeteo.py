@@ -182,8 +182,9 @@ def season_to_date(
     - Any later day up to ``today - 1``: the forecast endpoint's recent past.
     - ``today`` and the next ``forecast_days - 1`` days: the forecast.
 
-    Each frame has columns ``tmin``, ``tmax`` and ``source`` (``archive``, ``recent`` or
-    ``forecast``) on a contiguous daily index from ``season_start``. Before the season
+    Each frame has columns ``tmin``, ``tmax`` and ``source`` (``archive``, ``recent``,
+    ``forecast`` or ``filled``) on a contiguous daily index from ``season_start``. Missing
+    values are handled by ``_close_gaps``; longer gaps in past weather raise. Before the season
     starts the frames are empty. Archive days the archive cannot yet supply are taken
     from the forecast endpoint instead (it reaches back at most 92 days).
 
@@ -229,13 +230,36 @@ def season_to_date(
         fc = fc[fc.index >= start_fill]
         fc = fc.assign(source=["recent" if d < today else "forecast" for d in fc.index])
         df = pd.concat([obs, fc]).sort_index()
-        df = df[df.index >= season_start]
-        expected = pd.date_range(season_start, df.index.max())
-        if not df.index.equals(expected) or df[["tmin", "tmax"]].isna().any().any():
+        df = _close_gaps(df[df.index >= season_start], season_start, today)
+        if df is None:
             raise RuntimeError(f"season weather has gaps at {ds.attrs.get('latitude')}, {ds.attrs.get('longitude')}")
         df.index.name = "time"
         frames.append(df)
     return frames
+
+
+MAX_FILL_DAYS = 2  # missing past days in a row that may be interpolated
+
+
+def _close_gaps(df: pd.DataFrame, season_start: pd.Timestamp, today: pd.Timestamp) -> pd.DataFrame | None:
+    """A gap-free season, or None if past weather is missing for longer than MAX_FILL_DAYS.
+
+    One missing value must not stop a run for every place. A forecast is cut at its first
+    missing day (callers go on from there with past years). Up to MAX_FILL_DAYS missing past
+    days in a row are interpolated between their neighbours, with source ``filled``.
+    """
+    end = max(df.index.max(), today - pd.Timedelta(days=1)) if len(df) else today - pd.Timedelta(days=1)
+    df = df.reindex(pd.date_range(season_start, end))
+    missing = df[["tmin", "tmax"]].isna().any(axis=1)
+    ahead = missing.index[missing & (missing.index >= today)]
+    if len(ahead):
+        df, missing = df[df.index < ahead[0]], missing[missing.index < ahead[0]]
+    if missing.any():
+        if missing.groupby((~missing).cumsum()).sum().max() > MAX_FILL_DAYS or missing.all():
+            return None
+        temps = df[["tmin", "tmax"]].astype(float).mask(missing)
+        df = df.assign(source=df["source"].mask(missing, "filled"), **temps.interpolate(limit_direction="both"))
+    return df
 
 
 def _archive_cache_file(cache_dir, points, season_start, units):

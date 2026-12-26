@@ -86,3 +86,44 @@ def test_archive_cache_fetches_only_new_days(fake, tmp_path):
     assert archive_calls[0][1]["start_date"] == f"{today - pd.Timedelta(days=6):%Y-%m-%d}"
     assert len(list(tmp_path.glob("openmeteo_season_*.csv"))) == 1
     assert len(first[0]) > 0
+
+
+def _season_with_nulls(monkeypatch, days_from_today):
+    today = pd.Timestamp("2027-01-10")
+    nulls = {today + pd.Timedelta(days=d) for d in days_from_today}
+
+    def fake_get(url, params, timeout):
+        if url == openmeteo.ARCHIVE_URL:
+            dates = pd.date_range(params["start_date"], params["end_date"])
+        else:
+            dates = pd.date_range(today - pd.Timedelta(days=params["past_days"]), periods=params["past_days"] + params["forecast_days"])
+        return [payload(dates, nulls=nulls), payload(dates)]
+
+    monkeypatch.setattr(openmeteo, "_get", fake_get)
+    monkeypatch.setattr(openmeteo.time, "sleep", lambda s: None)
+    return today, openmeteo.season_to_date([(43.0, -89.0), (42.0, -88.0)], "2027-01-01", today)
+
+
+def test_a_missing_forecast_day_shortens_only_that_places_forecast(monkeypatch):
+    today, (short, full) = _season_with_nulls(monkeypatch, [15])
+    assert short.index[-1] == today + pd.Timedelta(days=14)
+    assert full.index[-1] == today + pd.Timedelta(days=15)
+    _, (cut, _) = _season_with_nulls(monkeypatch, [5])
+    assert cut.index[-1] == today + pd.Timedelta(days=4)
+
+
+def test_a_short_gap_in_past_weather_is_filled_and_marked(monkeypatch):
+    today, (df, other) = _season_with_nulls(monkeypatch, [-1, -2])
+    assert df.index[-1] == today + pd.Timedelta(days=15) and not df[["tmin", "tmax"]].isna().any().any()
+    assert list(df.index[df.source == "filled"]) == [today - pd.Timedelta(days=2), today - pd.Timedelta(days=1)]
+    assert (df.tmax == 60.0).all() and "filled" not in set(other.source)
+
+
+def test_a_long_gap_in_past_weather_still_stops_the_run(monkeypatch):
+    with pytest.raises(RuntimeError, match="gaps"):
+        _season_with_nulls(monkeypatch, [-1, -2, -3])
+
+
+def test_no_forecast_at_all_leaves_the_observed_season(monkeypatch):
+    today, (df, _) = _season_with_nulls(monkeypatch, range(16))
+    assert df.index[-1] == today - pd.Timedelta(days=1)
