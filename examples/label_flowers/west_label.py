@@ -7,7 +7,7 @@
 #   python west_label.py lists     # observation lists (openly licensed photos only), resumable
 #   python scale_embed.py          # stream the photos through the model (can run at the same time)
 #   python west_label.py label     # classifiers -> labelled/<key>.csv, classifier_summary.csv
-# WEST_SET=2 runs the ten species of docs/WEST_TEXAS_PROTOCOL.md, in label_flowers/west2; WEST_SET=3 the ten of docs/WEST_PROTOCOL_2.md, in west3; WEST_SET=4 the seven of docs/WEST_SOUTH_PROTOCOL_3.md, in west4.
+# WEST_SET=2 runs the ten species of docs/WEST_TEXAS_PROTOCOL.md, in label_flowers/west2; WEST_SET=3 the ten of docs/WEST_PROTOCOL_2.md, in west3; WEST_SET=4 the seven of docs/WEST_SOUTH_PROTOCOL_3.md, in west4; WEST_SET=5 the three of docs/EAST_WEST_PROTOCOL_4.md, in west5.
 import os, sys, time
 
 HERE = os.path.dirname(os.path.abspath(__file__))

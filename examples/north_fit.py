@@ -24,7 +24,7 @@ from phenocast.validate import observed_onsets
 
 KEYS = ["black_locust", "moneywort", "goutweed", "meadow_hawkweed", "false_indigo", "floating_primrose", "chinese_wisteria",
         "european_privet", "water_forgetmenot", "brown_knapweed"]
-SPEC = {s[0]: s for s in spf.BATCH7}
+SPEC = {s[0]: s for s in spf.BATCH7 + spf.BATCH8}
 SUMMARY = cp.OUT / "north_fit_summary.csv"
 
 

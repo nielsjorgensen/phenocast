@@ -33,3 +33,15 @@ recorded counties each has past the edge. So this is a second try for the specie
    least 10 of them), at least 80 % must come out suitable. Among well-surveyed counties past the edge without a single record of the plant (at least as many records of the other modelled species as the median
    county there, and at least 10 such counties), the suitable share must be at least 20 points lower. An envelope that lets nearly everything in says nothing, and gives nothing new.
 9. **Everything else is unchanged:** rules 3 to 5, the check against southern photos, and the label "no or few records here". The card names the envelope as the reason. The first step's species are left as they are.
+
+## Third step: the Plains, 97° to 104° W
+
+Written on 2026-12-26, before the weather there was downloaded or any date compared. The westernmost sites in the eastern fits are Fargo, Lincoln and Sioux Falls, near 97° W. Until now nothing was estimated further west.
+
+10. **Test on photos there.** For every eastern model, people's flowering tags from 2017-2025 are gathered around 25 cities between 97° and 104° W, and the first-flowering dates compared with the unchanged threshold, as was done for the South
+    (`examples/south_check.py`): 50 km, ten or more tags a year. None of these places was used in a fit.
+11. **Marks, as for the South.** A species gets Plains dates if it has five or more site-years there and misses by at most 15 days (root mean square) with a mean error within 7 days. With fewer than five, all such species are pooled within their group (weather
+    models, or typical dates) and judged by the same marks. A species that has its own five and fails gets nothing, whatever its group does.
+12. **Where.** Counties between the species' tested latitudes only, so that dates are never stretched in two directions at once, and south of 35° N only for species that also passed the southern check. The plant must be on record (three or more records, or
+    established). INHABIT-suitable counties count too if the species was extended in the first step and at least 80 % of its recorded Plains counties, ten or more, come out suitable.
+13. **Ranges** carry the larger of the model's error with regions left out and its error in this test. They fade like the other estimates, by degrees of longitude west of 97° W.

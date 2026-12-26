@@ -188,6 +188,16 @@ BATCH7 = [
     ("floating_primrose", "Floating primrose-willow", "Ludwigia peploides", 60220, None, "10-15"),
     ("european_privet", "European privet", "Ligustrum vulgare", 119805, None, "07-31"),
 ]
+# Batch 8 (2026-12-26): docs/EAST_WEST_PROTOCOL_4.md.
+BATCH8 = [
+    ("giant_knotweed", "Giant knotweed", "Reynoutria sachalinensis", 593040, None, "10-15"),
+    ("japanese_angelica_tree", "Japanese angelica tree", "Aralia elata", 158549, None, "10-15"),
+    ("hairy_willowherb", "Hairy willowherb", "Epilobium hirsutum", 84517, None, "10-15"),
+    ("garden_valerian", "Garden valerian", "Valeriana officinalis", 56160, None, "08-31"),
+    ("incised_fumewort", "Incised fumewort", "Corydalis incisa", 447077, None, "05-31"),
+    ("velvetleaf", "Velvetleaf", "Abutilon theophrasti", 60214, None, "10-31"),
+    ("amur_maple", "Amur maple", "Acer ginnala", 123638, None, "06-30"),
+]
 # Chosen for the South by county records rather than by regulation (south_fit.py); too few people's tags to fit or test without classified photos.
 SOUTH = [
     ("chinese_privet", "Chinese privet", "Ligustrum sinense", 128769, None, "07-15"),
@@ -195,7 +205,7 @@ SOUTH = [
     ("nandina", "Nandina", "Nandina domestica", 127010, None, "07-31"),
     ("princess_tree", "Princess tree", "Paulownia tomentosa", 119792, None, "06-30"),
 ]
-for k, *_ in BATCH4 + BATCH5 + BATCH6 + BATCH7 + SOUTH:
+for k, *_ in BATCH4 + BATCH5 + BATCH6 + BATCH7 + BATCH8 + SOUTH:
     SETTINGS[k] = dict(DEFAULT, network="dense")
 LABELS_DIR = Path(os.environ.get("LABEL_DIR", cp.OUT / "label_flowers" / "scale")) / "labelled"
 # drop early strays: records more than this many days ahead of the rest (as in west_fit.py)
@@ -360,7 +370,7 @@ def fit_species(spec) -> dict:
 
 def main(keys, labels=False):
     OUT.mkdir(parents=True, exist_ok=True)
-    todo = [s for s in SPECIES + BATCH2 + BATCH3 + BATCH4 + BATCH5 + BATCH6 + BATCH7 if not keys or s[0] in keys]
+    todo = [s for s in SPECIES + BATCH2 + BATCH3 + BATCH4 + BATCH5 + BATCH6 + BATCH7 + BATCH8 if not keys or s[0] in keys]
     if labels:
         todo = [s for s in todo if (LABELS_DIR / f"{s[0]}.csv").exists()]
         for s in todo:

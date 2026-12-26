@@ -10,7 +10,8 @@ invasive-plant registry) with 200 or more flowering-tagged observations west of 
 Run:  cd examples && ../.venv/bin/python west_data.py observations     # iNaturalist, resumes per species
       cd examples && ../.venv/bin/python west_data.py elevation        # Open Topo Data elevation, resumes
 WEST_SET=2 does the same for the ten species of docs/WEST_TEXAS_PROTOCOL.md, in output/west2, WEST_SET=3 for the ten of docs/WEST_PROTOCOL_2.md, in output/west3,
-and WEST_SET=4 for the seven of docs/WEST_SOUTH_PROTOCOL_3.md, in output/west4.
+and WEST_SET=4 for the seven of docs/WEST_SOUTH_PROTOCOL_3.md, in output/west4;
+WEST_SET=5 is the three of docs/EAST_WEST_PROTOCOL_4.md, in output/west5.
 """
 
 from __future__ import annotations
@@ -79,6 +80,12 @@ elif SET == "4":  # the seven western species of docs/WEST_SOUTH_PROTOCOL_3.md, 
         ("italian_thistle", "Italian plumeless thistle", "Carduus pycnocephalus", 52990),
         ("sahara_mustard", "Sahara mustard", "Brassica tournefortii", 75870),
         ("yellow_archangel", "Yellow archangel", "Lamium galeobdolon", 204339),
+    ]
+elif SET == "5":  # the three western species of docs/EAST_WEST_PROTOCOL_4.md, on sites built from their own sightings
+    SPECIES = [
+        ("himalayan_blackberry", "Himalayan blackberry", "Rubus armeniacus", 61317),
+        ("russian_olive", "Russian olive", "Elaeagnus angustifolia", 64694),
+        ("silverleaf_nightshade", "Silverleaf nightshade", "Solanum elaeagnifolium", 79137),
     ]
 if SET != "1":
     OUT, LABELS = cp.OUT / f"west{SET}", cp.OUT / "label_flowers" / f"west{SET}" / "labelled"
