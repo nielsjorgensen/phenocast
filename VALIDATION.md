@@ -495,6 +495,7 @@ since 2026-12-23, so `broad_dates.py` no longer lists it.
 | Lesser celandine | 196 (9) | 11.7 | 11.6 | 12.4 | 86% |
 | Common tansy (caution, see below) | 25 (7) | 11.9 | 23.4 | 9.7 | 92% |
 | Wild carrot | 147 (9) | 12.7 | 13.7 | 11.8 | 85% |
+| Alligatorweed (the South and Texas; from labelled photos) | 49 (9) | 13.0 | 14.4 | 16.5 | 80% |
 | Spotted knapweed | 33 (8) | 13.0 | 14.7 | 16.8 | 79% |
 | Hoary alyssum (from labelled photos) | 122 (9) | 13.2 | 14.5 | 13.8 | 83% |
 | Purple loosestrife | 105 (9) | 13.3 | 13.4 | 10.5 | 87% |
@@ -518,6 +519,8 @@ since 2026-12-23, so `broad_dates.py` no longer lists it.
 - **Moneywort and chinaberry** were added on 2026-12-24. Both fit past years well enough for a forecast, but spring 2026 did not confirm either (sections below). Moneywort is a second exception made by hand: its photo labels failed
   the check of first-flowering dates because of one photo the model never used. Chinaberry's dates cover counties from Texas (east of 99° W) to the Carolinas, 29.4-35.8° N, although only six of its 32 site-years are outside Texas, and
   its ranges are somewhat too narrow: they held 72 % of past dates, where about 80 % is intended.
+- **Alligatorweed** was added on 2026-12-26, marked low confidence. It meets the rule overall, but with a region left out of the fit it misses by 18 days in the southern Atlantic states and 17 in Texas and Oklahoma, against 10 on the Gulf coast.
+  Its dates cover 925 counties east of 98° W, 28.5-36.9° N, with ranges of about five and a half weeks. Nine more counties in that area, six in northern Oklahoma and three in southern Texas, have no date because their weather has not been downloaded.
 - The West has its own list, [at the end of the western section](#typical-dates-for-the-west-2026-12-24).
 
 ## The West, first attempt (2026-12-21)
@@ -1513,7 +1516,8 @@ The rules ([docs/WEST_SOUTH_PROTOCOL_3.md](docs/WEST_SOUTH_PROTOCOL_3.md)) were 
 | Sticky snakeroot (West) | – | – | – | – | – | not fitted: its classifier was not precise enough | no |
 | Sahara mustard (West) | – | – | – | – | – | not fitted: its classifier was not precise enough | no |
 
-"Geography" is a line on latitude in the South, and on latitude and elevation in the West. None of the nine was accepted, so none was tested on spring 2026, and no 2026 photo of them was listed. Nothing has been added to the catalogue or the registry.
+"Geography" is a line on latitude in the South, and on latitude and elevation in the West. None of the nine was accepted, so none was tested on spring 2026, and no 2026 photo of them was listed. Nothing has been added to the catalogue. Alligatorweed's typical dates were added to the private registry
+as drafts later the same day ([typical dates](#typical-dates-for-species-too-imprecise-to-forecast-2026-12-21)).
 
 - **Alligatorweed** beats both the usual date and the latitude line, but by a small margin. 45 of its 49 site-years lie south of 35° N, where little else has held up. Regions left out are missed unevenly: 10 days along the Gulf, 18 in the southern Atlantic
   states and 17 in Texas, the last two from eight and six site-years.

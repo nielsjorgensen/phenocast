@@ -45,10 +45,12 @@ EXCEPTIONS = {
 CAVEATS = {
     "common_tansy": "On 112 site-years from labelled photos (2026-12-23) these dates miss by 11.6 d, about as stated, but a straight line of "
                     "date on latitude misses by 10.1 d, so the advantage over latitude seen on the 25 site-years fitted here does not hold up",
+    "alligatorweed": "Only a little better than a date-by-latitude line (13.0 d vs 14.4 d), and uneven: with a region left out of the fit it misses by about "
+                     "10 d on the Gulf coast but 18 d in the southern Atlantic states and 17 d in Texas and Oklahoma, on 8 and 6 site-years",
 }
 # Fits from labelled photos (species_fit.py --labels) rather than tags alone: the folder under output/label_flowers.
 LABELLED = {"musk_thistle": "scale", "flowering_rush": "batch4", "vipers_bugloss": "batch6", "hoary_alyssum": "batch6", "water_forgetmenot": "batch7",
-            "moneywort": "batch7", "chinaberry": "texas"}
+            "moneywort": "batch7", "chinaberry": "texas", "alligatorweed": "texas"}
 NOTES = {
     "flowering_rush": "The photo classifier was trained on 381 photos labelled by eye by an AI model (Claude) and 228 tagged by people",
     "vipers_bugloss": "Not offered as a forecast by choice: on unseen years it only ties with each site's usual date (7.13 d vs 7.17 d). The photo "
@@ -59,9 +61,14 @@ NOTES = {
     "moneywort": "First-flowering dates from the classifier were checked by eye by an AI model (Claude)",
     "chinaberry": "Mostly a Texas model: 26 of the 32 site-years are in Texas, the other six in Georgia and the Carolinas. Only 4 cities could be tested on "
                   "spring 2026 (10 needed), so it is not confirmed as a forecast. Its ranges held 72 % of past first-flowering dates, short of the 80 % they aim for. First-flowering dates from the classifier were checked by eye by an AI model (Claude)",
+    "alligatorweed": "A southern model: 45 of the 49 site-years are south of 35 N. Not accurate enough for a forecast, so not tested on spring 2026. "
+                     "First-flowering dates from the classifier were checked by eye by an AI model (Claude)",
 }
-# Chinaberry was fitted mostly outside the forecast domain, so it brings its own counties, no further west than it was tested.
-WEST_EDGE = -99.0  # its westernmost site is San Antonio, 98.5 W
+# Fitted mostly outside the forecast domain, so these bring their own counties, no further west than they were tested (half a degree or less past the
+# westernmost site: San Antonio, 98.5 W, and Austin, 97.7 W).
+WEST_EDGE = {"chinaberry": -99.0, "alligatorweed": -98.0}
+# Counties left without a date because their weather has not been downloaded: six in northern Oklahoma, three in southern Texas.
+NO_WEATHER = {"alligatorweed": {"40047", "40053", "40071", "40073", "40083", "40103", "48123", "48175", "48255"}}
 
 
 def onsets(key: str) -> pd.DataFrame:
@@ -205,11 +212,11 @@ def fetch_weather(pts: pd.DataFrame, file: Path, last_month: int) -> Path:
     return file
 
 
-def chinaberry_points(gazetteer: Path, lat0: float, lat1: float) -> pd.DataFrame:
+def southern_points(key: str, gazetteer: Path, lat0: float, lat1: float) -> pd.DataFrame:
     from county_dates import load_counties
 
     c = load_counties(gazetteer)
-    return c[c.lat.between(lat0, lat1) & (c.lon >= WEST_EDGE)].reset_index(drop=True)
+    return c[c.lat.between(lat0, lat1) & (c.lon >= WEST_EDGE[key]) & ~c.geoid.isin(NO_WEATHER.get(key, set()))].reset_index(drop=True)
 
 
 def export(gazetteer: Path, boundaries: Path, keys: list[str] | None = None):
@@ -237,11 +244,13 @@ def export(gazetteer: Path, boundaries: Path, keys: list[str] | None = None):
             us.spf.LABELS_DIR = cp.OUT / "label_flowers" / LABELLED[s.key] / "labelled"
         us.threshold_bundle(s.key, summary.loc[s.key], e=e, tag=tag, acceptance=rule, caveat=caveat, note=NOTES.get(s.key))
         mine, wx_of, domain = areas, weather, f"points in the forecast domain within the fitted latitudes ({s.lat0:.1f}-{s.lat1:.1f} N)"
-        if s.key == "chinaberry":
-            pts = chinaberry_points(gazetteer, s.lat0, s.lat1)
-            wx = fetch_weather(pts, cp.OUT / "chinaberry_daymet_jan-aug_2001-2024.csv.gz", 8)
+        if s.key in WEST_EDGE:
+            pts = southern_points(s.key, gazetteer, s.lat0, s.lat1)
+            wx = fetch_weather(pts, cp.OUT / f"{s.key}_daymet_jan-aug_2001-2024.csv.gz", 8)
             mine, wx_of = {"": (pts, wx, "census_gazetteer", gazetteer, interior)}, read_weather(wx)
-            domain = f"counties east of {-WEST_EDGE:g} W within the fitted latitudes ({s.lat0:.1f}-{s.lat1:.1f} N)"
+            domain = f"counties east of {-WEST_EDGE[s.key]:g} W within the fitted latitudes ({s.lat0:.1f}-{s.lat1:.1f} N)"
+            if s.key in NO_WEATHER:
+                domain += f", except {len(NO_WEATHER[s.key])} whose weather has not been downloaded"
         for suffix, (pts, wx, kind, points_file, where) in mine.items():
             rows = county_rows(s, pts[pts.lat.between(s.lat0, s.lat1)], wx_of)
             write_county_bundle(s, rows, tag=tag + suffix, rule=rule, caveat=caveat, stage=STAGE, wx=wx, months="January-August", where=where,
