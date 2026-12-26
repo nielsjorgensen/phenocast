@@ -1497,6 +1497,44 @@ Made like those of 24 December (`examples/west_dates.py`), with the same limits:
 - **Hoary alyssum's ranges are wide,** about five and a half weeks, and it is marked low confidence.
 - **Kept apart from the East.** Yellow flag iris and hoary alyssum have separate eastern thresholds, which should not be used in the West.
 
+### Seven species for the West and two for the South (2026-12-26): none fits past years well enough for a forecast
+
+The rules ([docs/WEST_SOUTH_PROTOCOL_3.md](docs/WEST_SOUTH_PROTOCOL_3.md)) were written before the photos were listed. 47,140 openly licensed photos from 2017-2025 were classified. Errors are in days.
+
+| Species | Site-years | Years left out | Regions left out | Site's usual date | Geography | Forecast | Typical dates |
+|---|---|---|---|---|---|---|---|
+| Alligatorweed (South and Texas) | 49 | 13.0 | 13.0 | 16.5 | 14.4 | no: error over 10 days | **qualify** |
+| Common water hyacinth (South and Texas) | 48 | 19.8 | 19.5 | 18.9 | 20.7 | no: worse than the usual date | no: over 15 days |
+| Shining geranium (West) | 31 | 7.1 | one region only (sites left out: 7.4) | 7.8 | – | no: classified photos disagree with people's tags, narrowly | no: one region |
+| Maltese star-thistle (West) | 49 | 13.7 | 13.9 | 16.1 | 19.4 | no: error over 10 days | no: classified photos disagree with people's tags |
+| French broom (West) | 55 | 21.1 | 81.4 | 18.3 | 121.6 | no: worse than the usual date | no |
+| Italian plumeless thistle (West) | 105 | 17.1 | 18.9 | 14.8 | 18.2 | no: worse than the usual date | no |
+| Yellow archangel (West) | 21 | – | – | – | – | too few sites to fit (4; 5 needed) | no |
+| Sticky snakeroot (West) | – | – | – | – | – | not fitted: its classifier was not precise enough | no |
+| Sahara mustard (West) | – | – | – | – | – | not fitted: its classifier was not precise enough | no |
+
+"Geography" is a line on latitude in the South, and on latitude and elevation in the West. None of the nine was accepted, so none was tested on spring 2026, and no 2026 photo of them was listed. Nothing has been added to the catalogue or the registry.
+
+- **Alligatorweed** beats both the usual date and the latitude line, but by a small margin. 45 of its 49 site-years lie south of 35° N, where little else has held up. Regions left out are missed unevenly: 10 days along the Gulf, 18 in the southern Atlantic
+  states and 17 in Texas, the last two from eight and six site-years.
+- **Its dates were checked by eye.** Only three site-years had enough of people's tags to compare, so eight were drawn at random and all 293 photos labelled by eye by Claude, from sheets without date, place or score
+  (`examples/data/eye_check/alligatorweed.csv`). Seven of the eight first dates match exactly and one is a week late: mean difference 0.9 days, RMSE 2.5, photo precision 0.96, recall 0.80. That passes.
+- **One early stray, kept.** A flower near Dallas on 28 April 2019 came 39 days before the next one. The photo shows an open flower head.
+- **Shining geranium came closest to a forecast.** Its error met the marks, but over 21 site-years dates from classified photos are 3.3 days later than from tags, and the limit is 3. It would only have applied to the Northwest coast.
+- **French broom and Italian thistle** may simply not have a first date that weather sets. French broom was tagged in flower in every month, and dates from tags and from classified photos differ by 19 and 23 days (RMSE).
+- **Agreement with tags,** in days:
+
+  | Species | Site-years compared | Mean difference (limit 3) | RMSE | Allowed RMSE | Agrees |
+  |---|---|---|---|---|---|
+  | Yellow archangel | 7 | 0.4 | 5.1 | 5.2 | yes |
+  | Shining geranium | 21 | 3.3 | 6.6 | 7.4 | no |
+  | French broom | 27 | −4.5 | 19.0 | 25.4 | no |
+  | Maltese star-thistle | 6 | −7.8 | 10.6 | 4.3 | no |
+  | Italian plumeless thistle | 16 | −9.1 | 23.2 | 30.5 | no |
+
+- **Classifiers.** Only French broom and water hyacinth reached 98.5 % precision; the other usable ones reached 95 %. All were trained on people's tags alone.
+- **Tally for the West.** Of 33 species tried on classified photos, four fitted past years, and two of those passed on spring 2026.
+
 ## Caveats
 
 - Sample sizes are small (10–58 site-years); several stages span few seasons.
