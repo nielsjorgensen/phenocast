@@ -1553,6 +1553,22 @@ as drafts later the same day ([typical dates](#typical-dates-for-species-too-imp
 - **Classifiers.** Only French broom and water hyacinth reached 98.5 % precision; the other usable ones reached 95 %. All were trained on people's tags alone.
 - **Tally for the West.** Of 33 species tried on classified photos, four fitted past years, and two of those passed on spring 2026.
 
+## Dates by pixel instead of by county: a pilot (2026-12-26), narrowly not passed
+
+Rules were written first: [docs/PIXEL_PILOT_PROTOCOL.md](docs/PIXEL_PILOT_PROTOCOL.md). `examples/pixel_pilot.py` works out dates for each 4 km gridMET pixel in the southern Appalachians (34.8-37.3° N, 81.5-84.5° W),
+2001-2024, for 47 species, and compares them with the county's single date from the same weather.
+
+- **Photo test: not passed.** If pixel dates are right, r should be 1; if they add nothing, 0. The mark was 0.5 to 1.5 with the 95 % interval above 0. Result: **r = 1.54 (0.81 to 2.41)** from 849 photos of eight species,
+  160 of them where pixel and county differ by 5 days or more. The interval excludes 0, so pixels do carry information about flowering, but the size of the effect missed the mark by 0.04.
+- **It leans on one species.** Black locust gives 298 of the photos and 89 of the 160; its r is 2.46. Without it r is 1.22, which under the rules changes nothing. Five species have fewer than 12 photos where the two
+  dates differ, and their own ratios mean little (from -4.56 to 2.79).
+- **How sharp the test was** (checked afterwards, by simulation that treats photos as independent): if pixels were exactly right, r would land inside 0.5-1.5 about 90 % of the time, and at 1.54 or more about 5 %.
+- **Spread inside counties:** the early and late tenths of a county's pixels are 6 days apart in the median species, and up to 25 in its most varied county. That exceeds the model's own error (6.5 days in the
+  median species) in 38 % of county and species pairs.
+- **gridMET against Daymet:** county dates differ by 2.4 days (root mean square, 25 species with dates here), usually earlier with gridMET, so changing weather source matters less than place.
+
+Under the rules, pixels are not built further on this evidence. The map stays a local page (`output/explorer/pixels.html`).
+
 ## Caveats
 
 - Sample sizes are small (10–58 site-years); several stages span few seasons.

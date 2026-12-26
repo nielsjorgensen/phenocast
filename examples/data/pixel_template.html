@@ -1,0 +1,38 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pixel pilot — phenocast (local)</title>
+<style>
+:root{color-scheme:light;--bg:#fff;--panel:#f6f7f9;--ink:#1d1f23;--ink2:#5b616b;--line:#dfe2e7;--out:#e9ebee;--dot:#2370cd}
+@media (prefers-color-scheme: dark){:root{color-scheme:dark;--bg:#191919;--panel:#222429;--ink:#eceef1;--ink2:#a7adb6;--line:#3a3d44;--out:#2a2c31;--dot:#84b9f3}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif}main{max-width:1280px;margin:0 auto;padding:16px 20px 28px}
+h1{font-size:21px;margin:0 0 6px}h2{font-size:15px;margin:0 0 6px}select{font:inherit;color:var(--ink);padding:7px 10px;border-radius:8px;border:1px solid var(--line);background:var(--panel);max-width:100%}
+.note{color:var(--ink2);font-size:13.5px;margin:6px 0;max-width:820px}.two{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-top:12px}@media(max-width:700px){.two{grid-template-columns:1fr}main{padding:12px}}
+svg.m{display:block;width:100%;height:auto;background:var(--out)}.o{fill:none;stroke:var(--bg);stroke-width:1.6;pointer-events:none}.city{fill:var(--ink);font-size:17px;font-weight:700;paint-order:stroke;stroke:var(--bg);stroke-width:4px;pointer-events:none}.cd{fill:var(--ink);stroke:var(--bg);stroke-width:2;pointer-events:none}
+.legend{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:13px;color:var(--ink2);margin-top:8px}.legend i{display:inline-block;width:18px;height:13px;border-radius:3px;margin-right:6px;vertical-align:-2px}
+#tip{position:fixed;pointer-events:none;background:var(--bg);border:1px solid var(--line);border-radius:7px;padding:6px 9px;font-size:13px;display:none;box-shadow:0 3px 10px rgba(0,0,0,.2);max-width:280px}
+</style></head><body><main>
+<h1>Pixel pilot: southern Appalachians</h1>
+<label class="note" for="sp">Species </label><select id="sp"></select>
+<p class="note" id="say"></p><div class="legend" id="legend"></div>
+<div class="two"><section><h2>One date per county</h2><svg class="m" id="a" viewBox="0 0 <!--W--> <!--H-->" role="img" aria-label="Usual first flowering by county"></svg></section>
+<section><h2>One date per 4 km pixel</h2><svg class="m" id="b" viewBox="0 0 <!--W--> <!--H-->" role="img" aria-label="Usual first flowering by pixel"></svg></section></div>
+<p class="note"><b>Not confirmed.</b> Against 849 flowering photos, pixel dates pointed the right way but narrowly missed the mark set beforehand (1.54, with 0.5 to 1.5 allowed and 1 being perfect; 95 % range 0.81 to 2.41). Read the pattern, not the exact day.</p>
+<p class="note">Both maps use the same gridMET weather, 2001–2024, and show the middle date. Colour shows timing only, not that the plant grows there. Local working page, not published.</p>
+</main><div id="tip"></div>
+<script>
+const D=/*DATA*/,L=/*LIGHT*/,K=/*DARK*/,$=i=>document.getElementById(i),dark=matchMedia('(prefers-color-scheme: dark)');
+const fmt=d=>new Date(Date.UTC(2023,0,d)).toLocaleDateString('en-GB',{day:'numeric',month:'short',timeZone:'UTC'}),sel=$('sp');
+sel.innerHTML=Object.entries(D.species).map(([k,s])=>`<option value="${k}">${s.name}</option>`).join('');sel.value='black_locust';
+const cities=[['Asheville',35.6,-82.55],['Knoxville',35.96,-83.92],['Johnson City',36.31,-82.35]],W=D.nx*D.cw,H=D.ny*D.ch,top_=37.3375,left=-84.5375;
+const base=D.shapes.map(d=>`<path class="o" d="${d}"/>`).join('')+cities.map(([n,la,lo])=>{const x=(lo-left)*24*D.cw,y=(top_-la)*24*D.ch;return`<circle class="cd" cx="${x}" cy="${y}" r="5"/><text class="city" x="${x+9}" y="${y+6}">${n}</text>`}).join('');
+$('a').innerHTML='<g id="ga">'+D.shapes.map((d,i)=>`<path data-i="${i}" d="${d}"/>`).join('')+'</g>'+base;
+$('b').innerHTML='<g id="gb" shape-rendering="crispEdges">'+D.of.map((c,i)=>`<rect data-i="${i}" x="${(i%D.nx*D.cw).toFixed(2)}" y="${Math.floor(i/D.nx)*D.ch}" width="${(D.cw+.3).toFixed(2)}" height="${D.ch+.3}"/>`).join('')+'</g>'+base;
+function draw(){const s=D.species[sel.value],v=s.px.filter(x=>x!==null).sort((a,b)=>a-b),q=[.2,.4,.6,.8].map(p=>v[Math.floor(p*v.length)]),ramp=dark.matches?K:L,col=x=>x===null?'var(--out)':ramp[q.filter(t=>x>=t).length];
+[...$('ga').children].forEach((e,i)=>e.setAttribute('fill',col(s.ct[i])));[...$('gb').children].forEach((e,i)=>e.setAttribute('fill',col(s.px[i])));
+const edge=[v[0],...q,v[v.length-1]+1];$('legend').innerHTML=ramp.map((c,i)=>`<span><i style="background:${c}"></i>${fmt(edge[i])} to ${fmt(Math.max(edge[i],edge[i+1]-1))}</span>`).join('');
+$('say').textContent=`${s.name}: inside a typical county here, pixels span ${s.spread} days between the early and late tenths. The model itself is usually off by about ${s.err} days.`+(s.broad?' This species has typical dates only.':'')+(s.tested?'':' Part of this area lies outside the latitudes the model was tested in.')}
+const tip=$('tip'),show=(h,e)=>{tip.innerHTML=h;tip.style.display='block';tip.style.left=Math.min(e.clientX+14,innerWidth-tip.offsetWidth-8)+'px';tip.style.top=Math.min(e.clientY+14,innerHeight-tip.offsetHeight-8)+'px'};
+const say=(c,p)=>{const s=D.species[sel.value],ct=c<0?null:s.ct[c];return`<b>${c<0?'':D.names[c]}</b><br>County: ${ct===null?'middle lies outside the pilot area':fmt(ct)}`+(p==null?'':`<br>This pixel: ${fmt(p)}`+(ct===null||p===ct?'':` (${Math.abs(p-ct)} day${Math.abs(p-ct)>1?'s':''} ${p>ct?'later':'earlier'})`))};
+$('ga').onpointermove=e=>{const i=e.target.dataset.i;if(i!==undefined)show(say(+i),e)};$('gb').onpointermove=e=>{const i=e.target.dataset.i;if(i!==undefined)show(say(D.of[i],D.species[sel.value].px[i]),e)};
+for(const g of['ga','gb'])$(g).onpointerleave=()=>tip.style.display='none';
+sel.onchange=draw;dark.onchange=draw;draw();
+</script></body></html>
