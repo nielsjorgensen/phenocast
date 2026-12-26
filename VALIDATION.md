@@ -1161,6 +1161,20 @@ for every possible edge. Errors by distance past it, each species weighing the s
   47° N, so this test says nothing about the Deep South; see the next section. Common tansy and Japanese honeysuckle have too few hidden sites and use
   the pooled error.
 
+### Suitable counties without enough records (2026-12-26)
+
+The estimates above need the plant to be on record in the county. Under rules written first ([docs/EXTENSION_PROTOCOL.md](docs/EXTENSION_PROTOCOL.md)), counties that the USGS INHABIT
+v4.0 habitat model finds suitable now get them too, if that model also finds suitable at least 80 % of the counties past the edge where the plant is known.
+
+- **Result:** 10,441 estimated species-county dates, up from 3,783. The 6,658 new ones, in 24 species, rest on habitat alone: the plant could live there, but has two records or fewer, often none.
+- **Not extended:** 14 species have no INHABIT model. Eight had one that failed the check or could not be checked: field bindweed (76 % of known counties suitable), chinaberry (78 %), musk thistle (74 %), common
+  tansy (66 %) and ground ivy (38 %) failed, and Tatarian honeysuckle, meadow hawkweed and lesser celandine have fewer than ten known counties to check. Garlic mustard passed (85 %), but no county qualified.
+- **Ranges now widen with distance** past the edge, for the older estimates too: by 2 days on average and 15 at most. None was lost.
+- **What this does not show:** the test hid sites where the plant is common enough to be photographed. Dates for places where it is rare or absent cannot be tested, and a habitat model says where a plant could live, not
+  where it does. South of 35° N only Amur honeysuckle gains dates, because the other extended species fail
+  or lack the check against southern photos (next section).
+- They are shown only in the local species explorer, fading with distance.
+
 ## South of 35° N: most dates do not hold (2026-12-23)
 
 No species has a fitting site south of Chattanooga. `examples/south_check.py` compares unchanged thresholds with people's flowering tags within

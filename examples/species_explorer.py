@@ -3,7 +3,7 @@
 thresholds; its map shows both sets of dates.
 
 Four tabs: a county map of the usual first-flowering date (median over 2001-2024), marking which counties were tested, which are
-estimated past the tested latitudes (extrapolate.py) and which have records but no date; every species' dates in one county; how
+estimated past the tested latitudes (extrapolate.py), fading with distance, and which have records but no date; every species' dates in one county; how
 well the model fits (observed vs predicted, error by start date and base); and how to read it. Page: data/explorer_template.html.
 
 Run:  cd examples && ../.venv/bin/python species_explorer.py <registry.db>
@@ -154,6 +154,9 @@ def western_gaps(s: dict, records: dict, states: dict, tried: bool) -> dict:
             for g in {*records, *live} if states.get(g) in WEST and g not in s["counties"] and g not in (w or s)["counties"]}
 
 
+FADE = (0.95, 0.65, 0.4)  # estimates up to 2, 4 and 6 degrees past the tested latitudes
+
+
 def build(registry: str):
     from extrapolate import recorded
 
@@ -169,7 +172,8 @@ def build(registry: str):
         counties = {c["geoid"]: [round(c["doy_p10"]), round(c["doy_p50"]), round(c["doy_p90"])] for c in sp["counties"]}
         s = payload[e.species] = {
             **scored(e, sp["onsets"], sp["scan"], sp["calendar"]), "name": e.common_name, "sci": e.scientific_name, "counties": counties, "broad": sp["broad"],
-            **{short: extra.get(e.species, {}).get(k, {}) for short, k in (("est", "dates"), ("nod", "no_date"), ("rec", "records"), ("sides", "sides"))},
+            **{short: extra.get(e.species, {}).get(k, {}) for short, k in (("est", "dates"), ("nod", "no_date"), ("rec", "records"), ("sides", "sides"), ("away", "away"))},
+            "hab": dict.fromkeys(extra.get(e.species, {}).get("suitable_only", []), 1),
         }
         if e.species in west:
             s["west"] = west.pop(e.species)
@@ -179,7 +183,7 @@ def build(registry: str):
     db = sqlite3.connect(f"file:{Path(registry).resolve()}?mode=ro", uri=True)
     for key, w in sorted(west.items(), key=lambda x: x[1]["name"]):  # fitted in the West only
         rec = {g: n for g, (n, _) in recorded(db, w["inat"], w["sci"]).items()}
-        s = payload[key] = {**w, "only": True, "est": {}, "rec": rec, "sides": {}}
+        s = payload[key] = {**w, "only": True, "est": {}, "away": {}, "hab": {}, "rec": rec, "sides": {}}
         s["nod"] = {**{g: "not tested in the East" for g in rec if g in states and states[g] not in WEST}, **western_gaps(s, rec, states, True)}
         options.append((key, w["name"], "West only, typical dates"))
     county_paths = "".join(f'<path class="c" data-g="{g}" d="{c["d"]}"/>' for g, c in shapes["counties"].items())
@@ -197,7 +201,7 @@ def build(registry: str):
         '<circle cx="2.5" cy="2.5" r="1.3" style="fill:var(--nod)"/></pattern>')
     page = (Path(__file__).parent / "data" / "explorer_template.html").read_text()
     for mark, text in {"/*LIGHT*/": colours(LIGHT), "/*DARK*/": colours(DARK), "<!--OPTIONS-->": sel, "<!--PATTERNS-->": patterns,
-                       "/*BINS*/": "".join(f".b{i}{{fill:var(--c{i})}}.e{i}{{fill:url(#p{i})}}" for i in range(5)),
+                       "/*BINS*/": "".join(f".b{i}{{fill:var(--c{i})}}.e{i}{{fill:url(#p{i})}}" for i in range(5)) + "".join(f".f{i}{{fill-opacity:{o}}}" for i, o in enumerate(FADE)),
                        "<!--VIEWBOX-->": shapes["viewBox"], "<!--MAP-->": county_paths + state_paths + labels, "/*DATA*/": data}.items():
         assert page.count(mark) == 1, mark
         page = page.replace(mark, text)

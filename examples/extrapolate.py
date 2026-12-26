@@ -15,6 +15,9 @@ misses by more than 15 days there, gets no estimates on that side (decided per s
 it only removes estimates). South of 35 N, where nothing was fitted, estimates must also pass a
 check against southern photos (south_check.py). Nor does a county where the date would fall within two weeks of the start of counting.
 
+Since 2026-12-26 counties without enough records also get estimates where the USGS INHABIT habitat model finds them suitable, and ranges
+widen with distance past the edge (rules in docs/EXTENSION_PROTOCOL.md).
+
 Run:  cd examples && ../.venv/bin/python extrapolate.py        # writes output/extrapolation_errors.csv and _summary.csv
       ... extrapolate.py estimate <registry.db>                # then writes output/extrapolated_dates.json
 """
@@ -37,6 +40,7 @@ import range_fit as rf
 
 MIN_TRAIN, MIN_SITES = 15, 5
 BINS = [0, 1, 2, 3, 4, 6]
+MIN_SUITABLE, MIN_AGREE, MIN_KNOWN = 0.10, 0.80, 10  # docs/EXTENSION_PROTOCOL.md
 MAX_ERROR, MAX_DISTANCE, MIN_HIDDEN_SITES, AFTER_START = 15.0, 6.0, 3, 14
 
 
@@ -101,6 +105,21 @@ def recorded(db: sqlite3.Connection, inat_id: int, name: str) -> dict[str, tuple
     return {c[-5:]: (int(n or 0), bool((n or 0) >= 3 or est)) for c, n, est in db.execute(q, tx or ("",))}
 
 
+def suitable(db: sqlite3.Connection, inat_id: int, name: str) -> set[str] | None:
+    """US counties the INHABIT model (fifth-percentile threshold) finds suitable and within its range; None without a model."""
+    tx = db.execute("SELECT taxon_id FROM taxon_identifier WHERE system = 'inaturalist' AND identifier = ?", (str(inat_id),)).fetchone() \
+        or db.execute("SELECT id FROM taxon WHERE scientific_name = ? AND rank = 'species'", (name,)).fetchone()
+    rows = db.execute("SELECT area_id, suitable_fraction, threshold_note FROM area_suitability WHERE taxon_id = ? AND model_run_id = 'run:inhabit-v4:fifth'",
+                      tx or ("",)).fetchall()
+    return {a[-5:] for a, f, note in rows if not note and (f or 0) >= MIN_SUITABLE} if rows else None
+
+
+def error_at(bands: pd.DataFrame, side: str, away: float) -> float:
+    """Pooled error at this distance past the edge, never less than nearer the edge."""
+    b = bands[bands.side == side]
+    return float(b[[i.left < max(away, 1e-9) for i in b.bin]].rmse.max())
+
+
 def estimate(registry: str):
     import export_species_bundles as us
     import south_check
@@ -120,25 +139,35 @@ def estimate(registry: str):
     for s in species_list():
         ev, d = s["event"], s["onsets"]
         spec = us.SPECS.get(ev.species)
-        known = recorded(db, spec[3] if spec else 56061, us.REGISTRY_NAMES.get(ev.species, ev.scientific_name))
+        ids = (spec[3] if spec else 56061, us.REGISTRY_NAMES.get(ev.species, ev.scientific_name))
+        known, suits = recorded(db, *ids), suitable(db, *ids)
+        bands = pooled(e[e.broad == s["broad"]])
         lo, hi, dated = d.lat.min(), d.lat.max(), {c["geoid"] for c in s["counties"]}
         start = int(ev.start.replace("-", ""))
         start_day = pd.Timestamp(f"2001-{ev.start}").day_of_year
-        res = {"records": {g: n for g, (n, _) in known.items()}, "dates": {}, "no_date": {}, "sides": {}}
+        res = {"records": {g: n for g, (n, _) in known.items()}, "dates": {}, "no_date": {}, "sides": {}, "suitable_only": [], "away": {}}
+        beyond = {g for g, (_, sure) in known.items() if sure and g in points.index and 0 < max(lo - points.lat[g], points.lat[g] - hi) <= MAX_DISTANCE}
+        agree = len(beyond & suits) / len(beyond) if suits is not None and beyond else None
+        extend = agree is not None and len(beyond) >= MIN_KNOWN and agree >= MIN_AGREE
+        res["habitat"] = {"model": suits is not None, "recorded_beyond": len(beyond), "agree": None if agree is None else round(agree, 3), "used": extend}
+        places = {**{g: (0, False) for g in (suits if extend else ())}, **known}
         for side in ("south", "north"):
             err, why = side_error(e, ev.species, side, s["broad"])
             sd = max(err, fit[ev.species])
             why = why or ("the model misses by more than 15 days there" if sd > MAX_ERROR else None)
             res["sides"][side] = {"error": round(sd, 1), "excluded": why}
-            for g, (n, sure) in known.items():
+            for g, (n, sure) in places.items():
                 if g in dated or g not in points.index or (points.lat[g] < lo) != (side == "south"):
                     continue
                 away = lo - points.lat[g] if side == "south" else points.lat[g] - hi
-                reason = why or ("only one or two records" if not sure else "too far from the nearest fitting site" if away > MAX_DISTANCE else None)
-                spread = sd
+                fits = extend and g in suits
+                reason = why or ("only one or two records" if not sure and not fits else "too far from the nearest fitting site" if away > MAX_DISTANCE else None)
+                spread = max(sd, error_at(bands, side, away)) if 0 < away <= MAX_DISTANCE else sd
+                if not reason and spread > MAX_ERROR:
+                    reason = "expected error is over 15 days this far out"
                 if not reason and points.lat[g] < domain_south:  # south of every fitting site: judged on southern photos (south_check.py)
                     keep, southern, own = deep.get(ev.species, (False, 0.0, False))
-                    spread = max(sd, southern)
+                    spread = max(spread, southern)
                     reason = None if keep and spread <= MAX_ERROR else ("dates did not hold up against photos this far south" if own else "too few photos this far south to check a date"
                                                                                        if (south_check.OUT / f"{ev.species}.csv").exists() else "dates this far south have not been checked")
                 if not reason and away <= 0:
@@ -154,10 +183,13 @@ def estimate(registry: str):
                         reason = "date would fall too close to the start of counting"
                     else:
                         res["dates"][g] = bd.mixture_quantiles(hit, spread)
-                if reason:
+                        res["away"][g] = round(float(away), 1)
+                        if not sure:
+                            res["suitable_only"].append(g)
+                if reason and n:
                     res["no_date"][g] = reason
         out[ev.species] = res
-        print(f"{ev.species}: {len(res['dates'])} estimated, {len(res['no_date'])} recorded without a date; "
+        print(f"{ev.species}: {len(res['dates'])} estimated ({len(res['suitable_only'])} on habitat alone; agreement {agree if agree is None else round(agree, 2)} of {len(beyond)}), {len(res['no_date'])} recorded without a date; "
               + ", ".join(f"{k} {v['error']} d{' (none: ' + v['excluded'] + ')' if v['excluded'] else ''}" for k, v in res["sides"].items()), flush=True)
     (cp.OUT / "extrapolated_dates.json").write_text(json.dumps(out, separators=(",", ":")))
 
