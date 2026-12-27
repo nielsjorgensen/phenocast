@@ -45,5 +45,7 @@ Silverleaf nightshade is native to the southern part of its western range, and i
 
 - **Garden valerian** is the only one of the ten that meets the marks for a forecast, and its dates agree with people's tags (8 site-years). One isolated first photo, record 217181765 (Montreal, 20 May 2024), shows a different plant, a white-flowered
   member of the carrot family; it is left out and the model fitted again.
-- **No typical dates** for any species. Incised fumewort's errors are within the marks, but its first dates disagree with people's tags (8.6 days, against at most 7.0), so it gets none.
+- **Typical dates:** none of the others qualifies. Incised fumewort's errors are within the marks, but its first dates disagree with people's tags (8.6 days, against at most 7.0), so it gets none.
 - The other eight fail on photos, data or error; see VALIDATION.md.
+
+Added after the test: garden valerian failed on spring 2026 (60 % of dates in the range, 70 % needed), so it is not accepted for a forecast. The line on typical dates above first read "no typical dates for any species", which overlooked that garden valerian meets those marks.

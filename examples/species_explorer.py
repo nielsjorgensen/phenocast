@@ -154,6 +154,8 @@ def western_gaps(s: dict, records: dict, states: dict, tried: bool) -> dict:
             for g in {*records, *live} if states.get(g) in WEST and g not in s["counties"] and g not in (w or s)["counties"]}
 
 
+PLAINS_NOTE = ("<li><b>The Plains, 97° to 104° W:</b> no species was fitted there. A species gets dates only if its unchanged model held up against people's flowering photos around 25 Plains cities, "
+               "and only between the latitudes it was tested in.{} Counties there with records are listed without a date.</li>")
 FADE = (0.95, 0.65, 0.4)  # estimates up to 2, 4 and 6 degrees past the tested latitudes
 
 
@@ -166,6 +168,7 @@ def build(registry: str):
     west, tried = western(shapes), tried_in_west()
     extra = cp.OUT / "extrapolated_dates.json"  # extrapolate.py estimate: dates past the tested latitudes, where the plant is on record
     extra = json.loads(extra.read_text()) if extra.exists() else {}
+    passed = any(v.get("plains", {}).get("used") for v in extra.values())  # any species whose dates held up on the Plains (plains.py)
     payload, options = {}, []
     for sp in species_list():
         e = sp["event"]
@@ -189,10 +192,12 @@ def build(registry: str):
     county_paths = "".join(f'<path class="c" data-g="{g}" d="{c["d"]}"/>' for g, c in shapes["counties"].items())
     state_paths = "".join(f'<path class="stb" d="{d}"/>' for d in shapes["states"].values())
     labels = "".join(f'<text class="stl" x="{x}" y="{y}">{st}</text>' for st, (x, y) in shapes["labels"].items())
+    points = Path(__file__).parent / "data" / "counties_plains.csv"
+    plains = dict.fromkeys(pd.read_csv(points, dtype=str).geoid, 1) if points.exists() else {}
     names = {g: f'{c["name"].split(" (")[0]}, {c["state"]}' for g, c in shapes["counties"].items()}
     sel = "".join(f'<optgroup label="{lab}">' + "".join(f'<option value="{k}">{html.escape(n)}</option>' for k, n, g in options if g == lab)
                   + "</optgroup>" for lab in ("Weather models", "Typical dates only", "West only, typical dates"))
-    data = json.dumps({"species": payload, "names": names}, separators=(",", ":"))
+    data = json.dumps({"species": payload, "names": names, "plains": plains}, separators=(",", ":"))
     colours = lambda ramp: "".join(f"--c{i}:{c};" for i, c in enumerate(ramp))  # noqa: E731
     stripe = ('<pattern id="{0}" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">'
               '<rect width="5" height="5" style="fill:var({1})"/><rect width="1.7" height="5" style="fill:var(--bg)"/></pattern>')
@@ -202,7 +207,7 @@ def build(registry: str):
     page = (Path(__file__).parent / "data" / "explorer_template.html").read_text()
     for mark, text in {"/*LIGHT*/": colours(LIGHT), "/*DARK*/": colours(DARK), "<!--OPTIONS-->": sel, "<!--PATTERNS-->": patterns,
                        "/*BINS*/": "".join(f".b{i}{{fill:var(--c{i})}}.e{i}{{fill:url(#p{i})}}" for i in range(5)) + "".join(f".f{i}{{fill-opacity:{o}}}" for i, o in enumerate(FADE)),
-                       "<!--VIEWBOX-->": shapes["viewBox"], "<!--MAP-->": county_paths + state_paths + labels, "/*DATA*/": data}.items():
+                       "<!--VIEWBOX-->": shapes["viewBox"], "<!--MAP-->": county_paths + state_paths + labels, "/*DATA*/": data, "<!--PLAINS-->": PLAINS_NOTE.format("" if passed else " None has passed so far.") if (cp.OUT / "plains_check.csv").exists() else ""}.items():
         assert page.count(mark) == 1, mark
         page = page.replace(mark, text)
     (OUT / "index.html").write_text(page)

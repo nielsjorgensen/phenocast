@@ -1182,6 +1182,26 @@ added.** Four could not be checked properly: meadow hawkweed and lesser celandin
 water forget-me-not fewer than ten. The best found 79 % (common tansy) and 75 % (musk thistle) of the known counties, where 80 % was needed; most found far fewer.
 Past the edge the plants are often on record in climates their other records do not cover, so temperature alone, with this method, does not say where they stop.
 
+### The Plains, 97° to 104° W (2026-12-26): no species passes, so no dates
+
+No species was fitted west of 97° W. Under rules 10-13 of the same document, set before the weather was downloaded, `examples/plains.py` compares unchanged models with people's flowering tags around 25 Plains cities (39 site-years, 9 species).
+Marks: errors within 15 days (root mean square) and 7 days on average.
+
+| Species | Site-years | Mean error (d) | RMSE (d) | Holds? |
+|---|---|---|---|---|
+| Field bindweed | 13 | +15.6 | 18.8 | no |
+| Poison hemlock | 10 | +45.5 | 50.2 | no |
+| Japanese honeysuckle (typical dates) | 6 | −19.8 | 20.2 | no |
+| Other weather models, pooled (3 species) | 4 | +7.2 | 12.9 | no: too few, and the mean error is just over |
+| Other typical dates, pooled (3 species) | 6 | +23.3 | 60.8 | no |
+
+- **So no date was added,** and the 10,441 estimates further east are unchanged. The local explorer now lists 3,199 more species-county pairs with records but no date, and says why.
+- **This is mostly a test of the southern Plains.** 36 of the 39 site-years are in Oklahoma and Texas, where plants flowered earlier than the weather models said. The three further north missed by −1 and +5 days (field bindweed) and −18 (butter-and-eggs),
+  which is far too little to judge by.
+- **One outlier decides the last group.** The pooled typical dates include a wild carrot onset on 8 January 2024 in Fort Worth, 145 days off. Without it the other five site-years (three species) average −1 day with an RMSE of 15.0, just inside the marks.
+  That was only seen after scoring, so the verdict stands, and five site-years would be thin support for every other species with typical dates.
+- **What would settle it** is classified photos: people rarely tag flowers there, and only tags were used.
+
 ## South of 35° N: most dates do not hold (2026-12-23)
 
 No species has a fitting site south of Chattanooga. `examples/south_check.py` compares unchanged thresholds with people's flowering tags within
@@ -1559,6 +1579,38 @@ as drafts later the same day ([typical dates](#typical-dates-for-species-too-imp
 
 - **Classifiers.** Only French broom and water hyacinth reached 98.5 % precision; the other usable ones reached 95 %. All were trained on people's tags alone.
 - **Tally for the West.** Of 33 species tried on classified photos, four fitted past years, and two of those passed on spring 2026.
+
+### Seven more eastern and three western species (2026-12-26): none confirmed
+
+The rules ([docs/EAST_WEST_PROTOCOL_4.md](docs/EAST_WEST_PROTOCOL_4.md)) were written before the photos were listed. 54,252 openly licensed photos from 2017-2025 were read. Errors are in days.
+
+| Species | Site-years | Years left out | Regions left out | Site's usual date | Geography | Outcome |
+|---|---|---|---|---|---|---|
+| Garden valerian (East) | 36 | 4.7 | 4.5 | 7.1 | 7.1 | fits past years, then **fails spring 2026** on its range |
+| Incised fumewort (East) | 24 | 6.4 | 7.0 | 10.2 | 16.8 | no: classified photos disagree with people's tags; too few site-years for a forecast |
+| Hairy willowherb (East) | 37 | 13.2 | 16.1 | 14.4 | 30.4 | no: error over 10 days, and over 15 with regions left out |
+| Himalayan blackberry (West) | 99 | 13.5 | 14.7 | 13.3 | 42.2 | no: worse than the usual date; classified photos disagree with people's tags |
+| Silverleaf nightshade (West) | 91 | 34.5 | 36.0 | 28.5 | 41.4 | no: worse than the usual date |
+| Russian olive (West) | 9 | | | | | too few site-years |
+| Giant knotweed, Japanese angelica tree, velvetleaf, Amur maple (East) | | | | | | not fitted: classifiers not precise enough |
+
+- **Garden valerian on spring 2026** (its single test, listed only once the fit was final): 10 cities, the least allowed. The forecast made on 22 May missed by 5.0 days and the usual date by 7.3, but only 60 % of dates fell in the 10-90 % range, and
+  70 % was needed. Its stated error of ±4 days is too narrow, as it was for goutweed and Chinese wisteria. It is not adjusted or tested again on 2026. Over the seven cities with two or more earlier seasons it beat their own mean date, 3.6 days against 6.5.
+- **One record left out:** 217181765 (Montreal, 20 May 2024) shows a white-flowered member of the carrot family, not valerian. It was viewed before any 2026 photo was listed, and leaving it out changed no figure of the fit.
+- **Labels by eye.** Giant knotweed and hairy willowherb have too few people's tags of one kind, so 200 random photos of each were labelled by Claude, not by a botanist, and 100 more willowherb photos picked by a first model were used for training only
+  (`examples/data/*_hand_labels.csv`). Willowherb's classifier then made no wrong call on the held-out random photos (recall 0.98). Giant knotweed's stayed too imprecise.
+- **Other classifiers** (precision / recall, in regions they were not trained on): incised fumewort 0.986 / 0.86, garden valerian 0.986 / 0.70, silverleaf nightshade 0.985 / 0.83, Russian olive 0.990 / 0.69, Himalayan blackberry 0.958 / 0.88.
+- **Agreement with tags,** in days:
+
+  | Species | Site-years compared | Mean difference (limit 3) | RMSE | Allowed RMSE | Agrees |
+  |---|---|---|---|---|---|
+  | Garden valerian | 8 | 0.0 | 2.1 | 8.7 | yes |
+  | Incised fumewort | 13 | −2.8 | 8.6 | 7.0 | no |
+  | Himalayan blackberry | 28 | −6.5 | 16.4 | 21.9 | no |
+  | Silverleaf nightshade | 17 | 0.9 | 15.7 | 20.1 | yes |
+
+- **Nothing has been added** to the catalogue, the live forecast or the registry. Garden valerian meets the marks for typical dates, as goutweed and Chinese wisteria do; whether to give them is still open.
+- **Tally for the West.** Of 36 species tried on classified photos, four fitted past years, and two of those passed on spring 2026.
 
 ## Dates by pixel instead of by county: a pilot (2026-12-26), narrowly not passed
 

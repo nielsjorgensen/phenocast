@@ -17,7 +17,7 @@ check against southern photos (south_check.py). Nor does a county where the date
 
 Since 2026-12-26 counties without enough records also get estimates where the USGS INHABIT habitat model finds them suitable, and ranges
 widen with distance past the edge (rules in docs/EXTENSION_PROTOCOL.md). Species that model cannot serve get a simple climate envelope instead
-(climate_envelope.py), if it passes its check on hidden states.
+(climate_envelope.py), if it passes its check on hidden states. Counties on the Plains (97 to 104 W) follow plains.py's test on photos there.
 
 Run:  cd examples && ../.venv/bin/python extrapolate.py        # writes output/extrapolation_errors.csv and _summary.csv
       ... extrapolate.py estimate <registry.db>                # then writes output/extrapolated_dates.json
@@ -135,6 +135,7 @@ def estimate(registry: str):
     doy = wx.date.dt.day_of_year.to_numpy()
     rows_of = {g: np.asarray(i) for g, i in wx.groupby("geoid").indices.items()}
     tmin, tmax = wx.tmin_f.to_numpy(), wx.tmax_f.to_numpy()
+    west_of = PlainsDates()
     deep = south_check.verdicts() if (cp.OUT / "south_check.csv").exists() else {}
     domain_south = us.us_points().lat.min()
     out, listed = {}, species_list()
@@ -199,10 +200,68 @@ def estimate(registry: str):
                             res["suitable_only"].append(g)
                 if reason and n:
                     res["no_date"][g] = reason
+        west_of.add(res, ev, s["broad"], lo, hi, fit[ev.species], known, suitable(db, *ids_of[ev.species]) if res["habitat"]["used"] else None, deep, domain_south)
         out[ev.species] = res
         print(f"{ev.species}: {len(res['dates'])} estimated ({len(res['suitable_only'])} on habitat alone; agreement {agree if agree is None else round(agree, 2)} of {len(beyond)}), {len(res['no_date'])} recorded without a date; "
               + ", ".join(f"{k} {v['error']} d{' (none: ' + v['excluded'] + ')' if v['excluded'] else ''}" for k, v in res["sides"].items()), flush=True)
     (cp.OUT / "extrapolated_dates.json").write_text(json.dumps(out, separators=(",", ":")))
+
+
+class PlainsDates:
+    """Counties between 97 and 104 W, for species that pass the test on photos there (rules 10-13)."""
+
+    def __init__(self):
+        import plains
+        self.ready = plains.WEATHER.exists() and plains.CHECK.exists()
+        if self.ready:
+            self.edge, self.points, self.verdict = plains.EDGE, plains.points().set_index("geoid"), plains.verdicts()
+            wx = pd.read_csv(plains.WEATHER, dtype={"geoid": str, "tmin_f": "float32", "tmax_f": "float32"}, parse_dates=["date"])
+            self.year, self.doy = wx.date.dt.year.to_numpy(), wx.date.dt.day_of_year.to_numpy()
+            self.md = (wx.date.dt.month * 100 + wx.date.dt.day).to_numpy()
+            self.lo, self.hi = wx.tmin_f.to_numpy(), wx.tmax_f.to_numpy()
+            self.rows = {g: np.asarray(i) for g, i in wx.groupby("geoid").indices.items()}
+
+    def add(self, res, ev, broad, south, north, loro, known, suits, deep, domain_south):
+        if not self.ready:
+            return
+        keep, err, own = self.verdict[ev.species]
+        here = {g for g, (_, sure) in known.items() if sure and g in self.points.index}
+        agree = len(here & suits) / len(here) if suits is not None and here else None
+        extend = agree is not None and len(here) >= MIN_KNOWN and agree >= MIN_AGREE
+        spread = max(loro, err) if err == err else np.nan
+        res["plains"] = {"used": keep and spread <= MAX_ERROR, "error": None if spread != spread else round(spread, 1), "own": own, "recorded": len(here), "agree": None if agree is None else round(agree, 3), "habitat": extend}
+        start, start_day = int(ev.start.replace("-", "")), pd.Timestamp(f"2001-{ev.start}").day_of_year
+        for g in {**{g: 0 for g in (suits if extend else ()) if g in self.points.index}, **{g: 0 for g in known if g in self.points.index}}:
+            n, sure = known.get(g, (0, False))
+            lat, spread_here = self.points.lat[g], spread
+            reason = None
+            if not res["plains"]["used"]:
+                reason = "dates did not hold up against photos on the Plains" if own else "too few photos on the Plains to check a date"
+            elif not sure and not (extend and g in suits):
+                reason = "only one or two records"
+            elif not south <= lat <= north and not (lat < domain_south and south <= domain_south):
+                reason = "outside the latitudes the model was tested in, this far west"
+            elif lat < domain_south:
+                ok, southern, _ = deep.get(ev.species, (False, 0.0, False))
+                spread_here = max(spread, southern)
+                if not ok or spread_here > MAX_ERROR or lat < south:
+                    reason = "dates this far south have not held up or not been checked"
+            if not reason:
+                i = self.rows[g][self.md[self.rows[g]] >= start]
+                dd = pd.Series(pc.degree_days(self.lo[i], self.hi[i], base=float(ev.base), method="simple")).groupby(self.year[i]).cumsum().to_numpy()
+                hit = pd.Series(self.doy[i][dd >= ev.threshold]).groupby(self.year[i][dd >= ev.threshold]).min()
+                if len(hit) < 20:
+                    reason = "warmth needed is not reached by the end of August in most years"
+                elif hit.median() < start_day + AFTER_START:
+                    reason = "date would fall too close to the start of counting"
+                else:
+                    res["dates"][g] = bd.mixture_quantiles(hit, spread_here)
+                    res["away"][g] = round(float(self.edge - self.points.lon[g]), 1)
+                    if not sure:
+                        res["suitable_only"].append(g)
+            if reason and n:
+                res["no_date"][g] = reason
+        print("  plains", res["plains"], sum(g in self.points.index for g in res["dates"]), "dated")
 
 
 def e_summary() -> list[dict]:
