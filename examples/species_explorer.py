@@ -84,7 +84,7 @@ def species_list() -> list[dict]:
         e = SimpleNamespace(species=s.key, stage=bd.STAGE, common_name=s.common_name, scientific_name=s.scientific_name,
                             threshold=s.threshold, base=s.base_F, start=s.start, extra={},
                             notes=". ".join(x for x in (f"Typical dates, not a forecast: the ranges include the model's full error ({s.loro} d in "
-                                                        "unseen regions)", bd.NOTES.get(s.key), bd.EXCEPTIONS.get(s.key) or bd.CAVEATS.get(s.key)) if x))
+                                                        "unseen regions" + (f"; the ranges carry {s.range_error} d" if s.range_error > s.loro else "") + ")", bd.NOTES.get(s.key), bd.EXCEPTIONS.get(s.key) or bd.CAVEATS.get(s.key)) if x))
         name = f"{s.key}_labelled" if s.key in bd.LABELLED else s.key
         out.append({"event": e, "onsets": bd.onsets(s.key), "scan": pd.read_csv(cp.OUT / "species_fit" / f"{name}_scan.csv"),
                     "calendar": s.calendar, "broad": True, "counties": county_dates(s.key, e, broad=True)})

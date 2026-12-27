@@ -128,7 +128,7 @@ def estimate(registry: str):
     from species_explorer import species_list
 
     e = pd.read_csv(cp.OUT / "extrapolation_errors.csv")
-    fit = {s["key"]: s["loro_rmse"] for s in e_summary()}
+    fit = {s["key"]: max(s["loro_rmse"], bd.RANGE_ERROR.get(s["key"], 0.0)) for s in e_summary()}
     db = sqlite3.connect(f"file:{registry}?mode=ro", uri=True)
     points, wx = all_points()
     years, md = wx.date.dt.year.to_numpy(), (wx.date.dt.month * 100 + wx.date.dt.day).to_numpy()
