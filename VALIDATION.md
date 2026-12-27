@@ -1609,7 +1609,7 @@ The rules ([docs/EAST_WEST_PROTOCOL_4.md](docs/EAST_WEST_PROTOCOL_4.md)) were wr
   | Himalayan blackberry | 28 | −6.5 | 16.4 | 21.9 | no |
   | Silverleaf nightshade | 17 | 0.9 | 15.7 | 20.1 | yes |
 
-- **Nothing has been added** to the catalogue, the live forecast or the registry. Garden valerian meets the marks for typical dates, as goutweed and Chinese wisteria do; whether to give them is still open.
+- **Nothing has been added** to the catalogue, the live forecast or the registry. Garden valerian meets the marks for typical dates, as goutweed and Chinese wisteria do; they were given to all three later the same day (see "Are the forecast ranges too narrow?").
 - **Tally for the West.** Of 36 species tried on classified photos, four fitted past years, and two of those passed on spring 2026.
 
 ## Dates by pixel instead of by county: a pilot (2026-12-26), narrowly not passed
@@ -1637,6 +1637,31 @@ Same method and marks, with the rules for the repeat set before its weather was 
 - Pixels in a county span 8.5 days in the median species, more than the model's own error in 57 % of county and species pairs.
 
 Under the rules, pixel dates are worth building for hilly areas, and are shown as unconfirmed in the southern Appalachians.
+
+## Are the forecast ranges too narrow? (2026-12-26): not on past years, so none changes
+
+Several species tested on spring 2026 had under 70 % of dates inside their 10-90 % range. Rules for wider ranges were written before anything was scored ([docs/RANGE_PROTOCOL.md](docs/RANGE_PROTOCOL.md)), and
+`examples/range_check.py` applies them to 37 species: 27 eastern forecast species, western St. John's wort and nine waiting for 2027. Every past date is forecast 28 and 7 days before the place's usual date, with the threshold refitted without that year.
+
+| Dates inside the 10-90 % range, average over species | 28 days ahead | 7 days ahead | Needed |
+|---|---|---|---|
+| Present ranges | 82.2 % | 81.2 % | |
+| New ranges, on years not used to choose them | 83.5 % | 82.0 % | 77-88 %, and nearer 80 % than the present ranges at 7 days |
+
+- **Not adopted.** The new ranges are inside 77-88 % but not nearer 80 % than the present ones, so by the rule no range changes, in the catalogue or in the live forecast.
+- **The suspected cause was wrong.** The rules were written because the model error had been chosen on forecasts made far ahead, which might leave ranges too narrow close to flowering. On average they are not.
+- **Some species are below 80 % on past years**, at 28 and 7 days: sulphur cinquefoil 65 and 58 %, plumeless thistle 69 and 66 %, garlic mustard 74 and 75 %, poison hemlock 76 and 76 %, and among those waiting goutweed 65 and 77 % and Chinese
+  wisteria 71 and 71 %. The rule was all species or none, so that single species are not picked after seeing their scores. Read these ranges as nearer 7 in 10 than 8 in 10.
+- **Springs differ.** Of 107 past species-springs with 10 or more places, 8 % had under 70 % of dates in range; in 2023 it was 31 % (5 of 16).
+
+What else set 2026 apart was looked at afterwards, so it is a lead and not a result. Over 15 species and 219 dates, 68 % were in range (average over species). Cities new to the model held 53 % (30 dates, all but one from fewer than 20 photos), and cities it was
+fitted on 71 % (189). On past years, dates from fewer than 20 photos held 79 % and the others 86 %. Leaving a date's region out of the fit made little difference (82 %). Thin samples at new cities are probably part of it; the rest is not explained.
+The 2026 test forecast every city on one date; made 28 days before each city's own usual date instead, the present ranges hold 74 % and the wider ones 79 % (216 of the dates, already seen, decides nothing).
+
+**Typical dates for garden valerian, goutweed and Chinese wisteria.** All three meet the unchanged marks and now have typical dates. Under the same rules a typical range must hold at least 80 % of past dates with each region left out of the fit, so valerian
+carries ±5.5 days (4.5 in unseen regions) and wisteria ±7.5 (6.2); goutweed's 4.9 already holds. None is a forecast.
+
+**Spring 2027.** The same document fixes how ten species will be tested on spring 2027, before anything flowers. Besides the present marks, a range must score better than the place's typical range, counting both its width and its misses.
 
 ## Caveats
 

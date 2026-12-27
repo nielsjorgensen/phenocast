@@ -50,7 +50,11 @@ CAVEATS = {
 }
 # Fits from labelled photos (species_fit.py --labels) rather than tags alone: the folder under output/label_flowers.
 LABELLED = {"musk_thistle": "scale", "flowering_rush": "batch4", "vipers_bugloss": "batch6", "hoary_alyssum": "batch6", "water_forgetmenot": "batch7",
-            "moneywort": "batch7", "chinaberry": "texas", "alligatorweed": "texas"}
+            "moneywort": "batch7", "chinaberry": "texas", "alligatorweed": "texas", "goutweed": "batch7", "chinese_wisteria": "batch7",
+            "garden_valerian": "batch8"}
+# Range error (days) where the error in unseen regions gives ranges that hold under 80 % of past dates with each region left out (range_check.py; rule 8 of
+# docs/RANGE_PROTOCOL.md, applied from 2026-12-26 to the species added since).
+RANGE_ERROR = {"garden_valerian": 5.5, "chinese_wisteria": 7.5}
 NOTES = {
     "flowering_rush": "The photo classifier was trained on 381 photos labelled by eye by an AI model (Claude) and 228 tagged by people",
     "vipers_bugloss": "Not offered as a forecast by choice: on unseen years it only ties with each site's usual date (7.13 d vs 7.17 d). The photo "
@@ -63,6 +67,13 @@ NOTES = {
                   "spring 2026 (10 needed), so it is not confirmed as a forecast. Its ranges held 72 % of past first-flowering dates, short of the 80 % they aim for. First-flowering dates from the classifier were checked by eye by an AI model (Claude)",
     "alligatorweed": "A southern model: 45 of the 49 site-years are south of 35 N. Not accurate enough for a forecast, so not tested on spring 2026. "
                      "First-flowering dates from the classifier were checked by eye by an AI model (Claude)",
+    "goutweed": "Better than each site's usual date on past years (4.5 d vs 5.7 d), but not offered as a forecast: on spring 2026 (15 cities) it missed by 8.4 d against "
+                "9.2 d and only 60 % of dates fell in its forecast range, where 70 % was needed. To be tested again in spring 2027. First-flowering dates from the "
+                "classifier were checked by eye by an AI model (Claude)",
+    "chinese_wisteria": "Better than each site's usual date on past years (6.4 d vs 8.2 d), but not offered as a forecast: on spring 2026 only 8 cities could be tested (10 needed) "
+                        "and 38 % of dates fell in its forecast range, where 70 % was needed. To be tested again in spring 2027",
+    "garden_valerian": "Better than each site's usual date on past years (4.7 d vs 7.1 d) and on spring 2026 (5.0 d vs 7.3 d in 10 cities), but not offered as a forecast: "
+                       "only 60 % of the 2026 dates fell in its forecast range, where 70 % was needed. To be tested again in spring 2027",
 }
 # Fitted mostly outside the forecast domain, so these bring their own counties, no further west than they were tested (half a degree or less past the
 # westernmost site: San Antonio, 98.5 W, and Austin, 97.7 W).
@@ -128,11 +139,12 @@ def candidates() -> pd.DataFrame:
         d = onsets(key)
         lat = latitude_rule(d)
         ok = r.loro_rmse <= MAX_LORO and r.loro_rmse <= lat + SLACK
+        sd = max(float(r.loro_rmse), RANGE_ERROR.get(key, 0.0))
         rows.append({"key": key, "common_name": r.common_name, "scientific_name": r.scientific_name, "inat_id": int(r.inaturalist_taxon_id),
                      "site_years": len(d), "seasons": d.season.nunique(), "start": r.start, "base_F": float(r.base_F),
                      "threshold": float(r.threshold), "loyo": r.loyo_rmse, "loro": r.loro_rmse, "latitude_rule": round(lat, 1),
                      "calendar": r.calendar_rmse, "lat0": d.lat.min(), "lat1": d.lat.max(), "qualifies": ok,
-                     "coverage": round(coverage(d, r, r.loro_rmse), 2) if ok else np.nan})
+                     "range_error": sd, "coverage": round(coverage(d, r, sd), 2) if ok else np.nan})
     return pd.DataFrame(rows)
 
 
@@ -147,7 +159,7 @@ def county_rows(s, pts: pd.DataFrame, weather: dict, stage: str = STAGE) -> list
         first = over[over].groupby(over[over].index.year).apply(lambda x: x.index[0].day_of_year)
         if len(first) < 20:  # not reached by the end of the weather file's season in most years: no reliable date
             continue
-        p10, p50, p90 = mixture_quantiles(first, s.loro)
+        p10, p50, p90 = mixture_quantiles(first, getattr(s, "range_error", s.loro))
         rows.append({"stage": stage, "threshold": s.threshold, "state": c.state, "geoid": c.geoid, "name": c.name,
                      "lat": c.lat, "lon": c.lon, "n_years": len(first), "doy_p10": p10, "doy_p50": p50, "doy_p90": p90,
                      "doy_min": int(first.min()), "year_min": int(first.idxmin()), "doy_max": int(first.max()),
@@ -173,7 +185,7 @@ def write_county_bundle(s, rows: list[dict], *, tag: str, rule: str, caveat: str
         "method": {
             "weather": f"Daymet V4 R1 single-pixel daily tmin/tmax at each {where}, {months} 2001-2024",
             "dates": f"first day each year that cumulative simple degree-days (base {s.base_F:g} F, from {s.start}) reach {s.threshold:g}",
-            "summary": f"10th, 50th and 90th percentiles across years after adding the model's error (sd {s.loro} d) to every "
+            "summary": f"10th, 50th and 90th percentiles across years after adding the model's error (sd {getattr(s, 'range_error', s.loro)} d) to every "
                        "year's date, so the range is where the first flowers fall about 8 years in 10; doy_min and doy_max "
                        "are the weather-only extremes",
             "counties": domain, "acceptance": rule, "daymet_citation": daymet.CITATION,
@@ -237,7 +249,9 @@ def export(gazetteer: Path, boundaries: Path, keys: list[str] | None = None):
         tag = f"broad-{s.key}{us.TAG_SUFFIX}"
         rule = (f"typical dates, not a forecast: held back from forecasting; at least {MIN_SITE_YEARS} site-years over {MIN_SEASONS} "
                 f"seasons, leave-one-region-out error {s.loro} d (at most {MAX_LORO:g}, and within {SLACK} d of a date-by-latitude "
-                f"rule's {s.latitude_rule} d); {s.coverage:.0%} of observed onsets fall in their site's range")
+                f"rule's {s.latitude_rule} d); "
+                + (f"ranges carry {s.range_error} d so that they hold 80 % of past dates in regions left out of the fit; " if s.range_error > s.loro else "") +
+                f"{s.coverage:.0%} of observed onsets fall in their site's range")
         caveat = EXCEPTIONS.get(s.key) or CAVEATS.get(s.key)
         us.LABELS = s.key in LABELLED
         if us.LABELS:
@@ -253,6 +267,9 @@ def export(gazetteer: Path, boundaries: Path, keys: list[str] | None = None):
                 domain += f", except {len(NO_WEATHER[s.key])} whose weather has not been downloaded"
         for suffix, (pts, wx, kind, points_file, where) in mine.items():
             rows = county_rows(s, pts[pts.lat.between(s.lat0, s.lat1)], wx_of)
+            if not rows:
+                print(f"{tag}{suffix}: no counties within the fitted latitudes, no file", flush=True)
+                continue
             write_county_bundle(s, rows, tag=tag + suffix, rule=rule, caveat=caveat, stage=STAGE, wx=wx, months="January-August", where=where,
                                 domain=domain, kind=kind, points_file=points_file)
             print(f"{tag}{suffix}: {len(rows)} counties", flush=True)

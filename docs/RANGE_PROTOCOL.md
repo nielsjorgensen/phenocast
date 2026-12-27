@@ -34,3 +34,10 @@ Written 2026-12-26, before any new range was computed. A forecast's 10-90 % rang
     The score is the width of the 10-90 % range in days, plus 10 days for every day a date falls outside it.
 13. **Agreement of first dates** with people's tags, or by eye, is judged on 2027's photos with the marks used so far. 2027 photos are listed from 1 August 2027 (from 1 July for species that flower before June).
 14. A failed or impossible test is reported, and the model is not adjusted and tested again on 2027.
+
+## Added after scoring (2026-12-26)
+
+- **Rule 4 was not met, so no forecast range changes.** On unseen years the new ranges held 83.5 % at 28 days and 82.0 % at 7 days, inside 77-88 %, but the present ones hold 81.2 % at 7 days and are nearer 80 %.
+- The cause suspected above, model error chosen on forecasts made far ahead, does not show on past years.
+- Rule 8 gives garden valerian ±5.5 days, Chinese wisteria ±7.5 and goutweed its 4.9.
+- The 2027 test uses the models and forecast ranges as they were on this date.

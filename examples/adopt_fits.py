@@ -22,7 +22,7 @@ import species_fit as spf
 
 SOUTH = {"star_of_bethlehem": "ORUM", "bouncing_bet": "SAOF4", "moth_mullein": "VEBL", "everlasting_pea": "LALA4", "ground_ivy": "GLHE2"}
 TEXAS = {"chinaberry": "MEAZ", "alligatorweed": "ALPH"}  # fitted by south_fit.py with SITES=texas
-NORTH = ["black_locust", "false_indigo", "meadow_hawkweed", "water_forgetmenot", "moneywort"]
+NORTH = ["black_locust", "false_indigo", "meadow_hawkweed", "water_forgetmenot", "moneywort", "goutweed", "chinese_wisteria", "garden_valerian"]
 FROM_TAGS = {"star_of_bethlehem", "ground_ivy"}  # people's tags only; the others also use classified photos
 SPECS = {k: (k, *sf.SPECIES[c][:2], sf.INAT[c], None, sf.SPECIES[c][2]) for k, c in (SOUTH | TEXAS).items()}  # as in species_fit.SPECIES
 for _k in SOUTH:
