@@ -44,3 +44,13 @@ Written on 2026-12-28, before the weather of the two new areas was downloaded.
 - **Two new areas** join the first two into one stretch of hills: the central Appalachians, 37.3-41.0° N and 77.0-82.5° W, and the northern Appalachians with the Catskills and Adirondacks, 41.0-45.0° N and 73.5-79.0° W.
   Same weather source and years. No photo test is run there, as decided above, so nothing found there can be called confirmed.
 - **Local only.** Nothing of this goes to the public site or the registry without a separate decision.
+
+### Moving a county's weather point
+
+Written on 2026-12-28, after Swain County, North Carolina, was found to be dated on a mountain, and before any date in the two new areas was computed.
+
+- **When.** In all four areas, for each eastern live species, the typical date at the county's present point is compared with the median over the county's pixels. If the middle difference across the species is more than 7 days, about the live models' own error, the point does
+  not stand for the county and is moved. At least 20 pixels are needed, all with dates.
+- **Where to.** To the centre of the pixel inside the county whose dates are closest to the county's medians (smallest root-mean-square difference across the species); between pixels within half a day of the best, the one nearest the present point.
+- **No other reason counts.** A county that is late because all of it is high keeps its point, however late it looks beside its neighbours.
+- The weather for a moved point must pass the same check as every other: its Open-Meteo to Daymet ratio between 0.75 and 1.3. The public site changes only with a separate decision.
