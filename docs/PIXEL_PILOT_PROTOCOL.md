@@ -55,3 +55,15 @@ Written on 2026-12-28, after Swain County, North Carolina, was found to be dated
 - **No other reason counts.** A county that is late because all of it is high keeps its point, however late it looks beside its neighbours.
 - *Added after the first run:* a county cut by the line between two areas is judged on all its pixels, not on its larger piece as the script first did. This brought Essex County, New York, over the limit (6.5 days before, 8.5 after).
 - The weather for a moved point must pass the same check as every other: its Open-Meteo to Daymet ratio between 0.75 and 1.3. The public site changes only with a separate decision.
+
+## The whole country
+
+Written on 2026-12-28, before any national date was computed.
+
+- **What is computed.** Every model's typical date (the middle date over 2001-2024, reached in at least 20 of the 24 years) on every 4 km pixel of the lower 48 states, with the thresholds unchanged and the same gridMET weather, this time from its national yearly files.
+- **Check first.** In the four hilly areas the national dates must be the same as those already computed. If more than 1 % of pixels in any species differ, or any differs by more than a day, the cause is found before anything is drawn.
+- **Where pixels are drawn, in the East.** Only in counties that already have a date in the explorer, and with that county's status: tested, or estimated past the tested latitudes. Pixels add detail; they do not extend a model to new places. So the Plains stay blank.
+- **In the West, counties only for now.** Western dates hold for a range of elevations, so drawing them by pixel needs each pixel's elevation, which has not been fetched.
+- **How sure it is.** As before: passed against photos in New England, narrowly not passed in the southern Appalachians, not checked anywhere else, and every county card says which.
+- **Weather points.** The rule for moving a county's point is applied, unchanged, to every eastern county of the live forecast. The result is a list; no point moves without a separate decision.
+- **Local only,** as everything on this page.

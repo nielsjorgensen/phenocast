@@ -54,7 +54,7 @@ def test_areas_are_joined_and_shared_pixels_count_once(tmp_path, monkeypatch):
         np.savez(tmp_path / name / "pilot_dates.npz", lat=np.array(lat), lon=lon, county=np.array([["X", "X"], ["X", ""]]), rose=np.full((24, 2, 2), day))
         pd.DataFrame({"key": ["rose"], "model_error": [5.0]}).to_csv(tmp_path / name / "pilot_summary.csv", index=False)
     monkeypatch.setattr(pp, "folders", lambda: {"a": tmp_path / "a", "b": tmp_path / "b"})
-    P = cs.joined()
+    P = cs.joined(whole=False)
     assert P["typical"]["rose"].tolist() == [[100, 100, 100, 110, 110]]
     assert len(set(zip(P["lat"][0], P["lon"][0]))) == P["lat"].size and (P["county"] == "X").all()
     assert cs.nearest(P, 40.0, -80.0) is not None and cs.nearest(P, 41.0, -80.0) is None

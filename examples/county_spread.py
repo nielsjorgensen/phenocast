@@ -20,9 +20,11 @@ def offsets(typical: np.ndarray, county: np.ndarray, centre: dict[str, tuple[int
 
     ``typical`` is each pixel's usual date (nan: none), ``county`` the county of each pixel, ``centre`` the pixel that stands for the county.
     """
-    out = {}
+    out, order = {}, np.argsort(county, axis=None, kind="stable")
+    ids, start = np.unique(county.ravel()[order], return_index=True)
+    mine = {g: order[a:b] for g, a, b in zip(ids, start, [*start[1:], county.size])}
     for g, c in centre.items():
-        v = typical[county == g]
+        v = typical.ravel()[mine.get(g, [])]
         if len(v) < MIN_PIXELS or not np.isfinite(v).all() or not np.isfinite(typical[c]):
             continue
         lo, hi = np.percentile(v, [10, 90])
@@ -39,13 +41,22 @@ def usual(years: np.ndarray) -> np.ndarray:
         return np.nanmedian(np.where(np.isnan(years).mean(axis=0) > MAX_MISSED, np.nan, years), axis=0)
 
 
-def joined(keys: list[str] | None = None) -> dict:
-    """Every area's pixels as one row of pixels, so a county cut by the line between two areas is whole; a pixel in two areas counts once.
+def joined(keys: list[str] | None = None, whole: bool = True) -> dict:
+    """Every pixel of the country once national_pixels.py has run ; before that, or without ``whole``, every area's pixels as one row of pixels, so a county cut by the line between two areas is whole; a pixel in two areas counts once.
 
     ``typical``: species -> usual date (1 x pixels). ``area`` is where each pixel comes from.
     """
+    import national_pixels as nat
     import pixel_pilot as pp
 
+    if whole and (nat.FOLDER / "typical.npz").exists():
+        G, T, m = np.load(nat.FOLDER / "grid.npz"), np.load(nat.FOLDER / "typical.npz"), pd.read_csv(nat.FOLDER / "models.csv").set_index("key")
+        land = G["county"] != ""
+        lat, lon = (x[land].round(4)[None, :] for x in np.meshgrid(G["lat"], G["lon"], indexing="ij"))
+        area = np.full(lat.shape, "", dtype="U10")
+        for a, (s, n, w, e) in reversed(pp.BOXES.items()):  # the areas with a photo test come first in BOXES, so they win on a shared edge
+            area[(lat >= s) & (lat <= n) & (lon >= w) & (lon <= e)] = a
+        return {"lat": lat, "lon": lon, "county": G["county"][land][None, :], "area": area, "typical": {k: T[k][None, :] for k in keys or m.index[~m.west]}, "error": m.error.to_dict()}
     parts, error = [], {}
     for area, folder in pp.folders().items():
         if not (folder / "pilot_dates.npz").exists():

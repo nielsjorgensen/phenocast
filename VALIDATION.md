@@ -1668,6 +1668,17 @@ The rule for moving a county's weather point was written before the two new area
   0.96 to 1.09. Neither county is a scoring place for 2027.
 - **The other species' typical dates were worked out again too** (`examples/moved_county_dates.py`): 54 dates, each first reproduced exactly at the old point. The median day moves 5 to 14 days earlier in Essex County and 13.5 to 29 days earlier in Swain County.
 
+### Every pixel of the lower 48 states (2026-12-28), local explorer only
+
+Rules were written first ([docs/PIXEL_PILOT_PROTOCOL.md](docs/PIXEL_PILOT_PROTOCOL.md), "The whole country"); `examples/national_pixels.py` applies them to all 59 models on 472,092 pixels, 2001-2024.
+
+- **Same dates as before.** In the four hilly areas, worked out earlier from separate downloads, not one pixel differs in any species.
+- **What the map shows.** The explorer's map can now be zoomed, from counties down to 4 km pixels. Pixels are drawn for the 50 eastern models, only in counties that already have a date, and keep the county's status (tested or estimated). They add detail, not reach: the Plains stay
+  blank, and the West stays by county until each pixel's elevation is known.
+- **What this does not show.** Pixel dates are confirmed by photos in New England only. They narrowly missed the mark in the southern Appalachians, and nowhere else has been checked.
+- **One more county's weather point should move.** Of 1,586 US counties in the eastern live forecasts, 1,521 could be checked; most of the rest are smaller than 20 pixels. All but one are within 7 days of their own median pixel, and 1,482 within 3. Manitowoc County, Wisconsin, is dated on the
+  shore of Lake Michigan, 10 days later than its median pixel. The rule would move the point 18 km inland, to 44.15 N, 87.8083 W. It has not been moved, and is not a scoring place for 2027.
+
 ## Are the forecast ranges too narrow? (2026-12-26): not on past years, so none changes
 
 Several species tested on spring 2026 had under 70 % of dates inside their 10-90 % range. Rules for wider ranges were written before anything was scored ([docs/RANGE_PROTOCOL.md](docs/RANGE_PROTOCOL.md)), and

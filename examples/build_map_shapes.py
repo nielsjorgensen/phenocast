@@ -61,6 +61,7 @@ def albers(lon, lat, z=None):
     return xs, ys
 
 
+DIGITS = 2 if US else 1
 MIN_PART_KM2 = 8.0  # islands and holes smaller than this are invisible at map scale
 
 
@@ -74,7 +75,7 @@ def path_d(geom, fx, fy) -> str:
             pts = [(fx(x), fy(y)) for x, y in ring.coords[:-1]]
             if len(pts) < 3:
                 continue
-            parts.append("M" + "L".join(f"{x:.1f},{y:.1f}" for x, y in pts) + "Z")
+            parts.append("M" + "L".join(f"{x:.{DIGITS}f},{y:.{DIGITS}f}" for x, y in pts) + "Z")
     return "".join(parts)
 
 
@@ -104,8 +105,13 @@ def main(shp: Path, canada_shp: Path | None = None, south: bool = False):
             if BBOX["lat"][0] <= pt.y <= BBOX["lat"][1] and BBOX["lon"][0] <= pt.x <= BBOX["lon"][1]:
                 counties[geoid] = (name, prov, transform(albers, g))
 
-    allgeom = unary_union([g for _, _, g in counties.values()])
-    minx, miny, maxx, maxy = allgeom.bounds
+    b = [g.bounds for _, _, g in counties.values()]
+    minx, miny, maxx, maxy = min(x[0] for x in b), min(x[1] for x in b), max(x[2] for x in b), max(x[3] for x in b)
+    if US:  # drawn zoomed in, so neighbours must keep sharing their borders, and states must follow their counties'
+        from shapely import coverage_simplify
+
+        ids = list(counties)
+        counties = {i: (*counties[i][:2], g) for i, g in zip(ids, coverage_simplify([counties[i][2] for i in ids], 1100.0))}
     k = WIDTH / (maxx - minx)
     height = (maxy - miny) * k
     fx = lambda x: (x - minx) * k  # noqa: E731
@@ -114,14 +120,15 @@ def main(shp: Path, canada_shp: Path | None = None, south: bool = False):
     out = {"viewBox": f"0 0 {WIDTH:.0f} {height:.0f}", "counties": {}, "states": {}, "labels": {},
            "source": "U.S. Census Bureau, 2024 cartographic boundary file, counties 1:500,000 (public domain); "
                      "Statistics Canada, 2021 census division boundary file (Open Government Licence - Canada)",
-           "projection": f"Albers equal-area conic, standard parallels {PARALLELS[0]:g}N and {PARALLELS[1]:g}N, central meridian {-PARALLELS[3]:g}W"}
+           "projection": f"Albers equal-area conic, standard parallels {PARALLELS[0]:g}N and {PARALLELS[1]:g}N, central meridian {-PARALLELS[3]:g}W",
+           "scale": {"k": k, "minx": minx, "maxy": maxy, "parallels": PARALLELS}}  # map units from projected metres: (x - minx) k, (maxy - y) k
     for geoid, (name, st, geom) in sorted(counties.items()):
-        g = geom.simplify(SIMPLIFY_M, preserve_topology=True)
+        g = geom if US else geom.simplify(SIMPLIFY_M, preserve_topology=True)
         out["counties"][geoid] = {"d": path_d(g, fx, fy), "name": name, "state": st, "in_range": geoid in in_range}
     for st in sorted({s for _, s, _ in counties.values()}):
         members = [geom for _, s, geom in counties.values() if s == st]
         g = unary_union(members).buffer(0)
-        g = g.simplify(SIMPLIFY_M * 1.5, preserve_topology=True)
+        g = g if US else g.simplify(SIMPLIFY_M * 1.5, preserve_topology=True)
         out["states"][st] = path_d(g, fx, fy)
         n_in = sum(1 for gid, (_, s, _) in counties.items() if s == st and (south or US or gid in in_range))
         if n_in < MIN_LABEL_COUNTIES or g.area / 1e6 < MIN_LABEL_AREA_KM2:

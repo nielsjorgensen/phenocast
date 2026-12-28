@@ -13,11 +13,13 @@ select,input,button{font:inherit;color:var(--ink)}select,input{padding:7px 10px;
 [role=tab][aria-selected=true]{color:var(--ink);font-weight:600;border-color:var(--dot)}
 button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid var(--dot);outline-offset:1px}
 .maprow{display:grid;grid-template-columns:minmax(0,1fr) 290px;gap:18px;align-items:start}
-#map{display:block;width:100%;height:auto;max-height:calc(100vh - 215px);min-height:260px}
+#box{position:relative;aspect-ratio:960/626;width:100%;max-height:calc(100vh - 190px);min-height:260px;overflow:hidden;border-radius:10px}
+#map,#px{position:absolute;inset:0;width:100%;height:100%;display:block}#map{cursor:grab;touch-action:pan-y;user-select:none;-webkit-user-select:none}#map.in{touch-action:none}#map.drag{cursor:grabbing}#map:focus-visible{outline:2px solid var(--dot);outline-offset:-2px}
+#map .c.see{fill:transparent}#map .c.see:not(.picked){stroke-opacity:.55}#map .c:not(.picked){stroke-width:var(--cw,.4)}
 .c{fill:var(--out);stroke:var(--bg);stroke-width:.4;vector-effect:non-scaling-stroke}/*BINS*/.c.nod{fill:url(#pnod)}
 .stb{vector-effect:non-scaling-stroke;fill:none;stroke:var(--ink);stroke-width:1.1;opacity:.7;pointer-events:none}.c.picked{stroke:var(--ink);stroke-width:2.4}
-.stl{font-size:13px;font-weight:700;fill:var(--ink);text-anchor:middle;pointer-events:none;paint-order:stroke;stroke:var(--bg);stroke-width:3px}
-.zoom{display:flex;gap:6px;margin-bottom:6px}.zoom button{border:1px solid var(--line);background:var(--bg);border-radius:8px;padding:4px 11px;font-size:13px;cursor:pointer}.zoom button[aria-pressed=true]{background:var(--panel);font-weight:600;border-color:var(--dot)}
+.stl{font-size:var(--lab,13px);font-weight:700;fill:var(--ink);text-anchor:middle;pointer-events:none;paint-order:stroke;stroke:var(--bg);stroke-width:calc(var(--lab,13px)*.23)}
+.zoom{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-bottom:6px}.zoom i{width:8px}.zoom button{border:1px solid var(--line);background:var(--bg);border-radius:8px;padding:4px 11px;font-size:13px;cursor:pointer}.zoom button[aria-pressed=true]{background:var(--panel);font-weight:600;border-color:var(--dot)}
 .legend{display:flex;flex-wrap:wrap;gap:4px 14px;color:var(--ink2);font-size:13px;margin-bottom:6px}.key{display:inline-flex;align-items:center;gap:6px}.key svg{width:18px;height:14px;border-radius:3px}
 .card{background:var(--panel);border-radius:12px;padding:14px 16px}.card h2{font-size:16px;margin:0 0 6px}.big{font-size:25px;font-weight:650;margin:2px 0}
 .link{border:1px solid var(--line);background:var(--bg);border-radius:8px;padding:7px 12px;cursor:pointer;margin-top:10px}
@@ -32,13 +34,13 @@ button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid 
 @media (max-width:980px){.maprow{grid-template-columns:minmax(0,1fr) 205px;gap:12px}.card{padding:12px}.stats{grid-template-columns:repeat(auto-fit,minmax(125px,1fr))}.stat b{font-size:16px}}
 @media (max-width:620px){.maprow,.two{grid-template-columns:1fr}#map{max-height:none}main{padding:12px}}
 </style></head><body><main>
-<header><h1>Species explorer</h1><label for="sp" class="note">Species</label><select id="sp"><!--OPTIONS--></select><i id="sci" class="note"></i><span id="kind" class="badge"></span><a class="note" href="pixels.html" style="color:var(--dot)">Dates by pixel (two hilly areas)</a></header>
+<header><h1>Species explorer</h1><label for="sp" class="note">Species</label><select id="sp"><!--OPTIONS--></select><i id="sci" class="note"></i><span id="kind" class="badge"></span></header>
 <div role="tablist" aria-label="Views">
 <button role="tab" id="t-map" aria-controls="map-p">Map</button><button role="tab" id="t-county" aria-controls="county-p">County calendar</button><button role="tab" id="t-model" aria-controls="model-p">Model check</button><button role="tab" id="t-about" aria-controls="about-p">How to read this</button></div>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><!--PATTERNS--></defs></svg>
 <section role="tabpanel" id="map-p" aria-labelledby="t-map"><div class="legend" id="legend"></div>
-<div class="zoom" role="group" aria-label="Area shown"><button data-z="us">Whole country</button><button data-z="west">West</button><button data-z="east">East</button></div>
-<div class="maprow"><svg viewBox="<!--VIEWBOX-->" id="map" role="img" aria-label="County map of the usual first-flowering date"><!--MAP--></svg><div class="card" id="card" aria-live="polite"></div></div></section>
+<div class="zoom" role="group" aria-label="Map controls"><button id="zi" aria-label="Zoom in">+</button><button id="zo" aria-label="Zoom out">−</button><button id="zu">Whole country</button><i></i><button data-v="c">By county</button><button data-v="p">By 4 km pixel</button><span class="note" id="pxn" aria-live="polite"></span></div>
+<div class="maprow"><div id="box"><canvas id="px" aria-hidden="true"></canvas><svg viewBox="<!--VIEWBOX-->" id="map" tabindex="0" role="img" aria-label="Map of the usual first-flowering date. Zoom with plus and minus, move with the arrow keys, 0 shows the whole country."><!--MAP--></svg></div><div class="card" id="card" aria-live="polite"></div></div></section>
 <section role="tabpanel" id="county-p" aria-labelledby="t-county" hidden>
 <label for="cty" class="note">County </label><input id="cty" list="ctys" placeholder="Type a county, e.g. Dane, WI" size="30"><datalist id="ctys"></datalist>
 <h3 id="calh" style="margin-top:14px"></h3><div class="legend" id="callegend"></div><svg id="cal" role="img" aria-label="First-flowering dates of every species in the selected county"></svg><p class="note" id="calmiss"></p></section>
@@ -53,7 +55,9 @@ button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid 
 <li><b>Why some species stop short:</b> 14 have no habitat model, and for 8 more the model missed too many places where the plant is known, or there were too few to check. Those keep estimates only where the plant is on record.</li>
 <!--PLAINS-->
 <li><b>Recorded, no date:</b> dotted. There are records, but no date we would stand behind. Hover to see why.</li>
-<li><b>Within the county:</b> in hilly counties where 4 km weather has been worked out (the Appalachians from North Carolina to New England, with the Catskills and Adirondacks; checked against photos in New England only), the card gives the usual date on the warmest and coolest tenth of the ground, if they differ by more than the model's own error. In rare counties the main date falls outside that span, because it is worked out for the county's centre, and the centre is a mountain.</li>
+<li><b>Moving around the map:</b> scroll, pinch or use + and − to zoom, and drag to move. On the keyboard, select the map, then use + and −, the arrow keys, and 0 for the whole country.</li>
+<li><b>4 km pixels:</b> zoomed in, the map shows the usual date on each 4 km square of ground instead of one per county, or choose “By 4 km pixel” at any zoom. The colours are the legend's, shaded between steps. Pixels appear only in counties that already have an eastern date, so they add detail and do not extend a model. Compared with flowering photos, they held up in New England and narrowly missed the mark in the southern Appalachians; nowhere else has been checked. Western dates hold only for a range of elevations, so the West stays by county.</li>
+<li><b>Within the county:</b> the card gives the usual date on the warmest and coolest tenth of a county's ground, from the same pixels, if they differ by more than the model's own error.</li>
 <li><b>Plain grey:</b> no records we hold, and no date. In Ontario and Quebec we hold no county records, so nothing is estimated there.</li></ul>
 <p>Colour does not mean the plant grows in a county: tested areas are coloured whether or not it is on record there. Hover or click to see the number of records.</p>
 <p>Estimates were checked by hiding the outer sites, refitting, and predicting them. Beyond the edge, weather models missed by about 6–7 days and typical dates by about 10–13. All of that was between 35° and 47° N.</p>
@@ -81,7 +85,7 @@ function render(){
   const labs=['by '+fmt(edges[0]-1),...[0,1,2].map(i=>fmt(edges[i])+'–'+fmt(edges[i+1]-1)),'from '+fmt(edges[3])];
   $('legend').innerHTML=labs.map((l,i)=>'<span class="key">'+sw('b'+i)+l+'</span>').join('')+(Object.keys(s.est).length?'<span class="key">'+sw('e2')+'striped, fading with distance: estimated, not tested here</span>':'')+
     (Object.keys(s.nod).length?'<span class="key">'+sw('nod')+'recorded, no date</span>':'')+'<span class="key">'+sw('')+'no records or date</span>';
-  card();model(s);calendar();
+  bins={edges,lo,hi};card();model(s);calendar();pixels();
 }
 const checkText={passed:'pixel dates agreed with photos in New England',unconfirmed:'not confirmed by photos in this area',unchecked:'not checked against photos in this area'};
 function insideText(s,k){const i=s.inside?.[picked];return k.v&&i?'<div>Within the county: about '+fmt(k.v[1]+i[0])+' on the warmest ground to '+fmt(k.v[1]+i[1])+' on the coolest</div><div class="note">From 4 km weather; '+checkText[i[2]]+'</div>':''}
@@ -117,12 +121,61 @@ function model(s0){
 const tabs=[...document.querySelectorAll('[role=tab]')];
 function tab(k,focus){tabs.forEach(t=>{const on=t.id==='t-'+k;t.setAttribute('aria-selected',on);t.tabIndex=on?0:-1;$(t.getAttribute('aria-controls')).hidden=!on;if(on&&focus)t.focus()});hide();history.replaceState(null,'','#'+k)}
 tabs.forEach((t,i)=>{t.onclick=()=>tab(t.id.slice(2));t.onkeydown=e=>{const d={ArrowRight:1,ArrowLeft:-1}[e.key];if(d)tab(tabs[(i+d+tabs.length)%tabs.length].id.slice(2),true)}});
-paths.forEach(p=>{const g=p.dataset.g;p.onmousemove=e=>{const s=D.species[sel.value],k=look(s,g);show('<b>'+name(g)+'</b><br>'+(k.v?'usually '+fmt(k.v[1])+' ('+fmt(k.v[0])+' to '+fmt(k.v[2])+')<br>':'')+estText(k)+spot(k)+(k.why?': '+k.why:'')+'<br>'+recText(s,g,k.n),e)};p.onmouseleave=hide;p.onclick=()=>pick(g)});
+paths.forEach(p=>{const g=p.dataset.g;p.onmousemove=e=>{const s=D.species[sel.value],k=look(s,g);show('<b>'+name(g)+'</b><br>'+(k.v?'usually '+fmt(k.v[1])+' ('+fmt(k.v[0])+' to '+fmt(k.v[2])+')<br>':'')+spotDate(e)+estText(k)+spot(k)+(k.why?': '+k.why:'')+'<br>'+recText(s,g,k.n),e)};p.onmouseleave=hide;p.onclick=()=>{if(!moved)pick(g)}});
 const ids=Object.fromEntries(Object.entries(D.names).map(([g,n])=>[n,g]));$('ctys').innerHTML=Object.keys(ids).sort().map(n=>'<option value="'+n.replace(/"/g,'&quot;')+'">').join('');
 $('cty').onchange=e=>{const q=e.target.value.trim().toLowerCase(),n=Object.keys(ids).find(n=>n.toLowerCase()===q)||(q&&Object.keys(ids).find(n=>n.toLowerCase().replace(' county','').startsWith(q)));if(n)pick(ids[n]);else e.target.value=name(picked)};
-const full=$('map').getAttribute('viewBox'),[,,fw,fh]=full.split(' ').map(Number),zooms={us:full,west:'0 0 '+Math.round(fw*.43)+' '+Math.round(fh*.82),east:Math.round(fw*.46)+' 0 '+Math.round(fw*.54)+' '+fh};
-const zoom=z=>{$('map').setAttribute('viewBox',zooms[z]);document.querySelectorAll('[data-z]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.z===z))};
-document.querySelectorAll('[data-z]').forEach(b=>b.onclick=()=>zoom(b.dataset.z));zoom('us');
+// The map: a view (left, top, width in map units) shared by the county outlines (SVG) and the pixels (canvas) under them.
+const map=$('map'),box=$('box'),cv=$('px'),FULL=map.getAttribute('viewBox').split(' ').map(Number),MAXZ=16,AUTO=2.5;
+let view={x:0,y:0,w:FULL[2]},queued=false;
+const fit=()=>{const a=box.clientWidth/box.clientHeight;return Math.max(FULL[2],FULL[3]*a)},zoomOf=()=>fit()/view.w;
+function setView(x,y,w){if(!box.clientWidth)return;const a=box.clientWidth/Math.max(1,box.clientHeight),f=fit();w=Math.min(f,Math.max(f/MAXZ,w));const h=w/a,lim=(v,s,t)=>s>=t?(t-s)/2:Math.min(t-s,Math.max(0,v));view={x:lim(x,w,FULL[2]),y:lim(y,h,FULL[3]),w,h};if(!queued){queued=true;requestAnimationFrame(drawView)}}
+function zoomAt(f,cx,cy){const r=box.getBoundingClientRect(),u=(cx??r.left+r.width/2)-r.left,v=(cy??r.top+r.height/2)-r.top,k=view.w/r.width,w=Math.min(fit(),Math.max(fit()/MAXZ,view.w/f)),k2=w/r.width;setView(view.x+u*(k-k2),view.y+v*(k-k2),w)}
+function drawView(){queued=false;const z=zoomOf(),k=view.w/box.clientWidth;map.setAttribute('viewBox',view.x+' '+view.y+' '+view.w+' '+view.h);map.classList.toggle('in',z>1.01);map.style.setProperty('--lab',Math.min(13,13*k*1.05)+'px');map.style.setProperty('--cw',z>2?.8:.4);
+  document.querySelectorAll('#mapdefs pattern').forEach(p=>p.setAttribute('patternTransform',(p.dataset.t||'')+' scale('+Math.min(1,k*1.05)+')'));$('zi').disabled=z>=MAXZ*.999;$('zo').disabled=$('zu').disabled=z<=1.001;pixels()}
+// stripes and dots on the map keep their size on screen, so the map has its own copies of the patterns
+{const d=document.createElementNS('http://www.w3.org/2000/svg','defs');d.id='mapdefs';let css='#map .c.nod{fill:url(#mpnod)}';for(const p of document.querySelectorAll('pattern')){const q=p.cloneNode(true);q.id='m'+p.id;q.dataset.t=p.getAttribute('patternTransform')||'';d.append(q);if(/^p\d$/.test(p.id))css+='#map .e'+p.id[1]+'{fill:url(#m'+p.id+')}'}map.prepend(d);const st=document.createElement('style');st.textContent=css+'#map .c.see{fill:transparent}';document.head.append(st)}
+// pixels: packed in the page, unpacked when a species is first shown
+let G=null,bins=null,mode=null;const PXD={},opening={};
+const unpack=async b=>new Uint8Array(await new Response(new Blob([Uint8Array.from(atob(b),c=>c.charCodeAt(0))]).stream().pipeThrough(new DecompressionStream('deflate'))).arrayBuffer());
+const openGrid=async()=>{const{ny,nx,lat0,lon0,county}=D.px,c=new Uint16Array((await unpack(county)).buffer),n=new Int32Array(nx*ny).fill(-1);for(let i=0,j=0;i<c.length;i++)if(c[i])n[i]=j++;G={ny,nx,lat0,lon0,c,n,ids:paths.map(p=>p.dataset.g)}};
+const openPx=async k=>{const v=await unpack(D.px.species[k]);for(let i=1;i<v.length;i++)v[i]=(v[i]+v[i-1])&255;PXD[k]=v};
+const detail=()=>D.px.species[sel.value]&&(mode?mode==='p':zoomOf()>=AUTO);
+async function pixels(){const k=sel.value,on=detail(),has=!!D.px.species[k];document.querySelectorAll('[data-v]').forEach(b=>{b.setAttribute('aria-pressed',(b.dataset.v==='p')===!!on);b.disabled=!has&&b.dataset.v==='p'});
+  if(on&&!(G&&PXD[k])){$('pxn').textContent='Loading…';await Promise.all([opening.grid??=openGrid(),opening['s-'+k]??=openPx(k)]);if(sel.value===k)pixels();return}
+  $('pxn').textContent=!has?'No pixel dates for this species':on?(D.species[k].west?'Pixels in the East, counties in the West. ':'')+'Confirmed by photos in New England only':mode?'':'Zoom in for 4 km detail';
+  const s=D.species[k];
+  for(const p of paths){const q=on&&pxKind(s,p.dataset.g);p.classList.toggle('see',!!q)}
+  if(on)paint(s,PXD[k]);else cv.getContext('2d').clearRect(0,0,cv.width,cv.height)}
+const pxKind=(s,g)=>s.west?.counties[g]?0:s.counties[g]?1:s.est[g]?2:0;
+// map units <-> degrees (Albers equal-area on a sphere, as in build_map_shapes.py)
+const rad=Math.PI/180,R=6371000,[P1,P2,P0,L0]=D.scale.parallels.map(v=>v*rad),AN=(Math.sin(P1)+Math.sin(P2))/2,AC=Math.cos(P1)**2+2*AN*Math.sin(P1),RH=R*Math.sqrt(AC-2*AN*Math.sin(P0))/AN;
+function degrees(u,v){const x=u/D.scale.k+D.scale.minx,y=RH-(D.scale.maxy-v/D.scale.k);return[(L0+Math.atan2(x,y)/AN)/rad,Math.asin((AC-(x*x+y*y)*AN*AN/R/R)/2/AN)/rad]}
+const cell=(lon,lat)=>{const r=Math.round((G.lat0-lat)*24),c=Math.round((lon-G.lon0)*24);return r<0||c<0||r>=G.ny||c>=G.nx?-1:r*G.nx+c};
+function valueAt(e){if(!detail()||!G||!PXD[sel.value])return 0;const r=box.getBoundingClientRect(),k=view.w/r.width,i=cell(...degrees(view.x+(e.clientX-r.left)*k,view.y+(e.clientY-r.top)*k));return i<0||G.n[i]<0?0:PXD[sel.value][G.n[i]]}
+const spotDate=e=>{const v=valueAt(e);return v?'this 4 km spot: '+fmt(v)+'<br>':''};
+function paint(s,V){const q=Math.min(2,devicePixelRatio||1),W=Math.round(box.clientWidth*q),H=Math.round(box.clientHeight*q);if(cv.width!==W||cv.height!==H){cv.width=W;cv.height=H}
+  const cs=getComputedStyle(document.documentElement),hex=v=>{const h=cs.getPropertyValue(v).trim().slice(1),f=h.length===3?[...h].map(c=>c+c).join(''):h;return[0,2,4].map(i=>parseInt(f.slice(i,i+2),16))},bg=hex('--bg'),col=[0,1,2,3,4].map(i=>hex('--c'+i)),FA=[.95,.65,.4];
+  const kind=new Uint8Array(G.ids.length+1);G.ids.forEach((g,i)=>{const p=pxKind(s,g);kind[i+1]=p===2?2+Math.min(2,Math.floor((s.away[g]||0)/2)):p});
+  const w=bins.edges[1]-bins.edges[0],ramp=Array.from({length:256},(_,d)=>{const t=Math.min(4,Math.max(0,(d+.5-bins.lo)/w-.5)),i=Math.min(3,t|0);return[0,1,2].map(j=>col[i][j]+(col[i+1][j]-col[i][j])*(t-i))});  // the legend's colours, shaded between steps
+  const ctx=cv.getContext('2d'),im=ctx.createImageData(W,H),o=im.data,k=view.w/W,S=8,mx=Math.ceil(W/S)+1,my=Math.ceil(H/S)+1,LO=new Float64Array(mx*my),LA=new Float64Array(mx*my);
+  for(let j=0;j<my;j++)for(let i=0;i<mx;i++){const d=degrees(view.x+(i*S+.5)*k,view.y+(j*S+.5)*k);LO[j*mx+i]=(d[0]-G.lon0)*24+.5;LA[j*mx+i]=(G.lat0-d[1])*24+.5}  // exact every 8 dots, straight between them
+  for(let y=0;y<H;y++){const j=y/S|0,fy=(y%S)/S;for(let x=0;x<W;x++){const i=x/S|0,fx=(x%S)/S,a=j*mx+i,lo=(LO[a]*(1-fx)+LO[a+1]*fx)*(1-fy)+(LO[a+mx]*(1-fx)+LO[a+mx+1]*fx)*fy,la=(LA[a]*(1-fx)+LA[a+1]*fx)*(1-fy)+(LA[a+mx]*(1-fx)+LA[a+mx+1]*fx)*fy;
+    if(lo<0||la<0||lo>=G.nx||la>=G.ny)continue;const n=(la|0)*G.nx+(lo|0),t=kind[G.c[n]];if(!t||G.n[n]<0)continue;const v=V[G.n[n]];if(!v)continue;
+    const c=t>1&&((x+y)/q)%7<2.3?bg:ramp[v],f=t>1?FA[t-2]:1,z=(y*W+x)*4;o[z]=c[0];o[z+1]=c[1];o[z+2]=c[2];o[z+3]=c===bg?255:255*f}}
+  ctx.putImageData(im,0,0)}
+document.querySelectorAll('[data-v]').forEach(b=>b.onclick=()=>{mode=b.dataset.v;pixels()});
+$('zi').onclick=()=>zoomAt(1.7);$('zo').onclick=()=>zoomAt(1/1.7);$('zu').onclick=()=>{mode=null;setView(0,0,fit())};
+box.addEventListener('wheel',e=>{const f=Math.exp(-e.deltaY*(e.ctrlKey?.012:.0022)*(e.deltaMode?16:1));if(f<1&&zoomOf()<=1.001)return;e.preventDefault();hide();zoomAt(f,e.clientX,e.clientY)},{passive:false});
+let moved=false;const fingers=new Map();
+map.addEventListener('pointerdown',e=>{if(e.button)return;if(!fingers.size)moved=false;fingers.set(e.pointerId,[e.clientX,e.clientY])});
+addEventListener('pointermove',e=>{const p=fingers.get(e.pointerId);if(!p)return;const others=[...fingers].filter(([i])=>i!==e.pointerId).map(([,v])=>v),k=view.w/box.clientWidth;
+  if(others.length){const[a]=others,d=(x,y)=>Math.hypot(x-a[0],y-a[1]);moved=true;zoomAt(d(e.clientX,e.clientY)/Math.max(1,d(...p)),(e.clientX+a[0])/2,(e.clientY+a[1])/2)}
+  else{if(!moved&&Math.hypot(e.clientX-p[0],e.clientY-p[1])<4)return;if(zoomOf()<=1.001)return;moved=true;map.classList.add('drag');hide();setView(view.x-(e.clientX-p[0])*k,view.y-(e.clientY-p[1])*k,view.w)}
+  fingers.set(e.pointerId,[e.clientX,e.clientY])});
+for(const t of['pointerup','pointercancel'])addEventListener(t,e=>{fingers.delete(e.pointerId);if(!fingers.size)map.classList.remove('drag')});
+map.addEventListener('touchmove',e=>{if(e.touches.length>1||zoomOf()>1.01)e.preventDefault()},{passive:false});
+map.onkeydown=e=>{const s=view.w*.15,m={ArrowLeft:[-s,0],ArrowRight:[s,0],ArrowUp:[0,-s],ArrowDown:[0,s]}[e.key];if(m)setView(view.x+m[0],view.y+m[1],view.w);else if(e.key==='+'||e.key==='=')zoomAt(1.7);else if(e.key==='-')zoomAt(1/1.7);else if(e.key==='0')$('zu').onclick();else return;e.preventDefault()};
+new ResizeObserver(()=>box.clientWidth&&setView(view.x,view.y,zoomOf()<=1.001?1e9:view.w)).observe(box);matchMedia('(prefers-color-scheme: dark)').onchange=()=>pixels();
 $('which').querySelectorAll('button').forEach(b=>b.onclick=()=>{western=b.dataset.w==='1';model(D.species[sel.value])});
 sel.onchange=render;render();pick(picked);tab(['map','county','model','about'].includes(location.hash.slice(1))?location.hash.slice(1):'map');
 </script></body></html>

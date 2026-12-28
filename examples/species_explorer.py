@@ -25,6 +25,7 @@ import pandas as pd
 import broad_dates as bd
 import calibrate_plants as cp
 import county_spread
+import national_pixels
 import phenocast as pc
 import range_fit as rf
 import species_fit as spf
@@ -188,6 +189,9 @@ def build(registry: str):
         s["nod"] = {**{g: "between the areas tested in the East and the West" if states[g] not in WEST else "" for g in s["rec"]
                        if g in states and g not in s["est"] and g not in counties}, **s["nod"], **western_gaps(s, s["rec"], states, e.species in tried)}
         options.append((e.species, e.common_name, "Typical dates only" if sp["broad"] else "Weather models"))
+    pixels = {"species": {}}
+    if (national_pixels.FOLDER / "typical.npz").exists():  # 4 km dates, only in counties that have a date from an eastern model
+        pixels = national_pixels.export({k: {g for g in (*s["counties"], *s["est"]) if not (g in s.get("west", {}).get("counties", {}))} for k, s in payload.items()}, list(shapes["counties"]))
     db = sqlite3.connect(f"file:{Path(registry).resolve()}?mode=ro", uri=True)
     for key, w in sorted(west.items(), key=lambda x: x[1]["name"]):  # fitted in the West only
         rec = {g: n for g, (n, _) in recorded(db, w["inat"], w["sci"]).items()}
@@ -202,7 +206,7 @@ def build(registry: str):
     names = {g: f'{c["name"].split(" (")[0]}, {c["state"]}' for g, c in shapes["counties"].items()}
     sel = "".join(f'<optgroup label="{lab}">' + "".join(f'<option value="{k}">{html.escape(n)}</option>' for k, n, g in options if g == lab)
                   + "</optgroup>" for lab in ("Weather models", "Typical dates only", "West only, typical dates"))
-    data = json.dumps({"species": payload, "names": names, "plains": plains}, separators=(",", ":"))
+    data = json.dumps({"species": payload, "names": names, "plains": plains, "px": pixels, "scale": shapes["scale"]}, separators=(",", ":"))
     colours = lambda ramp: "".join(f"--c{i}:{c};" for i, c in enumerate(ramp))  # noqa: E731
     stripe = ('<pattern id="{0}" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">'
               '<rect width="5" height="5" style="fill:var({1})"/><rect width="1.7" height="5" style="fill:var(--bg)"/></pattern>')
