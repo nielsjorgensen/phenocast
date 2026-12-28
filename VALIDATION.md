@@ -1666,6 +1666,7 @@ The rule for moving a county's weather point was written before the two new area
 - **Not checked:** counties outside the four areas, and those whose centre lies just outside them, such as Berkshire (Massachusetts) and Grayson (Virginia).
 - **Both points were moved the same day,** before the season's count started. At the new points Daymet, which played no part in choosing them, puts every live species within 3 days of the county's median pixel (nine pairs of county and species), and the Open-Meteo to Daymet ratios are
   0.96 to 1.09. Neither county is a scoring place for 2027.
+- **The other species' typical dates were worked out again too** (`examples/moved_county_dates.py`): 54 dates, each first reproduced exactly at the old point. The median day moves 5 to 14 days earlier in Essex County and 13.5 to 29 days earlier in Swain County.
 
 ## Are the forecast ranges too narrow? (2026-12-26): not on past years, so none changes
 

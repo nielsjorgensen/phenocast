@@ -69,12 +69,14 @@ def nearest(P: dict, lat: float, lon: float) -> tuple[int, int] | None:
 
 def spread() -> dict[str, dict[str, list]]:
     """Species -> county -> [days to the early tenth, days to the late tenth, check]; the check is that of the area most of the county lies in."""
+    from build_counties import MOVED_POINTS
     from county_dates import load_counties
     from pixel_pilot import HERE
 
     P = joined()
     gaz = load_counties(HERE.parents[1] / "invasive-plant-registry" / "snapshots" / "census" / "2024_Gaz_counties_national.txt").set_index("geoid")
-    centre = {g: c for g in np.unique(P["county"]) if (c := nearest(P, gaz.lat[g], gaz.lon[g]))}
+    at = {g: MOVED_POINTS.get(g, (gaz.lat[g], gaz.lon[g])) for g in np.unique(P["county"])}  # the point the county's date is for
+    centre = {g: c for g, p in at.items() if (c := nearest(P, *p))}
     area = pd.Series(P["area"][0]).groupby(P["county"][0]).agg(lambda a: a.mode()[0])
     return {k: {g: [*v, CHECK.get(area[g], "unchecked")] for g, v in offsets(t, P["county"], centre, float(P["error"][k])).items()} for k, t in P["typical"].items()}
 

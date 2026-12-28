@@ -53,7 +53,9 @@ def county_dates(key: str, e, broad: bool = False) -> list[dict]:
             raise SystemExit(f"no county bundle matches {key}: {e.threshold:g} at base {e.base:g}")
         else:
             print(f"{key}: no matching Ontario and Quebec dates")
-    return rows
+    moved = {(m["old_run_id"].split(":")[-1].removesuffix("-refit"), m["geoid"]): m for f in sorted(cp.OUT.glob("county_bundle_moved-points_*.json")) for m in json.loads(f.read_text())["dates"]}
+    # dates at points moved since the bundles were made (moved_county_dates.py), matched by run because the registry files some species under other names
+    return [{**c, **m["now"]} if (m := moved.get((tag, c["geoid"]))) and abs(c["doy_p50"] - m["was"]["doy_p50"]) < 0.01 else c for c in rows]
 
 
 def species_list() -> list[dict]:

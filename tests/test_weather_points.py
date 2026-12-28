@@ -27,3 +27,18 @@ def test_high_ground_throughout_keeps_its_point():
     slightly = VALLEY.copy()
     slightly[0, 0] = 108
     assert wp.judge(np.stack([slightly]), MINE, (0, 0), AWAY) == (7, None)  # 7 days is the limit, not over it
+
+
+def test_every_moved_point_is_the_one_the_forecast_uses():
+    import pandas as pd
+    from build_counties import MOVED_POINTS
+    from forecast_species import SPECIES
+
+    seen = set()
+    for s in SPECIES:
+        if not s.points:
+            d = pd.read_csv(s.counties_file, dtype={"geoid": str}).set_index("geoid")
+            for g in MOVED_POINTS.keys() & set(d.index):
+                assert (d.lat[g], d.lon[g]) == MOVED_POINTS[g], (s.key, g)
+                seen.add(g)
+    assert seen == set(MOVED_POINTS)
