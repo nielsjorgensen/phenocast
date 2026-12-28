@@ -7,6 +7,7 @@ Run:  cd examples && ../.venv-label/bin/python pixel_pilot.py convert           
       cd examples && ../.venv/bin/python pixel_pilot.py <cb_2024_us_county_500k.shp>   # dates, spread within counties, photo test
       cd examples && ../.venv/bin/python pixel_pilot.py page <the same file>           # local map, output/explorer/pixels.html
       ... with --newengland for the repeat there (files in output/gridmet/newengland), and pixel_pilot.py together for both areas
+      ... with --area central or --area north for the areas between them, dates only; pixel_pilot.py fetch downloads an area's weather
 """
 
 from __future__ import annotations
@@ -18,15 +19,62 @@ import numpy as np
 import pandas as pd
 
 HERE = Path(__file__).parent
-FOLDER = HERE / "output" / "gridmet"
-if "--newengland" in sys.argv:  # the repeat: 42.5-45.0 N, 70.5-73.5 W
+BASE = HERE / "output" / "gridmet"
+BOXES = {"south": (34.8, 37.3, -84.5, -81.5), "newengland": (42.5, 45.0, -73.5, -70.5), "central": (37.3, 41.0, -82.5, -77.0), "north": (41.0, 45.0, -79.0, -73.5)}  # S, N, W, E
+
+
+def folders() -> dict[str, Path]:
+    return {a: BASE if a == "south" else BASE / a for a in BOXES}
+
+
+AREA = "south"
+if "--newengland" in sys.argv:  # the repeat
     sys.argv.remove("--newengland")
-    FOLDER = FOLDER / "newengland"
+    AREA = "newengland"
+if "--area" in sys.argv:
+    i = sys.argv.index("--area")
+    AREA = sys.argv[i + 1]
+    del sys.argv[i:i + 2]
+FOLDER = folders()[AREA]
 YEARS = range(2001, 2025)
 # model key: folder of its classified photos
 PHOTOS = {"black_locust": "batch7", "false_indigo": "batch7", "meadow_hawkweed": "batch7", "water_forgetmenot": "batch7", "bouncing_bet": "south",
           "moth_mullein": "south", "everlasting_pea": "south", "yellow_flag_iris": "scale"}
 BEFORE, AFTER, BLOCK, RESAMPLES = 45, 20, 0.1, 1000
+
+
+def fetch():
+    """Weather of one area, a file per variable and year; finished files are kept, so it can be stopped and run again."""
+    import time
+    import urllib.request
+
+    south, north, west, east = BOXES[AREA]
+    FOLDER.mkdir(parents=True, exist_ok=True)
+    total = 0
+    for y in YEARS:
+        for short, var in (("tmmn", "daily_minimum_temperature"), ("tmmx", "daily_maximum_temperature")):
+            path = FOLDER / f"{short}_{y}.nc"
+            if not path.exists():
+                url = (f"http://thredds.northwestknowledge.net:8080/thredds/ncss/grid/agg_met_{short}_1979_CurrentYear_CONUS.nc?var={var}&north={north}&south={south}&west={west}&east={east}"
+                       f"&horizStride=1&time_start={y}-01-01T00:00:00Z&time_end={y}-08-31T00:00:00Z&timeStride=1&accept=netcdf")
+                for attempt in range(4):
+                    try:
+                        with urllib.request.urlopen(url, timeout=120) as r:
+                            body = r.read()
+                        if body[:3] != b"CDF":
+                            raise ValueError("not a NetCDF file")
+                        break
+                    except (OSError, ValueError) as e:
+                        print(f"  {path.name}: {type(e).__name__}, again", flush=True)
+                        time.sleep(10 * (attempt + 1))
+                else:
+                    raise SystemExit(f"{path.name} failed four times; run again later")
+                part = path.with_suffix(".part")
+                part.write_bytes(body)
+                part.rename(path)
+                time.sleep(1)
+            total += path.stat().st_size
+        print(y, f"{total / 1e6:.0f} MB", flush=True)
 
 
 def convert():
@@ -161,6 +209,9 @@ def main(shp: str):
     print(s.round(1).to_string(index=False))
     np.savez_compressed(FOLDER / "pilot_dates.npz", lat=lat, lon=lon, county=np.where(grid == None, "", grid).astype("U5"), **{k: v.astype("float32") for k, v in D.items()})  # noqa: E711
 
+    if AREA not in AREAS:  # no third area for the photo test
+        print("\ndates only: no photo test here")
+        return
     t = photo_table(m, D, where, centre, lat, lon)
     t.to_csv(FOLDER / "pilot_photos.csv", index=False)
     u = t[t.since.between(-BEFORE, AFTER)].reset_index(drop=True)
@@ -257,4 +308,4 @@ def page(shp: str):
 
 
 if __name__ == "__main__":
-    convert() if sys.argv[1:] == ["convert"] else together() if sys.argv[1:] == ["together"] else page(sys.argv[2]) if sys.argv[1] == "page" else main(sys.argv[1])
+    fetch() if sys.argv[1:] == ["fetch"] else convert() if sys.argv[1:] == ["convert"] else together() if sys.argv[1:] == ["together"] else page(sys.argv[2]) if sys.argv[1] == "page" else main(sys.argv[1])

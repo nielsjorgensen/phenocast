@@ -1201,6 +1201,9 @@ Marks: errors within 15 days (root mean square) and 7 days on average.
 - **One outlier decides the last group.** The pooled typical dates include a wild carrot onset on 8 January 2024 in Fort Worth, 145 days off. Without it the other five site-years (three species) average −1 day with an RMSE of 15.0, just inside the marks.
   That was only seen after scoring, so the verdict stands, and five site-years would be thin support for every other species with typical dates.
 - **What would settle it** is classified photos: people rarely tag flowers there, and only tags were used.
+- **There are not enough of them in the north (counted 2026-12-28, without downloading any photo).** Taking every openly licensed photo of 2017-2025, in flower or not, the 16 cities from Wichita to Minot could give at most 12 site-years for field bindweed, 6 for Canada thistle, 5 for
+  dame's rocket, 4 for horsenettle and 3 or fewer for any other species. A species needs five after photos without flowers are taken out, and 38 of the 43 possible site-years are at Rapid City and Wichita. Bindweed has already failed. So the photos were not
+  downloaded, and the northern Plains stay without dates. Oklahoma and Texas have more photos, but more photos would not repair the errors already seen there.
 
 ## South of 35° N: most dates do not hold (2026-12-23)
 
@@ -1638,6 +1641,16 @@ Same method and marks, with the rules for the repeat set before its weather was 
 
 Under the rules, pixel dates are worth building for hilly areas, and are shown as unconfirmed in the southern Appalachians.
 
+### Dates within a county (2026-12-28), local explorer only
+
+Under rules added to the same document, the explorer's county card now says when a plant usually starts on the warmest and the coolest tenth of a county's ground, if those differ by more than the model's own error (`examples/county_spread.py`).
+
+- That is so for 2,097 pairs of species and county in 91 counties, by 10 to 11 days in the median pair.
+- **One county's date is wrong for most of its ground.** Swain County, North Carolina, is dated at its centre, which lies high in the Great Smoky Mountains: garlic mustard's date there is 19 days later than on the county's median pixel. In the other 102 counties
+  checked the difference is a week or less. The county's published forecasts share the fault.
+- **Other mountain counties need checking.** Compared with their neighbours, live forecasts also run 10 or more days late in, for example, Highland (Virginia), Tucker (West Virginia), Garrett (Maryland) and Hamilton (New York). Most may simply be high ground throughout. Pixel weather
+  for the central and northern Appalachians would tell.
+
 ## Are the forecast ranges too narrow? (2026-12-26): not on past years, so none changes
 
 Several species tested on spring 2026 had under 70 % of dates inside their 10-90 % range. Rules for wider ranges were written before anything was scored ([docs/RANGE_PROTOCOL.md](docs/RANGE_PROTOCOL.md)), and
@@ -1699,6 +1712,7 @@ How the seven live species' published forecasts will be scored is fixed in [docs
 | Yellow flag iris | 40 | 3.8 | 3.9 | 7.1 | 88 % |
 
 - **Close to the earlier test** of these species, which made all forecasts on one fixed date: autumn olive 6.6 against 14.9 days, Amur honeysuckle 6.2 against 16.6, Tatarian honeysuckle 3.5 against 9.9.
+- **Listing, sorting and dating new photos** were tried on Tatarian honeysuckle's 2026 photos: 20 of 21 places got the same date as before and one moved by a day; a 22nd place now has enough photos, because tagged photos without an open licence count too.
 - **Not rehearsed:** Morrow's honeysuckle (its 2026 photos were never classified) and St. John's wort (no 2026 weather stored for its places). Their classifiers and rules are fixed, but their scoring has not run on a real season.
 - **2027 will be harder.** Forecasts were rebuilt for the cities themselves, whereas the published ones are for county centres and use real weather forecasts. The first part should cost little: at these 169 places the
   usual date at the county's centre is 0 to 2 days later than the city's on average (by species), and more than 5 days later only around Albany and Harrisburg.

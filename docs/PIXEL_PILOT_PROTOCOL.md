@@ -32,3 +32,15 @@ Written on 2026-12-26, after the first area narrowly missed its mark (r = 1.54, 
 - **It stands alone.** The outcome is New England's own r against the same marks. The first result stays "not passed" whatever happens here.
 - Both areas together are also reported, with a level for each species in each area, but that number decides nothing.
 - **What follows:** a pass means pixel dates are worth building for hilly areas, shown as unconfirmed in the southern Appalachians. Anything else means county dates stay. There is no third area on these photos.
+
+## What is built from it
+
+Written on 2026-12-28, before the weather of the two new areas was downloaded.
+
+- **Use.** The local species explorer keeps one date per county, and says how far dates vary inside it: how many days earlier or later than the county's date the plant flowers in the county's early and late tenths of pixels
+  (the typical date of each pixel, 2001-2024, against the pixel nearest the county's centre). The models, county dates and ranges do not change.
+- **When it is said.** Only for counties with at least 20 pixels inside the area, all of them with a date, and only if the two tenths are further apart than the model's own error. Otherwise nothing is said, because the difference is smaller than the model can tell.
+- **How sure it is.** New England: checked against photos and passed. Southern Appalachians: checked and narrowly not passed, so marked unconfirmed. Anywhere else: marked not checked.
+- **Two new areas** join the first two into one stretch of hills: the central Appalachians, 37.3-41.0° N and 77.0-82.5° W, and the northern Appalachians with the Catskills and Adirondacks, 41.0-45.0° N and 73.5-79.0° W.
+  Same weather source and years. No photo test is run there, as decided above, so nothing found there can be called confirmed.
+- **Local only.** Nothing of this goes to the public site or the registry without a separate decision.

@@ -53,6 +53,7 @@ button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid 
 <li><b>Why some species stop short:</b> 14 have no habitat model, and for 8 more the model missed too many places where the plant is known, or there were too few to check. Those keep estimates only where the plant is on record.</li>
 <!--PLAINS-->
 <li><b>Recorded, no date:</b> dotted. There are records, but no date we would stand behind. Hover to see why.</li>
+<li><b>Within the county:</b> in hilly counties where 4 km weather has been worked out (parts of New England and the southern Appalachians so far), the card gives the usual date on the warmest and coolest tenth of the ground, if they differ by more than the model's own error. In rare counties the main date falls outside that span, because it is worked out for the county's centre, and the centre is a mountain.</li>
 <li><b>Plain grey:</b> no records we hold, and no date. In Ontario and Quebec we hold no county records, so nothing is estimated there.</li></ul>
 <p>Colour does not mean the plant grows in a county: tested areas are coloured whether or not it is on record there. Hover or click to see the number of records.</p>
 <p>Estimates were checked by hiding the outer sites, refitting, and predicting them. Beyond the edge, weather models missed by about 6–7 days and typical dates by about 10–13. All of that was between 35° and 47° N.</p>
@@ -82,8 +83,10 @@ function render(){
     (Object.keys(s.nod).length?'<span class="key">'+sw('nod')+'recorded, no date</span>':'')+'<span class="key">'+sw('')+'no records or date</span>';
   card();model(s);calendar();
 }
+const checkText={passed:'pixel dates agreed with photos in New England',unconfirmed:'not confirmed by photos in this area',unchecked:'not checked against photos in this area'};
+function insideText(s,k){const i=s.inside?.[picked];return k.v&&i?'<div>Within the county: about '+fmt(k.v[1]+i[0])+' on the warmest ground to '+fmt(k.v[1]+i[1])+' on the coolest</div><div class="note">From 4 km weather; '+checkText[i[2]]+'</div>':''}
 function card(){const s=D.species[sel.value],k=look(s,picked);
-  $('card').innerHTML='<h2>'+name(picked)+'</h2>'+(k.v?'<div class="note">'+s.name+' usually starts flowering</div><div class="big">'+fmt(k.v[1])+'</div><div>8 years in 10: '+fmt(k.v[0])+' to '+fmt(k.v[2])+'</div>':'<div>No date for '+s.name+'</div>')+
+  $('card').innerHTML='<h2>'+name(picked)+'</h2>'+(k.v?'<div class="note">'+s.name+' usually starts flowering</div><div class="big">'+fmt(k.v[1])+'</div><div>8 years in 10: '+fmt(k.v[0])+' to '+fmt(k.v[2])+'</div>'+insideText(s,k):'<div>No date for '+s.name+'</div>')+
     '<p class="note">'+estText(k)+spot(k)+(k.why?': '+k.why:'')+'<br>'+recText(s,picked,k.n)+'</p><button class="link" id="go">See every species here</button>';
   $('go').onclick=()=>tab('county')}
 function pick(g){byG[picked]?.classList.remove('picked');picked=g;const p=byG[g];if(p){p.classList.add('picked');p.parentNode.insertBefore(p,document.querySelector('#map .stb'))}$('cty').value=name(g);western=inWest(g);model(D.species[sel.value]);card();calendar()}

@@ -24,6 +24,7 @@ import pandas as pd
 
 import broad_dates as bd
 import calibrate_plants as cp
+import county_spread
 import phenocast as pc
 import range_fit as rf
 import species_fit as spf
@@ -169,6 +170,7 @@ def build(registry: str):
     extra = cp.OUT / "extrapolated_dates.json"  # extrapolate.py estimate: dates past the tested latitudes, where the plant is on record
     extra = json.loads(extra.read_text()) if extra.exists() else {}
     passed = any(v.get("plains", {}).get("used") for v in extra.values())  # any species whose dates held up on the Plains (plains.py)
+    inside = county_spread.spread()  # how far dates vary inside hilly counties, where pixel dates exist
     payload, options = {}, []
     for sp in species_list():
         e = sp["event"]
@@ -178,6 +180,7 @@ def build(registry: str):
             **{short: extra.get(e.species, {}).get(k, {}) for short, k in (("est", "dates"), ("nod", "no_date"), ("rec", "records"), ("sides", "sides"), ("away", "away"))},
             "hab": dict.fromkeys(extra.get(e.species, {}).get("suitable_only", []), 1),
         }
+        s["inside"] = {g: v for g, v in inside.get(e.species, {}).items() if g in counties or g in s["est"]}
         if e.species in west:
             s["west"] = west.pop(e.species)
         s["nod"] = {**{g: "between the areas tested in the East and the West" if states[g] not in WEST else "" for g in s["rec"]
