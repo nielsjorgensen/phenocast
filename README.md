@@ -122,7 +122,8 @@ and `cheatgrass_page.py` reproduce it.
 Each day's forecast is added to the
 [`forecast-archive`](https://github.com/nielsjorgensen/phenocast/tree/forecast-archive) branch
 (`examples/archive_forecast.py`), so the 2027 season can be scored against what people actually
-photograph, using the dates as they were published at the time.
+photograph, using the dates as they were published at the time. The rules, places and photo classifiers for that
+were fixed on 28 December 2026: see [docs/SCORE_2027_PROTOCOL.md](docs/SCORE_2027_PROTOCOL.md) and `examples/score_season.py`.
 
 ## Running the forecast yourself
 

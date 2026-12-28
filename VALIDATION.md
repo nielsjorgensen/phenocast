@@ -1682,3 +1682,22 @@ carries ±5.5 days (4.5 in unseen regions) and wisteria ±7.5 (6.2); goutweed's 
 3. More data for parsnip, thistle, knapweed: whole-state iNaturalist queries binned to a
    grid, and Nature's Notebook nationwide with a latitude term.
 4. Insects: soil temperature for Japanese beetle; "first reported" thresholds.
+
+## Scoring the 2027 forecasts: rules fixed, script rehearsed on spring 2026 (2026-12-28)
+
+How the seven live species' published forecasts will be scored is fixed in [docs/SCORE_2027_PROTOCOL.md](docs/SCORE_2027_PROTOCOL.md), before any of them has counted a degree-day for 2027. The 567 places
+(`examples/data/score_places_2027.csv`) and the six photo classifiers (`classifiers_2027.npz`) are fixed too. The classifiers give all 21,690 photos of 2026 they were compared on the same label as in the test of 2026-12-21.
+
+`examples/score_season.py rehearse` ran the scoring on spring 2026, to find faults in the script. **It is not a new test:** 2026 had been seen, the model errors were partly chosen on it, and the weather 15 days ahead was known exactly.
+
+| Species | Places | Miss 28 days ahead (d) | 7 days ahead (d) | Usual date (d) | In range, 28 days ahead |
+|---|---|---|---|---|---|
+| Garlic mustard | 35 | 4.6 | 4.2 | 7.7 | 89 % |
+| Autumn olive | 38 | 6.7 | 6.7 | 15.0 | 79 % |
+| Amur honeysuckle | 35 | 6.6 | 6.5 | 16.3 | 89 % |
+| Tatarian honeysuckle | 21 | 3.0 | 3.7 | 10.0 | 95 % |
+| Yellow flag iris | 40 | 3.8 | 3.9 | 7.1 | 88 % |
+
+- **Close to the earlier test** of these species, which made all forecasts on one fixed date: autumn olive 6.6 against 14.9 days, Amur honeysuckle 6.2 against 16.6, Tatarian honeysuckle 3.5 against 9.9.
+- **Not rehearsed:** Morrow's honeysuckle (its 2026 photos were never classified) and St. John's wort (no 2026 weather stored for its places). Their classifiers and rules are fixed, but their scoring has not run on a real season.
+- **2027 will be harder.** Forecasts were rebuilt for the cities themselves, whereas the published ones are for county centres and use real weather forecasts.
