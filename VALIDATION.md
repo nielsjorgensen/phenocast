@@ -1654,15 +1654,18 @@ Under rules added to the same document, the explorer's county card now says when
 The rule for moving a county's weather point was written before the two new areas had dates (same document), and `examples/weather_points.py` applies it: a point moves if it is more than 7 days from the county's median pixel. Of 324 counties checked, 322 keep their point, and
 298 are within 3 days.
 
-| County | Days late (middle species) | Garlic mustard at the present point | On the county's median pixel | At the proposed point |
+| County | Days late (middle species) | Garlic mustard's usual date before | After | On the county's median pixel |
 |---|---|---|---|---|
-| Swain, North Carolina | 25.6 | 30 April | 11 April | 11 April |
-| Essex, New York | 8.5 | 25 May | 17 May | 17 May |
+| Swain, North Carolina | 25.6 | 23 April | 10 April | 11 April |
+| Essex, New York | 8.5 | 24 May | 18 May | 17 May |
+
+"Days late" and the median pixel come from the 4 km gridMET weather, and the dates before and after from Daymet, which the live forecast uses. On Daymet the old points were 6 to 24 days later than the new ones.
 
 - **The mountain counties that looked late beside their neighbours are simply high:** Highland (Virginia), Tucker (West Virginia), Garrett (Maryland) and Hamilton (New York) are within 3.3 days of their own median pixel. Hardy County, West Virginia, is at 7.0 days, on the limit, and keeps its point.
 - **One change after a first look.** The first run judged a county cut by the line between two areas on its larger piece, which put Essex at 6.5 days. The rule says the county's pixels, so the areas are now joined and all 15 cut counties are judged whole. That is what brought Essex over the limit.
 - **Not checked:** counties outside the four areas, and those whose centre lies just outside them, such as Berkshire (Massachusetts) and Grayson (Virginia).
-- **Nothing has been changed yet.** Neither county is a scoring place for 2027.
+- **Both points were moved the same day,** before the season's count started. At the new points Daymet, which played no part in choosing them, puts every live species within 3 days of the county's median pixel (nine pairs of county and species), and the Open-Meteo to Daymet ratios are
+  0.96 to 1.09. Neither county is a scoring place for 2027.
 
 ## Are the forecast ranges too narrow? (2026-12-26): not on past years, so none changes
 
