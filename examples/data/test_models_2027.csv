@@ -1,0 +1,11 @@
+key,common_name,scientific_name,inaturalist_taxon_id,area,closes,start,base_F,threshold_F_days,model_sd_days
+garden_valerian,Garden valerian,Valeriana officinalis,56160,east,08-31,01-01,32.0,1925.2,4.0
+goutweed,Goutweed,Aegopodium podagraria,51741,east,08-31,03-01,32.0,1582.3,3.0
+chinese_wisteria,Chinese wisteria,Wisteria sinensis,127306,east,06-30,02-01,38.0,657.6,4.0
+chinese_privet,Chinese privet,Ligustrum sinense,128769,south,07-15,02-01,32.0,2031.9,4.0
+japanese_spiraea,Japanese spiraea,Spiraea japonica,125790,south,08-15,04-01,41.0,1036.1,7.0
+spreading_hedge_parsley,Spreading hedge parsley,Torilis arvensis,56846,south,07-31,01-01,35.0,2444.2,7.0
+chinaberry,Chinaberry,Melia azedarach,53720,texas,06-30,01-01,41.0,1306.5,7.0
+leafy_spurge_virgata,Leafy spurge,Euphorbia virgata,77120,east,08-31,01-01,35.0,808.0,6.0
+west_houndstongue,Houndstongue,Cynoglossum officinale,48152,west,10-15,04-01,32.0,819.2,5.0
+west_orange_hawkweed,Orange hawkweed,Pilosella aurantiaca,711103,west,10-15,04-01,32.0,1238.5,6.0

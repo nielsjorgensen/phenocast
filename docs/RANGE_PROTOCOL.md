@@ -41,3 +41,4 @@ Written 2026-12-26, before any new range was computed. A forecast's 10-90 % rang
 - The cause suspected above, model error chosen on forecasts made far ahead, does not show on past years.
 - Rule 8 gives garden valerian ±5.5 days, Chinese wisteria ±7.5 and goutweed its 4.9.
 - The 2027 test uses the models and forecast ranges as they were on this date.
+- Added 2026-12-28: the ten models are written out in `examples/data/test_models_2027.csv`, so that the test does not depend on files that later work may replace.
