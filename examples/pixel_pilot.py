@@ -7,7 +7,8 @@ Run:  cd examples && ../.venv-label/bin/python pixel_pilot.py convert           
       cd examples && ../.venv/bin/python pixel_pilot.py <cb_2024_us_county_500k.shp>   # dates, spread within counties, photo test
       cd examples && ../.venv/bin/python pixel_pilot.py page <the same file>           # local map, output/explorer/pixels.html
       ... with --newengland for the repeat there (files in output/gridmet/newengland), and pixel_pilot.py together for both areas
-      ... with --area central or --area north for the areas between them, dates only; pixel_pilot.py fetch downloads an area's weather
+      ... with --area central or --area north for the areas between them, dates only; pixel_pilot.py fetch downloads an area's weather,
+      and pixel_pilot.py dates <shp> works out an area's dates again after species are added, without repeating the photo test
 """
 
 from __future__ import annotations
@@ -188,7 +189,7 @@ def photo_table(m, D, grid_of, centre, lat, lon) -> pd.DataFrame:
     return t
 
 
-def main(shp: str):
+def main(shp: str, photos: bool = True):
     W = np.load(FOLDER / "pilot.npz")
     weather = {k: W[k] for k in W.files}
     lat, lon, m = weather["lat"], weather["lon"], models()
@@ -209,8 +210,8 @@ def main(shp: str):
     print(s.round(1).to_string(index=False))
     np.savez_compressed(FOLDER / "pilot_dates.npz", lat=lat, lon=lon, county=np.where(grid == None, "", grid).astype("U5"), **{k: v.astype("float32") for k, v in D.items()})  # noqa: E711
 
-    if AREA not in AREAS:  # no third area for the photo test
-        print("\ndates only: no photo test here")
+    if not photos or AREA not in AREAS:  # no third area for the photo test, and the first two are not tested again
+        print("\ndates only: no photo test")
         return
     t = photo_table(m, D, where, centre, lat, lon)
     t.to_csv(FOLDER / "pilot_photos.csv", index=False)
@@ -244,6 +245,10 @@ AREAS = {"newengland": ("New England hills", True, "r = 0.99, 95 % range 0.47 to
                         [("Burlington", 44.48, -73.21), ("Rutland", 43.61, -72.97), ("Hanover", 43.70, -72.29), ("Concord", 43.21, -71.54), ("Berlin", 44.47, -71.18)]),
          "south": ("Southern Appalachians", False, "r = 1.54, 95 % range 0.81 to 2.41, 849 photos",
                    [("Asheville", 35.60, -82.55), ("Knoxville", 35.96, -83.92), ("Johnson City", 36.31, -82.35), ("London KY", 37.13, -84.08)])}
+
+
+UNTESTED = {"north": ("Northern Appalachians", None, "", [("Albany", 42.65, -73.75), ("Syracuse", 43.05, -76.15), ("Scranton", 41.41, -75.66), ("Williamsport", 41.24, -77.00), ("Lake Placid", 44.28, -73.98)]),
+            "central": ("Central Appalachians", None, "", [("Pittsburgh", 40.44, -79.99), ("Morgantown", 39.63, -79.96), ("Charleston WV", 38.35, -81.63), ("Roanoke", 37.27, -79.94), ("Harrisonburg", 38.45, -78.87)])}
 
 
 def area_data(folder: Path, shp: str, m: pd.DataFrame) -> dict:
@@ -288,15 +293,17 @@ def page(shp: str):
     from species_explorer import DARK, LIGHT
 
     m, areas = models().sort_values("name"), {}
-    folders = {"newengland": HERE / "output" / "gridmet" / "newengland", "south": HERE / "output" / "gridmet"}
-    for k, (name, passed, score, cities) in AREAS.items():
-        a = area_data(folders[k], shp, m)
-        W = np.load(folders[k] / "pilot_dates.npz")
+    for k, (name, passed, score, cities) in (AREAS | UNTESTED).items():
+        folder = folders()[k]
+        if not (folder / "pilot_dates.npz").exists():
+            continue
+        a = area_data(folder, shp, m)
+        W = np.load(folder / "pilot_dates.npz")
         half = abs(W["lat"][1] - W["lat"][0]) / 2
         x = lambda v: round((v - W["lon"].min() + half) / (2 * half) * a["w"] / a["nx"], 1)  # noqa: E731
         y = lambda v: round((W["lat"].max() + half - v) / (2 * half) * a["h"] / a["ny"], 1)  # noqa: E731
         areas[k] = a | {"name": name, "passed": passed, "score": score, "cities": [(n, x(lo), y(la)) for n, la, lo in cities]}
-    err = pd.read_csv(folders["south"] / "pilot_summary.csv").set_index("key").model_error
+    err = pd.read_csv(folders()["south"] / "pilot_summary.csv").set_index("key").model_error
     data = {"areas": areas, "species": {k: {"name": r["name"], "broad": bool(r.broad), "err": round(float(err[k]), 1)} for k, r in m.iterrows()}}
     html = (HERE / "data" / "pixel_template.html").read_text()
     for a, b in {"/*DATA*/": json.dumps(data, separators=(",", ":")), "/*LIGHT*/": json.dumps(LIGHT), "/*DARK*/": json.dumps(DARK)}.items():
@@ -308,4 +315,4 @@ def page(shp: str):
 
 
 if __name__ == "__main__":
-    fetch() if sys.argv[1:] == ["fetch"] else convert() if sys.argv[1:] == ["convert"] else together() if sys.argv[1:] == ["together"] else page(sys.argv[2]) if sys.argv[1] == "page" else main(sys.argv[1])
+    fetch() if sys.argv[1:] == ["fetch"] else convert() if sys.argv[1:] == ["convert"] else together() if sys.argv[1:] == ["together"] else page(sys.argv[2]) if sys.argv[1] == "page" else main(sys.argv[2], photos=False) if sys.argv[1] == "dates" else main(sys.argv[1])

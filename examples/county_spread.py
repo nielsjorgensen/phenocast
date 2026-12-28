@@ -39,29 +39,44 @@ def usual(years: np.ndarray) -> np.ndarray:
         return np.nanmedian(np.where(np.isnan(years).mean(axis=0) > MAX_MISSED, np.nan, years), axis=0)
 
 
-def spread() -> dict[str, dict[str, list]]:
-    """Species -> county -> [days to the early tenth, days to the late tenth, check], over every area with pixel dates.
+def joined(keys: list[str] | None = None) -> dict:
+    """Every area's pixels as one row of pixels, so a county cut by the line between two areas is whole; a pixel in two areas counts once.
 
-    A county cut by the edge of two areas is taken from the one that holds more of its pixels.
+    ``typical``: species -> usual date (1 x pixels). ``area`` is where each pixel comes from.
     """
     import pixel_pilot as pp
 
-    out, size = {}, {}
+    parts, error = [], {}
     for area, folder in pp.folders().items():
         if not (folder / "pilot_dates.npz").exists():
             continue
-        W, error = np.load(folder / "pilot_dates.npz"), pd.read_csv(folder / "pilot_summary.csv").set_index("key").model_error
-        county = W["county"]
-        ids, n = np.unique(county[county != ""], return_counts=True)
-        mine = {g: k for g, k in zip(ids, n) if k > size.get(g, 0)}
-        size |= mine
-        centre = pp.centres([(g,) for g in mine], W["lat"], W["lon"])
-        for key in error.index:
-            species = out.setdefault(key, {})
-            for g in mine:
-                species.pop(g, None)
-            species |= {g: [*v, CHECK.get(area, "unchecked")] for g, v in offsets(usual(W[key]), county, centre, float(error[key])).items()}
-    return out
+        W, s = np.load(folder / "pilot_dates.npz"), pd.read_csv(folder / "pilot_summary.csv").set_index("key").model_error
+        lat, lon = np.meshgrid(W["lat"], W["lon"], indexing="ij")
+        error |= s.to_dict()
+        parts.append(pd.DataFrame({"lat": lat.ravel().round(4), "lon": lon.ravel().round(4), "county": W["county"].ravel(), "area": area} | {k: usual(W[k]).ravel() for k in keys or s.index}))
+    d = pd.concat(parts, ignore_index=True)
+    d = d[d.county != ""].drop_duplicates(["lat", "lon"]).reset_index(drop=True)
+    return {c: d[c].to_numpy().astype(str if c in ("county", "area") else float)[None, :] for c in ("lat", "lon", "county", "area")} | {
+        "typical": {k: d[k].to_numpy()[None, :] for k in d.columns[4:]}, "error": error}
+
+
+def nearest(P: dict, lat: float, lon: float) -> tuple[int, int] | None:
+    """The pixel that holds a place; None if no area does."""
+    i = int(np.argmin(np.hypot(P["lat"] - lat, P["lon"] - lon)))
+    half = 1 / 48 + 0.001  # half a gridMET cell
+    return (0, i) if abs(P["lat"][0, i] - lat) <= half and abs(P["lon"][0, i] - lon) <= half else None
+
+
+def spread() -> dict[str, dict[str, list]]:
+    """Species -> county -> [days to the early tenth, days to the late tenth, check]; the check is that of the area most of the county lies in."""
+    from county_dates import load_counties
+    from pixel_pilot import HERE
+
+    P = joined()
+    gaz = load_counties(HERE.parents[1] / "invasive-plant-registry" / "snapshots" / "census" / "2024_Gaz_counties_national.txt").set_index("geoid")
+    centre = {g: c for g in np.unique(P["county"]) if (c := nearest(P, gaz.lat[g], gaz.lon[g]))}
+    area = pd.Series(P["area"][0]).groupby(P["county"][0]).agg(lambda a: a.mode()[0])
+    return {k: {g: [*v, CHECK.get(area[g], "unchecked")] for g, v in offsets(t, P["county"], centre, float(P["error"][k])).items()} for k, t in P["typical"].items()}
 
 
 if __name__ == "__main__":

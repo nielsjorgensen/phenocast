@@ -53,4 +53,5 @@ Written on 2026-12-28, after Swain County, North Carolina, was found to be dated
   not stand for the county and is moved. At least 20 pixels are needed, all with dates.
 - **Where to.** To the centre of the pixel inside the county whose dates are closest to the county's medians (smallest root-mean-square difference across the species); between pixels within half a day of the best, the one nearest the present point.
 - **No other reason counts.** A county that is late because all of it is high keeps its point, however late it looks beside its neighbours.
+- *Added after the first run:* a county cut by the line between two areas is judged on all its pixels, not on its larger piece as the script first did. This brought Essex County, New York, over the limit (6.5 days before, 8.5 after).
 - The weather for a moved point must pass the same check as every other: its Open-Meteo to Daymet ratio between 0.75 and 1.3. The public site changes only with a separate decision.

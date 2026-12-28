@@ -41,29 +41,20 @@ def main() -> pd.DataFrame:
     live = pd.concat([pd.read_csv(s.counties_file, dtype={"geoid": str}).assign(key=s.key) for s in SPECIES if not s.points])
     points = live.drop_duplicates("geoid").set_index("geoid")
     keys = live.groupby("geoid").key.agg(list)
-    rows = {}
-    for area, folder in pp.folders().items():
-        if not (folder / "pilot_dates.npz").exists():
+    rows, P = [], cs.joined(KEYS)
+    for g in np.unique(P["county"]):
+        mine, p = P["county"] == g, points.loc[g] if g in points.index else None
+        at = cs.nearest(P, p.lat, p.lon) if p is not None else None
+        if at is None or mine.sum() < cs.MIN_PIXELS:
             continue
-        W = np.load(folder / "pilot_dates.npz")
-        lat, lon, county = W["lat"], W["lon"], W["county"]
-        typical = {k: cs.usual(W[k]) for k in KEYS}
-        half = abs(lat[1] - lat[0]) / 2
-        for g in np.unique(county[county != ""]):
-            mine, p = county == g, points.loc[g] if g in points.index else None
-            if p is None or mine.sum() < cs.MIN_PIXELS or mine.sum() <= rows.get(g, {}).get("pixels", 0):
-                continue
-            if not (lat.min() - half <= p.lat <= lat.max() + half and lon.min() - half <= p.lon <= lon.max() + half):
-                continue
-            t = np.stack([typical[k] for k in keys[g]])
-            at = (int(abs(lat - p.lat).argmin()), int(abs(lon - p.lon).argmin()))
-            if not np.isfinite(t[:, mine]).all() or not np.isfinite(t[:, at[0], at[1]]).all():
-                continue
-            away = np.hypot(lat[:, None] - p.lat, (lon[None, :] - p.lon) * np.cos(np.radians(p.lat)))
-            late, new = judge(t, mine, at, away)
-            rows[g] = {"geoid": g, "county": p["name"], "state": p.state, "area": area, "pixels": int(mine.sum()), "species": len(keys[g]), "days_late": round(late, 1), "lat": p.lat, "lon": p.lon,
-                       "new_lat": round(float(lat[new[0]]), 4) if new else np.nan, "new_lon": round(float(lon[new[1]]), 4) if new else np.nan, "km": round(float(away[new]) * 111.2, 1) if new else np.nan}
-    d = pd.DataFrame(rows.values()).sort_values("days_late", ascending=False)
+        t = np.stack([P["typical"][k] for k in keys[g]])
+        if not np.isfinite(t[:, mine]).all() or not np.isfinite(t[:, at[0], at[1]]).all():
+            continue
+        away = np.hypot(P["lat"] - p.lat, (P["lon"] - p.lon) * np.cos(np.radians(p.lat)))
+        late, new = judge(t, mine, at, away)
+        rows.append({"geoid": g, "county": p["name"], "state": p.state, "area": "+".join(sorted(set(P["area"][mine]))), "pixels": int(mine.sum()), "species": len(keys[g]), "days_late": round(late, 2), "lat": p.lat, "lon": p.lon,
+                     "new_lat": P["lat"][new] if new else np.nan, "new_lon": P["lon"][new] if new else np.nan, "km": round(float(away[new]) * 111.2, 1) if new else np.nan})
+    d = pd.DataFrame(rows).sort_values("days_late", ascending=False)
     d.to_csv(cp.OUT / "weather_points.csv", index=False)
     return d
 

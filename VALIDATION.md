@@ -1645,11 +1645,24 @@ Under the rules, pixel dates are worth building for hilly areas, and are shown a
 
 Under rules added to the same document, the explorer's county card now says when a plant usually starts on the warmest and the coolest tenth of a county's ground, if those differ by more than the model's own error (`examples/county_spread.py`).
 
-- That is so for 2,097 pairs of species and county in 91 counties, by 10 to 11 days in the median pair.
-- **One county's date is wrong for most of its ground.** Swain County, North Carolina, is dated at its centre, which lies high in the Great Smoky Mountains: garlic mustard's date there is 19 days later than on the county's median pixel. In the other 102 counties
-  checked the difference is a week or less. The county's published forecasts share the fault.
-- **Other mountain counties need checking.** Compared with their neighbours, live forecasts also run 10 or more days late in, for example, Highland (Virginia), Tucker (West Virginia), Garrett (Maryland) and Hamilton (New York). Most may simply be high ground throughout. Pixel weather
-  for the central and northern Appalachians would tell.
+- **Where.** Four adjoining areas from the southern Appalachians to New England, with the Catskills and Adirondacks. The difference is larger than the model's error for 5,667 pairs of species and county in 252 counties, by 9 to 10 days in the median pair.
+- **How sure it is.** Pixel dates passed the photo test in New England and narrowly missed it in the southern Appalachians. No test was run in the two areas added on 2026-12-28, and the cards there say so.
+- Dates from this weather at county centres differ from the existing county dates (Daymet) by about two days in the two new areas, as in the first two.
+
+### Two live counties are dated on high ground (2026-12-28)
+
+The rule for moving a county's weather point was written before the two new areas had dates (same document), and `examples/weather_points.py` applies it: a point moves if it is more than 7 days from the county's median pixel. Of 324 counties checked, 322 keep their point, and
+298 are within 3 days.
+
+| County | Days late (middle species) | Garlic mustard at the present point | On the county's median pixel | At the proposed point |
+|---|---|---|---|---|
+| Swain, North Carolina | 25.6 | 30 April | 11 April | 11 April |
+| Essex, New York | 8.5 | 25 May | 17 May | 17 May |
+
+- **The mountain counties that looked late beside their neighbours are simply high:** Highland (Virginia), Tucker (West Virginia), Garrett (Maryland) and Hamilton (New York) are within 3.3 days of their own median pixel. Hardy County, West Virginia, is at 7.0 days, on the limit, and keeps its point.
+- **One change after a first look.** The first run judged a county cut by the line between two areas on its larger piece, which put Essex at 6.5 days. The rule says the county's pixels, so the areas are now joined and all 15 cut counties are judged whole. That is what brought Essex over the limit.
+- **Not checked:** counties outside the four areas, and those whose centre lies just outside them, such as Berkshire (Massachusetts) and Grayson (Virginia).
+- **Nothing has been changed yet.** Neither county is a scoring place for 2027.
 
 ## Are the forecast ranges too narrow? (2026-12-26): not on past years, so none changes
 
