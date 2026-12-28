@@ -1700,4 +1700,5 @@ How the seven live species' published forecasts will be scored is fixed in [docs
 
 - **Close to the earlier test** of these species, which made all forecasts on one fixed date: autumn olive 6.6 against 14.9 days, Amur honeysuckle 6.2 against 16.6, Tatarian honeysuckle 3.5 against 9.9.
 - **Not rehearsed:** Morrow's honeysuckle (its 2026 photos were never classified) and St. John's wort (no 2026 weather stored for its places). Their classifiers and rules are fixed, but their scoring has not run on a real season.
-- **2027 will be harder.** Forecasts were rebuilt for the cities themselves, whereas the published ones are for county centres and use real weather forecasts.
+- **2027 will be harder.** Forecasts were rebuilt for the cities themselves, whereas the published ones are for county centres and use real weather forecasts. The first part should cost little: at these 169 places the
+  usual date at the county's centre is 0 to 2 days later than the city's on average (by species), and more than 5 days later only around Albany and Harrisburg.
