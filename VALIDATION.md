@@ -1676,8 +1676,12 @@ Rules were written first ([docs/PIXEL_PILOT_PROTOCOL.md](docs/PIXEL_PILOT_PROTOC
 - **What the map shows.** The explorer's map can now be zoomed, from counties down to 4 km pixels. Pixels are drawn for the 50 eastern models, only in counties that already have a date, and keep the county's status (tested or estimated). They add detail, not reach: the Plains stay
   blank, and the West stays by county until each pixel's elevation is known.
 - **What this does not show.** Pixel dates are confirmed by photos in New England only. They narrowly missed the mark in the southern Appalachians, and nowhere else has been checked.
-- **One more county's weather point should move.** Of 1,586 US counties in the eastern live forecasts, 1,521 could be checked; most of the rest are smaller than 20 pixels. All but one are within 7 days of their own median pixel, and 1,482 within 3. Manitowoc County, Wisconsin, is dated on the
-  shore of Lake Michigan, 10 days later than its median pixel. The rule would move the point 18 km inland, to 44.15 N, 87.8083 W. It has not been moved, and is not a scoring place for 2027.
+- **One more county's weather point moved.** Of 1,586 US counties in the eastern live forecasts, 1,521 could be checked; most of the rest are smaller than 20 pixels. All but one are within 7 days of their own median pixel, and 1,482 within 3. Manitowoc County, Wisconsin, was dated on the
+  shore of Lake Michigan, 10 days later than its median pixel. Under the same rule its point is now 18 km inland, at 44.15 N, 87.8083 W. It is not a scoring place for 2027.
+- **That move matters less than the 10 days suggest.** The 10 days come from gridMET. On Daymet, which sets the published dates, the five live species there move only 1 to 3 days earlier, and still fall 4 to 6 days after the gridMET median pixel (Daymet is usually about 1 day later). The
+  county's 40 typical dates, each first reproduced exactly at the old point, move 0 to 3.5 days earlier.
+- **The check can miss a narrow ridge.** It compares a point's 4 km pixel with its county, while the published dates use Daymet's 1 km cell. Comparing Daymet at the point with the gridMET median pixel, two counties stand out that the rule passes: Grayson, Virginia (13 days later) and
+  Grafton, New Hampshire (8 days). This comparison was made after the results were seen, so neither point has been moved.
 
 ## Are the forecast ranges too narrow? (2026-12-26): not on past years, so none changes
 

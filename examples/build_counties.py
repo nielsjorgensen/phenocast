@@ -28,7 +28,7 @@ from forecast_species import BY_KEY, ForecastSpecies
 
 
 # Counties whose Census interior point does not stand for the county, and the point used instead. Far out in a lake,
-# the live weather service returns lake temperatures; high on a mountain, dates run days or weeks late (weather_points.py).
+# the live weather service returns lake temperatures; high on a mountain or right on a lake shore, dates run days or weeks late (weather_points.py).
 # After moving a point, work out its ratios again (data/harmonize_ratios_*.csv); the cached openmeteo_county_<geoid>_* files are named by county, so remove them first.
 MOVED_POINTS = {
     "26029": (45.27, -85.15),  # Charlevoix County, MI (Lake Michigan)
@@ -36,6 +36,7 @@ MOVED_POINTS = {
     "50013": (44.97, -73.29),  # Grand Isle County, VT (Lake Champlain)
     "36031": (44.1917, -73.8083),  # Essex County, NY (Adirondack high ground)
     "37173": (35.4833, -83.5167),  # Swain County, NC (Great Smoky Mountains)
+    "55071": (44.15, -87.8083),  # Manitowoc County, WI (Lake Michigan shore)
 }
 
 
